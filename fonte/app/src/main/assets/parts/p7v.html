@@ -20,7 +20,7 @@ if(u.r=='Montador'){bx.appendChild(mk('div','Tipos de carro que você monta (mar
 var TM=mk('div','','margin:0 0 8px'),TB=[],TL=false;
 function team(){TM.textContent='';TB=[];TL=false;if(u.r!='Líder'||!sel.value||!window.S343net)return;var num=sel.value;TM.appendChild(mk('div','Carregando equipe…','font-size:13px;opacity:.7'));
 window.S343net('POST','/rest/v1/rpc/list_membros',JSON.stringify({p_setor:String(num)})).then(function(r){if(sel.value!=num)return;var a;try{a=JSON.parse(r.t)}catch(e){TM.textContent='';return}if(!Array.isArray(a)){TM.textContent='';return}
-a=a.filter(function(x){return x&&x.papel=='Montador'&&x.nome&&!/^montador$/i.test(String(x.nome).trim())});TM.textContent='';TL=true;TM.appendChild(mk('div','Sua equipe neste setor (todos já marcados):','font-size:13.5px;font-weight:700;margin:2px 0 6px'));
+a=a.filter(function(x){return x&&x.papel=='Montador'&&x.nome&&!/^montador$/i.test(String(x.nome).trim())});function dedN(a){var s={};return a.filter(function(x){var k=String(x.nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();if(s[k])return false;s[k]=1;return true})}a=dedN(a);TM.textContent='';TL=true;TM.appendChild(mk('div','Sua equipe neste setor (todos já marcados):','font-size:13.5px;font-weight:700;margin:2px 0 6px'));
 if(!a.length)TM.appendChild(mk('div','Nenhum montador escolheu este setor ainda. Quando escolherem, entram na sua equipe sozinhos.','font-size:13px;opacity:.8'));
 a.forEach(function(x){var l=mk('label','','display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:15px');var c=document.createElement('input');c.type='checkbox';c.checked=true;c.style.cssText='width:20px;height:20px';l.appendChild(c);l.appendChild(document.createTextNode(x.nome));TM.appendChild(l);TB.push([c,x.nome])})},function(){TM.textContent=''})}
 sel.addEventListener('change',team);bx.appendChild(TM);
@@ -38,6 +38,9 @@ window.S343askSetor=function(){ask(true)};
 function entra(u){var ek=u.r+'|'+u.n;if(window.__entK===ek)return false;window.__entK=ek;return true}
 (function(){var sb=document.getElementById('sair');if(sb)sb.addEventListener('click',function(){window.__entK=null;window.__svA=0;window.__rrS=0})})();
 function chk(){var u=window.S343U;if(!u||!u.n)return;
-if(u.r=='Supervisor'){var sv=[];try{sv=JSON.parse(localStorage.getItem('s343svsetores')||'[]')}catch(e){}if((!sv||!sv.length)&&!localStorage.getItem('s343svfeito')&&!window.__svA&&window.S343askSV){window.__svA=1;try{localStorage.setItem('s343svfeito','1')}catch(e){}window.S343askSV()}return}var re=localStorage.getItem('s343rereg')=='1';if(re){if(u.r!='Montador'){try{localStorage.setItem('s343rereg','0')}catch(e){}}if(!window.__rrS){window.__rrS=1;ask(true)}return}if(!get(u.n))ask(false)}
+var fk='s343primeira|'+u.r+'|'+String(u.n).toLowerCase();var vis=false;try{vis=localStorage.getItem(fk)=='1'}catch(e){}
+if(u.r=='Supervisor'){var sv=[];try{sv=JSON.parse(localStorage.getItem('s343svsetores')||'[]')}catch(e){}if(sv&&sv.length&&!vis){try{localStorage.setItem(fk,'1')}catch(e){}vis=true}if(!vis&&!window.__svA&&window.S343askSV){window.__svA=1;try{localStorage.setItem(fk,'1')}catch(e){}window.S343askSV()}return}
+if((u.r=='L\u00edder'||u.r=='Montador')&&!vis&&!window.__ldA){window.__ldA=1;try{localStorage.setItem(fk,'1')}catch(e){}ask(true);return}
+var re=localStorage.getItem('s343rereg')=='1';if(re){if(u.r!='Montador'){try{localStorage.setItem('s343rereg','0')}catch(e){}}if(!window.__rrS){window.__rrS=1;ask(true)}return}if(!get(u.n)&&!vis)ask(false)}
 window.addEventListener('s343role',function(){setTimeout(chk,150)});setTimeout(chk,600);
 })();

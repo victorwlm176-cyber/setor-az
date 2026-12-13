@@ -7,7 +7,7 @@ var NM={esc:'ORE 3 Escolar',tor:'Torino',tit:'Titar',vol:'Volare'};
 function tick(){var u=window.S343U;if(!u||!u.n||busy||!window.S343net)return;if(u.r!='Montador'&&u.r!='Líder')return;
 if(/^montador$/i.test(String(u.n).trim()))return;
 var so=jr('s343setor|'+nz(u.n),null),num=so&&String(so.num||'').trim();if(!num)return;
-var car=(jr('s343cadcar',{})[nz(u.n)]||[]).map(function(g){return NM[g]||g}).join(', ');
+var car=(jr('s343cadcar',{})[nz(u.n)]||[]).map(function(g){return NM[g]||g}).join(', ');if(u.r=='Montador'&&!car)return;
 var sig=u.r+'|'+num+'|'+u.n+'|'+car;if(sig==last&&Date.now()-lastT<600000)return;
 busy=true;window.S343net('POST','/rest/v1/rpc/reg_membro',JSON.stringify({p_setor:num,p_nome:String(u.n).slice(0,80),p_papel:u.r,p_carros:car})).then(function(r){busy=false;if(r.s>=200&&r.s<300){last=sig;lastT=Date.now()}},function(){busy=false})}
 setInterval(tick,4000);window.addEventListener('s343role',function(){last='';setTimeout(tick,1500)});window.addEventListener('s343setor',function(){last='';setTimeout(tick,500)});

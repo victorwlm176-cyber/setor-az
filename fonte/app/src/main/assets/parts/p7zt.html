@@ -1,7 +1,7 @@
 (function(){
 /* Backup (ZIP) de materiais, conjuntos e projetos + restauração + zerar o app. */
 var KEYS=['s343presetor','s343conj','s343cat','s343carmat','s343mats','s343meus','s343meusadd','s343matman','s343pnames','s343pjdel','s343sortm','s343conjdraft','s343seq'];
-var KEEP=/^s343(role|setor|svsetores|lastlogin|cfg|navord|dev|users|sup|rereg|cadcar|th|tabh|sb|recebe|dest|vinc|kids|notif|ndis|upd)/;
+var KEEP=/^s343(role|setor|svsetores|lastlogin|cfg|navord|dev|users|sup|rereg|cadcar|th|tabh|sb|recebe|dest|vinc|kids|notif|ndis|upd|primeira|lidmont|lidvistos)/;
 var CT=null;function crc(u){if(!CT){CT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CT[n]=c>>>0}}var c2=0xFFFFFFFF;for(var i=0;i<u.length;i++)c2=CT[(c2^u[i])&255]^(c2>>>8);return(c2^0xFFFFFFFF)>>>0}
 function enc(s){return new TextEncoder().encode(s)}
 function zip(files){var parts=[],cd=[],off=0;var d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);

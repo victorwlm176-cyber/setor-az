@@ -42,6 +42,6 @@ box.appendChild(sv);
 if((jr()||[]).length){var cn=mk('button','Cancelar','width:100%;min-height:46px;font:inherit;font-size:15px;border:0;background:none;color:var(--mut);cursor:pointer;margin-top:6px');cn.type='button';cn.addEventListener('click',function(){ov.remove();ov=null});box.appendChild(cn)}
 ov.appendChild(box);document.body.appendChild(ov)}
 window.S343askSV=ask;
-function chk(){var u=window.S343U;if(!u||u.r!='Supervisor'||ov)return;var l=jr();if(l&&l.length)return;ask()}
+function chk(){var u=window.S343U;if(!u||u.r!='Supervisor'||ov)return;try{if(localStorage.getItem('s343primeira|Supervisor|'+String(u.n).toLowerCase())=='1')return}catch(e){}var l=jr();if(l&&l.length)return;ask()}
 window.addEventListener('s343role',function(){setTimeout(chk,300)});
 })();
