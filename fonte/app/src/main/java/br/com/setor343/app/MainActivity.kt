@@ -55,6 +55,9 @@ class MainActivity : Activity() {
         sb.toString().toByteArray(Charsets.UTF_8)
     }
 
+    private val UPD_JSON = "https://raw.githubusercontent.com/victorwlm176-cyber/setor-az/main/versao.json"
+    private val UPD_APK = "https://raw.githubusercontent.com/victorwlm176-cyber/setor-az/apk/MeuSetor.apk"
+
     private fun blocked() = WebResourceResponse(
         "text/plain", "utf-8", 403, "Forbidden", emptyMap(), ByteArrayInputStream(ByteArray(0))
     )
@@ -180,6 +183,35 @@ class MainActivity : Activity() {
                     done(id, 0, "")
                 }
             }.start()
+        }
+
+        @JavascriptInterface
+        fun checkUpdate() {
+            Thread {
+                try {
+                    val c = java.net.URL(UPD_JSON).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 8000; c.readTimeout = 8000
+                    c.setRequestProperty("Cache-Control", "no-cache")
+                    val txt = if (c.responseCode == 200) c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() } else ""
+                    c.disconnect()
+                    val j = JSONObject(txt)
+                    val code = j.optLong("code", 0)
+                    val ver = j.optString("version", "")
+                    val notas = j.optString("notas", "")
+                    runOnUiThread {
+                        web.evaluateJavascript(
+                            "window.S343updResult&&window.S343updResult(" + code + "," + JSONObject.quote(ver) + "," + JSONObject.quote(notas) + ")", null
+                        )
+                    }
+                } catch (e: Exception) { }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun openUpdate() {
+            runOnUiThread {
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UPD_APK))) } catch (e: Exception) { }
+            }
         }
 
         @JavascriptInterface

@@ -1,0 +1,36 @@
+/* ---------- Aviso de nova versao: consulta um arquivo pequeno (versao.json) e oferece baixar o APK ---------- */
+(function(){
+var BR=window.AndroidApp;if(!BR||!BR.checkUpdate||!BR.appInfo)return;
+var KD='s343updskip',last=0;
+function mine(){try{return JSON.parse(BR.appInfo()).code||0}catch(e){return 0}}
+function mk(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;return e}
+window.S343updResult=function(code,ver,notas){try{
+ var old=document.getElementById('s343updbar');if(old)old.remove();
+ if(!(code>mine()))return;
+ var sk=null;try{sk=JSON.parse(localStorage.getItem(KD)||'null')}catch(e){}
+ if(sk&&sk.c==code&&Date.now()-sk.t<86400000)return;
+ var b=mk('div',null,'position:fixed;left:10px;right:10px;top:10px;z-index:9000;background:#1d4ed8;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:inherit');b.id='s343updbar';
+ b.appendChild(mk('div','🔄 Nova versão '+(ver||'')+' disponível','font-weight:800;font-size:16px'));
+ if(notas)b.appendChild(mk('div',notas,'font-size:13.5px;margin-top:4px;opacity:.95'));
+ b.appendChild(mk('div','Toque em Atualizar, abra o arquivo baixado e confirme a instalação. Seus dados continuam.','font-size:12.5px;margin-top:6px;opacity:.9'));
+ var r=mk('div',null,'display:flex;gap:8px;margin-top:10px');
+ var a=mk('button','Atualizar','flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;color:#1d4ed8;font:inherit;font-weight:800;font-size:16px');a.type='button';a.onclick=function(){try{BR.openUpdate()}catch(e){}};
+ var d=mk('button','Depois','min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.6);border-radius:12px;background:none;color:#fff;font:inherit;font-size:15px');d.type='button';d.onclick=function(){try{localStorage.setItem(KD,JSON.stringify({c:code,t:Date.now()}))}catch(e){}b.remove()};
+ r.appendChild(a);r.appendChild(d);b.appendChild(r);document.body.appendChild(b)}catch(e){}};
+function chk(){if(Date.now()-last<600000)return;last=Date.now();try{BR.checkUpdate()}catch(e){}}
+setTimeout(chk,4000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(chk,1500)});setInterval(chk,3600000);
+})();
+/* ---------- Aviso permanente: lider/montador sem setor escolhido nao recebe materiais nem carros ---------- */
+(function(){
+function mk(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;return e}
+function chk(){try{var u=window.S343U,s=window.S343getSetor&&window.S343getSetor();var b=document.getElementById('s343nosetor');
+ var need=u&&u.n&&(u.r=='Líder'||u.r=='Montador')&&!s&&!document.getElementById('s343setorov');
+ if(!need){if(b)b.remove();return}
+ if(b)return;
+ b=mk('div',null,'position:fixed;left:10px;right:10px;bottom:76px;z-index:8500;background:#b45309;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35)');b.id='s343nosetor';
+ b.appendChild(mk('div','Escolha o seu setor para receber materiais e carros','font-weight:800;font-size:15px'));
+ b.appendChild(mk('div','Sem o setor, este aparelho não recebe a lista de materiais nem os carros prontos.','font-size:13px;margin-top:3px;opacity:.95'));
+ var a=mk('button','Escolher setor','margin-top:8px;min-height:44px;width:100%;border:0;border-radius:12px;background:#fff;color:#b45309;font:inherit;font-weight:800;font-size:16px');a.type='button';
+ a.onclick=function(){try{window.S343askSetor&&window.S343askSetor()}catch(e){}};b.appendChild(a);document.body.appendChild(b)}catch(e){}}
+setInterval(chk,2000);setTimeout(chk,2500);
+})();
