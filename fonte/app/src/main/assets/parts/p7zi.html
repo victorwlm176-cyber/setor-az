@@ -1,0 +1,23 @@
+(function(){
+/* Botoes: um unico botao principal (azul cheio) por bloco; os demais ficam secundarios (contorno) ou discretos. */
+var st=document.createElement('style');st.textContent='#s343recebe{display:none!important}'+
+'#meus button.sec-btn,#meus button.sec-btn.on{background:transparent!important;color:var(--acc,#2563eb)!important;border:1.5px solid var(--acc,#2563eb)!important;font-weight:700;border-radius:14px;box-shadow:none}'+
+'#meus button.pri-btn,#meus button.pri-btn.on{background:var(--acc2,#e8efff)!important;color:var(--acc,#2563eb)!important;border:1.5px solid var(--acc,#2563eb)!important;font-weight:700;font-size:17px!important;border-radius:16px;display:flex;align-items:center;justify-content:space-between;padding:0 16px!important;box-shadow:none}'+
+'#meus button.ter-btn{background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-weight:600;border-radius:14px}'+
+'#meus button.del-btn{background:transparent!important;border:0!important;color:#dc2626!important;font-weight:700;padding:8px 6px!important;text-decoration:underline}'+
+'#meus button.pri-btn{flex:1 1 0!important;min-height:54px}#meus button.ter-btn{flex:0 0 auto!important;min-height:52px}#meus button.ter-btn.full{width:100%}'+
+'#madd{margin:16px 0 22px!important;min-height:50px}'+
+'#meus .pnl-b .card:last-of-type{margin-top:6px!important}';
+st.textContent+='html,body{overflow-x:clip!important;max-width:100vw}#meus,#proj,#presetor{max-width:100%;overflow-x:hidden}#meus *{min-width:0;overflow-wrap:anywhere}#meus input,#meus select,#meus textarea{max-width:100%;box-sizing:border-box}';
+document.head.appendChild(st);
+var sec=document.getElementById('meus');if(!sec)return;
+var SAVE='<path d="M5 3h11l3 3v15H5z" fill="currentColor"/><path d="M8 3v5h7V3" stroke="#fff"/><rect x="8" y="13" width="8" height="6" rx="1" stroke="#fff"/>',CHV='<path d="M9 6l6 6-6 6"/>';
+function ico(p){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('width','22');s.setAttribute('height','22');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.innerHTML=p;return s}
+function tag(){[].forEach.call(sec.querySelectorAll('button'),function(b){var t=(b.textContent||'').trim();
+if(b.id=='madd'||/^\+ Novo conjunto$/.test(t)||/^\+ Adicionar peça$/.test(t)){b.classList.add('sec-btn')}
+else if(/^(?:💾\s*)?Salvar(?: conjunto)?$/.test(t)||/Salvar no aplicativo$/.test(t)||/Salvar conjunto$/.test(t)){b.classList.add('pri-btn');if(!b.dataset.ic){b.dataset.ic='1';var lab=t.replace(/^💾\s*/,'').replace(/ no aplicativo$/,'');b.textContent='';b.appendChild(ico(SAVE));var sp=document.createElement('span');sp.textContent=lab;b.appendChild(sp);b.appendChild(ico(CHV))}}
+else if(/Materiais salvos e prateleiras/.test(t)||/^Descartar$/.test(t)||/Inserir projeto$|Trocar projeto$/.test(t)){b.classList.add('ter-btn');if(!/^Descartar$/.test(t))b.classList.add('full')}
+else if(/^Remover( peça)?$/.test(t)){b.classList.add('del-btn')}});
+[].forEach.call(sec.querySelectorAll('.card'),function(c){if(/Salva todos os materiais acima/.test(c.textContent)&&c.dataset.sp!='1'){c.dataset.sp='1';[].forEach.call(c.querySelectorAll('div'),function(d){if(d.querySelector&&d.querySelector('button')&&d.children.length==2&&d.style.display=='flex'){d.style.flexDirection='column';d.style.gap='12px'}})}})}
+tag();try{new MutationObserver(tag).observe(sec,{childList:true,subtree:true})}catch(e){}
+})();

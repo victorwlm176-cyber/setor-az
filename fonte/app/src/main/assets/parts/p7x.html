@@ -1,0 +1,47 @@
+(function(){
+/* Cadastro do Supervisor: setores que ele atende (nome, numero, lider). Aparece na primeira entrada; os quadros da tela inicial usam essa lista. */
+var K='s343svsetores';
+function jr(){try{var v=JSON.parse(localStorage.getItem(K)||'null');return Array.isArray(v)?v:null}catch(e){return null}}
+function jw(a){try{localStorage.setItem(K,JSON.stringify(a));return true}catch(e){return false}}
+window.S343getSV=function(){return jr()||[]};
+function mk(tag,txt,css,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;if(cls)e.className=cls;return e}
+var ov=null;
+function inp(ph,val,mode,css){var i=document.createElement('input');i.type='text';i.placeholder=ph;i.value=val||'';if(mode)i.inputMode=mode;i.style.cssText='width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:16px;box-sizing:border-box;'+(css||'');return i}
+function ask(){
+if(ov)ov.remove();var cur=jr()||[];if(!cur.length)cur=[{nome:'',num:'',lider:''}];
+ov=mk('div',null,'position:fixed;inset:0;z-index:700;background:var(--bg);color:var(--ink);overflow:auto;padding:18px 16px 40px');
+var box=mk('div',null,'max-width:560px;margin:0 auto');
+box.appendChild(mk('div','Cadastro do Supervisor','font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.5px'));
+box.appendChild(mk('h2','Quais setores você atende?','margin:4px 0 6px;font-size:22px'));
+box.appendChild(mk('p','Preencha o nome e o número de cada setor. Se quiser, coloque também o nome do líder. Os quadros da sua tela inicial serão montados com esses setores.','font-size:14px;margin:0 0 16px;color:var(--mut)'));
+var lst=mk('div');box.appendChild(lst);var rows=[];
+function addRow(d){var r=mk('div',null,'background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px;box-shadow:0 1px 3px rgba(15,23,42,.06)');
+var top=mk('div',null,'display:flex;align-items:center;gap:8px;margin:0 0 8px');top.appendChild(mk('b','Setor '+(rows.length+1),'flex:1;font-size:15px'));
+var rm=mk('button','Remover','font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:#b3261e;cursor:pointer');rm.type='button';rm.addEventListener('click',function(){if(rows.length<2)return;rows=rows.filter(function(x){return x.el!==r});r.remove();rows.forEach(function(x,i){x.t.textContent='Setor '+(i+1)})});top.appendChild(rm);r.appendChild(top);
+var n=inp('Nome do setor (ex.: Pré Montagem)',d.nome,null,'margin:0 0 8px');var two=mk('div',null,'display:flex;gap:8px');var nu=inp('Número',d.num,'numeric','flex:1;min-width:0');var li=inp('Líder (opcional)',d.lider,null,'flex:1.4;min-width:0');two.appendChild(nu);two.appendChild(li);r.appendChild(n);r.appendChild(two);lst.appendChild(r);rows.push({el:r,t:top.firstChild,n:n,nu:nu,li:li})}
+cur.forEach(addRow);
+var add=mk('button','+ Adicionar outro setor','width:100%;min-height:50px;font:inherit;font-weight:700;font-size:15px;border-radius:14px;border:1.5px dashed var(--acc);background:none;color:var(--acc);cursor:pointer;margin:0 0 12px');add.type='button';add.addEventListener('click',function(){addRow({nome:'',num:'',lider:''});rows[rows.length-1].n.focus()});box.appendChild(add);
+var pw=document.createElement('input');pw.type='password';pw.placeholder='Confirme sua senha para publicar aos montadores';pw.autocomplete='current-password';pw.style.cssText='width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:16px;box-sizing:border-box;margin:0 0 10px';var legado=false;
+if(window.S343setores)window.S343setores.load().then(function(r){if(r.modo=='legado'){legado=true;pw.style.display='none';return}
+ if(r.modo=='lista'&&r.lista.length){var byNum={};rows.forEach(function(x){byNum[x.nu.value.trim()]=x.li.value});lst.textContent='';rows=[];r.lista.forEach(function(x){addRow({nome:x.nome,num:x.num,lider:byNum[x.num]||''})})}});
+var er=mk('div','','font-size:14px;color:#b3261e;margin:0 0 8px;min-height:18px');box.appendChild(er);
+var sv=mk('button','Salvar setores','width:100%;min-height:54px;font:inherit;font-weight:800;font-size:17px;border-radius:16px;border:0;background:var(--acc);color:#fff;cursor:pointer');sv.type='button';
+sv.addEventListener('click',function(){var out=[],bad=0;rows.forEach(function(x){var nm=x.n.value.trim(),nu=x.nu.value.trim().replace(/[^0-9A-Za-z\-]/g,''),li=x.li.value.trim();if(!nm&&!nu&&!li)return;if(!nm||!nu){bad=1;return}out.push({nome:nm,num:nu,lider:li})});
+if(bad){er.textContent='Preencha o nome e o número de cada setor (ou remova a linha vazia).';return}
+if(!out.length){er.textContent='Cadastre pelo menos um setor.';return}
+function fim(){if(!jw(out)){er.textContent='Não consegui salvar. Tente de novo.';return}
+ov.remove();ov=null;try{window.__svV=null}catch(e){}window.dispatchEvent(new Event('s343role'));window.dispatchEvent(new Event('s343svsetores'))}
+var u=window.S343U||{};
+if(legado||!window.S343setores){fim();return}
+sv.disabled=true;var t0=sv.textContent;sv.textContent='Aguarde…';
+window.S343setores.salvar(u.n,'',out.map(function(x){return{num:x.num,nome:x.nome,lider:x.lider}})).then(function(o){sv.disabled=false;sv.textContent=t0;
+ if(o&&o.ok){if(o.mantidos&&o.mantidos.length){window.S343setores.load().then(function(r){if(r.lista){r.lista.forEach(function(x){if(!out.some(function(y){return y.num==x.num}))out.push({nome:x.nome,num:x.num,lider:''})})}fim()})}else fim();return}
+ if(o&&o.erro=='legado'){fim();return}
+ er.textContent=window.S343setores.msg(o&&o.erro)})});
+box.appendChild(sv);
+if((jr()||[]).length){var cn=mk('button','Cancelar','width:100%;min-height:46px;font:inherit;font-size:15px;border:0;background:none;color:var(--mut);cursor:pointer;margin-top:6px');cn.type='button';cn.addEventListener('click',function(){ov.remove();ov=null});box.appendChild(cn)}
+ov.appendChild(box);document.body.appendChild(ov)}
+window.S343askSV=ask;
+function chk(){var u=window.S343U;if(!u||u.r!='Supervisor'||ov)return;var l=jr();if(l&&l.length)return;ask()}
+window.addEventListener('s343role',function(){setTimeout(chk,300)});
+})();

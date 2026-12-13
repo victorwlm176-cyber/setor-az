@@ -1,0 +1,34 @@
+(function(){
+var sec=document.getElementById('proj');if(!sec)return;
+var fi=sec.querySelector('input[type=file]');
+var pick=null;Array.prototype.forEach.call(sec.querySelectorAll('button'),function(b){if(b.textContent.indexOf('Escolher imagem')>=0)pick=b});
+var cod=null,nm=null;Array.prototype.forEach.call(sec.querySelectorAll('input[type=text]'),function(x){var p=x.placeholder||'';if(p.indexOf('digos')>0)cod=x;if(p.indexOf('Nome do projeto')==0)nm=x});
+var prev=sec.querySelector('img');
+if(!fi||!pick||!cod||!prev||!nm)return;
+var ci=document.createElement('input');ci.type='file';ci.accept='image/*';ci.setAttribute('capture','environment');ci.style.display='none';pick.parentNode.insertBefore(ci,pick);
+var cam=el('button','📷 Fotografar projeto');cam.type='button';cam.className='chip on';cam.style.cssText='width:100%;padding:12px;margin-bottom:8px;font-weight:700';pick.parentNode.insertBefore(cam,pick);
+cam.addEventListener('click',function(){ci.click()});
+ci.addEventListener('change',function(){var f=ci.files&&ci.files[0];if(!f)return;try{var dt=new DataTransfer();dt.items.add(f);fi.files=dt.files;fi.dispatchEvent(new Event('change'))}catch(e){}ci.value=''});
+var sc=el('button','🔍 Escanear de novo');sc.type='button';sc.className='chip';sc.style.cssText='width:100%;padding:10px;margin-bottom:8px';prev.parentNode.insertBefore(sc,prev.nextSibling);
+var msg=el('div');msg.className='mut';msg.style.cssText='font-size:12.5px;margin:0 0 8px';sc.parentNode.insertBefore(msg,sc.nextSibling);
+function run(){
+if(!(window.AndroidApp&&window.AndroidApp.scan)){msg.textContent='O escaneamento funciona só no app instalado no celular.';return}
+if(!prev.src||prev.style.display=='none'){msg.textContent='Fotografe ou escolha a imagem primeiro.';return}
+sc.disabled=true;msg.textContent='Escaneando…';
+fetch(prev.src).then(function(r){return r.blob()}).then(function(bl){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.readAsDataURL(bl)})}).then(function(b64){window.AndroidApp.scan(b64)}).catch(function(){sc.disabled=false;msg.textContent='Não consegui ler a imagem.'})}
+sc.addEventListener('click',run);
+/* reconhecimento automatico: so aceita imagem de projeto */
+window.__validate=function(){var n=window.__ocrN,r=window.__ratio;if(n===null||n===undefined||r===undefined)return;var bad=false;if(n>=0&&n<1)bad=true;if(r>=0&&(r<0.002||r>0.3))bad=true;window.__notProj=bad;if(bad){msg.textContent='Envie apenas arquivos de projetos.';cod.value=''}};
+window.__ocrKick=function(c){if(!(window.AndroidApp&&window.AndroidApp.scan))return;var k=Math.min(1,1400/Math.max(c.width,c.height));var o=document.createElement('canvas');o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);o.getContext('2d').drawImage(c,0,0,o.width,o.height);msg.textContent='Escaneando…';sc.disabled=true;window.AndroidApp.scan(o.toDataURL('image/jpeg',0.8).split(',')[1])};
+window.__scanDone=function(ok,text){sc.disabled=false;
+var up=String(text||'').toUpperCase();
+window.__ocrN=ok?(up.match(/[0-9]{6,}/g)||[]).length:0;
+if(!ok){msg.textContent='Não consegui ler texto nessa imagem.';window.__validate();return}
+var m=up.match(/[A-Z]{0,3}[0-9][0-9A-Z]{4,}/g)||[];var cnt={},l=[];m.forEach(function(x){if(!cnt[x]){cnt[x]=0;l.push(x)}cnt[x]++});
+if(!l.length){msg.textContent=text&&text.trim()?'Li texto, mas não achei códigos. Texto: '+text.replace(/\s+/g,' ').slice(0,160):'Não encontrei texto na imagem.';window.__validate();return}
+cod.value=l.slice(0,24).join(', ');
+var best=null;l.forEach(function(x){if(/^[0-9]{8}$/.test(x)&&(!best||cnt[x]>cnt[best]||(cnt[x]==cnt[best]&&x>best)))best=x});
+if(best&&(!nm.value||/^[0-9]+$/.test(nm.value)||/^Projeto [0-9]{8}$/.test(nm.value)))nm.value='Projeto '+best;
+msg.textContent=l.length+' código'+(l.length==1?'':'s')+' encontrado'+(l.length==1?'':'s')+'. Confira e corrija se precisar.';
+window.__validate()};
+})();

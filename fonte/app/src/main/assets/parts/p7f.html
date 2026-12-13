@@ -1,0 +1,14 @@
+(function(){
+/* Supervisor nao usa Montagem, Dia a dia e Materiais pessoais; Lider nao usa Montagem e Dia a dia (mas usa Materiais). No Lider, a aba antiga "Materiais" (cadastro) vira "Cadastro". */
+function f(){var u=window.S343U||{},lead=(u.r=='Líder'||u.r=='Supervisor'),sup=(u.r=='Supervisor'),ld=(u.r=='Líder');
+['mont','dias'].forEach(function(t){Array.prototype.forEach.call(document.querySelectorAll('[data-t="'+t+'"]'),function(e){e.classList.toggle('hide',lead)})});
+Array.prototype.forEach.call(document.querySelectorAll('[data-t="meus"]'),function(e){e.classList.toggle('hide',sup);var b=e.querySelector&&e.querySelector('b');var t=sup?'Pré-montagem':'Materiais';if(b)b.textContent=t;else if(e.tagName=='BUTTON')e.textContent=t});
+Array.prototype.forEach.call(document.querySelectorAll('[data-t="proj"]'),function(e){e.classList.toggle('hide',false)});
+Array.prototype.forEach.call(document.querySelectorAll('[data-t="mat"]'),function(e){var b=e.querySelector&&e.querySelector('b');var t=ld?'Cadastro':'Materiais';if(b)b.textContent=t;else if(e.tagName=='BUTTON')e.textContent=t});
+var nav=document.getElementById('nav');
+if(nav){var ini=nav.querySelector('button[data-t="inicio"]'),pb=nav.querySelector('button[data-t="prod"]');
+if(ini)ini.classList.toggle('hide',sup);
+if(sup&&pb){pb.textContent='Início';nav.insertBefore(pb,nav.firstChild);var si=document.getElementById('inicio');if(si&&si.classList.contains('on'))pb.click()}}}
+(function(){var st=document.createElement('style');st.textContent='body.t-supervisor #inicio{display:none!important}body.t-supervisor #tiles{display:none!important}';document.head.appendChild(st)})();
+window.addEventListener('s343role',f);
+})();

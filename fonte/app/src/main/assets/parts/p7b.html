@@ -1,0 +1,145 @@
+(function(){
+var sec=document.createElement('section');sec.id='proj';document.querySelector('main').appendChild(sec);
+var nb=el('button','Projetos');nb.setAttribute('data-t','proj');var mb=document.querySelector('#nav [data-t="meus"]');mb.parentNode.insertBefore(nb,mb.nextSibling);
+var IS='width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-bottom:8px';
+var DBN='s343proj',ST='p';
+function open(){return new Promise(function(ok,no){try{var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST,{keyPath:'id'})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}})}
+function tx(mode,fn){return open().then(function(db){return new Promise(function(ok,no){var t=db.transaction(ST,mode);var rq=fn(t.objectStore(ST));t.oncomplete=function(){db.close();ok(rq&&rq.result)};t.onerror=function(){no(t.error)};t.onabort=function(){no(t.error)}})})}
+function nzp(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function who(){return window.S343U||{n:'',r:''}}
+function all(){return tx('readonly',function(s){return s.getAll()}).then(function(l){l=l||[];var u=who();if(u.r=='Montador')l=l.filter(function(x){return x.por==u.n});return l.sort(function(a,b){return(b.ts||0)-(a.ts||0)})})}
+function hm(t){try{return new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
+/* ---------- modo scanner (rapido) ---------- */
+function mk(w,h){var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c}
+function turn(c,deg){var w=c.width,h=c.height,sw=deg==90||deg==270,o=mk(sw?h:w,sw?w:h),x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(deg*Math.PI/180);x.drawImage(c,-w/2,-h/2);return o}
+function enhance(c){
+var w=c.width,h=c.height,ctx=c.getContext('2d'),f=12,sw=Math.max(8,Math.ceil(w/f)),sh=Math.max(8,Math.ceil(h/f)),i,j,x,y;
+var s=mk(sw,sh),sx=s.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(c,0,0,sw,sh);
+var sd=sx.getImageData(0,0,sw,sh).data,sg=new Uint8Array(sw*sh),mx=new Uint8Array(sw*sh);
+for(i=0;i<sw*sh;i++)sg[i]=sd[i*4+1];
+for(y=0;y<sh;y++)for(x=0;x<sw;x++){var m=0;for(var yy=Math.max(0,y-2);yy<=Math.min(sh-1,y+2);yy++)for(var xx=Math.max(0,x-2);xx<=Math.min(sw-1,x+2);xx++){var q=sg[yy*sw+xx];if(q>m)m=q}mx[y*sw+x]=m}
+var bi=sx.createImageData(sw,sh);for(i=0;i<sw*sh;i++){var v0=Math.max(mx[i],1);bi.data[i*4]=bi.data[i*4+1]=bi.data[i*4+2]=v0;bi.data[i*4+3]=255}
+sx.putImageData(bi,0,0);
+var bc=mk(w,h),bx=bc.getContext('2d');bx.imageSmoothingEnabled=true;bx.imageSmoothingQuality='high';bx.drawImage(s,0,0,w,h);
+var bd=bx.getImageData(0,0,w,h).data,im=ctx.getImageData(0,0,w,h),d=im.data,n=w*h;
+for(i=0,j=0;i<n;i++,j+=4){var bb=bd[j]||1;var v=d[j+1]/bb*240;v=v<=130?0:v>=200?255:(v-130)*255/70;d[j]=d[j+1]=d[j+2]=v;d[j+3]=255}
+ctx.putImageData(im,0,0)}
+/* remove manchas grossas e sujeira miuda (rapido: mascara em escala 1/3) */
+function clean(c){
+var w=c.width,h=c.height,ctx=c.getContext('2d'),im=ctx.getImageData(0,0,w,h),d=im.data,n=w*h,ink=new Uint8Array(n),S=3,sw=Math.ceil(w/S),sh=Math.ceil(h/S),cnt=new Uint8Array(sw*sh),i,x,y,row,cr,j;
+for(y=0;y<h;y++){row=y*w;cr=((y/S)|0)*sw;for(x=0;x<w;x++){if(d[(row+x)*4]<140){ink[row+x]=1;cnt[cr+((x/S)|0)]++}}}
+var a=new Uint8Array(sw*sh),b2=new Uint8Array(sw*sh);
+for(i=0;i<sw*sh;i++)a[i]=cnt[i]>=6?1:0;
+function pass(src,dst,horiz,r,mode){var X,Y,k,v,p,s,len=horiz?sw:sh,oth=horiz?sh:sw;
+for(Y=0;Y<oth;Y++)for(X=0;X<len;X++){v=mode?0:1;for(k=-r;k<=r;k++){p=X+k;if(p<0||p>=len)continue;s=src[horiz?Y*sw+p:p*sw+Y];if(mode){if(s){v=1;break}}else if(!s){v=0;break}}dst[horiz?Y*sw+X:X*sw+Y]=v}}
+pass(a,b2,true,1,0);pass(b2,a,false,1,0);
+pass(a,b2,true,1,1);pass(b2,a,false,1,1);
+pass(a,b2,true,2,1);pass(b2,a,false,2,1);
+for(y=0;y<h;y++){row=y*w;cr=((y/S)|0)*sw;for(x=0;x<w;x++){if(a[cr+((x/S)|0)]){ink[row+x]=0;j=(row+x)*4;d[j]=d[j+1]=d[j+2]=255}}}
+var q=new Int32Array(n),qh,qt,k2,p2,x2,y2,dx,dy,nx,ny,np;
+for(i=0;i<n;i++){if(ink[i]!==1)continue;qh=0;qt=0;q[qt++]=i;ink[i]=2;
+while(qh<qt){p2=q[qh++];x2=p2%w;y2=(p2-x2)/w;for(dy=-1;dy<=1;dy++){ny=y2+dy;if(ny<0||ny>=h)continue;for(dx=-1;dx<=1;dx++){nx=x2+dx;if(nx<0||nx>=w)continue;np=ny*w+nx;if(ink[np]===1){ink[np]=2;q[qt++]=np}}}}
+if(qt<18){for(k2=0;k2<qt;k2++){j=q[k2]*4;d[j]=d[j+1]=d[j+2]=255}}}
+ctx.putImageData(im,0,0)}
+function small(c,W){var k=W/c.width,o=mk(W,c.height*k),x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0,o.width,o.height);return{w:o.width,h:o.height,d:x.getImageData(0,0,o.width,o.height).data}}
+function skew(c){
+var s=small(c,500),pts=[],x,y,i;
+for(y=0;y<s.h;y++)for(x=0;x<s.w;x++)if(s.d[(y*s.w+x)*4]<170)pts.push(x-s.w/2,y-s.h/2);
+if(pts.length<200)return 0;
+var off=s.w+s.h,prof=new Int32Array(2*off+4);
+function score(a){var ca=Math.cos(a),sa=Math.sin(a),t=0,k;prof.fill(0);for(k=0;k<pts.length;k+=2){prof[Math.round(pts[k+1]*ca-pts[k]*sa)+off]++}for(k=0;k<prof.length;k++)t+=prof[k]*prof[k];return t}
+var D=Math.PI/180,best=0,bs=score(0),a;
+for(a=-10;a<=10;a+=0.5){var sc=score(a*D);if(sc>bs){bs=sc;best=a}}
+var b2=best;for(a=best-0.5;a<=best+0.5;a+=0.1){var sc2=score(a*D);if(sc2>bs){bs=sc2;b2=a}}
+return Math.abs(b2)<0.3?0:b2*D}
+function rotA(c,a){if(!a)return c;var w=c.width,h=c.height,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a)),o=mk(w*ca+h*sa,w*sa+h*ca),x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.translate(o.width/2,o.height/2);x.rotate(-a);x.drawImage(c,-w/2,-h/2);return o}
+function crop(c){
+var s=small(c,500),col=new Int32Array(s.w),row=new Int32Array(s.h),tot=0,mx=Math.round(s.w*0.015),my=Math.round(s.h*0.015),x,y;
+for(y=my;y<s.h-my;y++)for(x=mx;x<s.w-mx;x++)if(s.d[(y*s.w+x)*4]<170){col[x]++;row[y]++;tot++}
+if(tot<100)return c;
+function pc(a,p,rev){var t=0,lim=tot*p,i;if(!rev){for(i=0;i<a.length;i++){t+=a[i];if(t>lim)return i}return 0}for(i=a.length-1;i>=0;i--){t+=a[i];if(t>lim)return i}return a.length-1}
+var pad=Math.round(s.w*0.02),x0=Math.max(0,pc(col,0.004,0)-pad),x1=Math.min(s.w,pc(col,0.004,1)+pad),y0=Math.max(0,pc(row,0.004,0)-pad),y1=Math.min(s.h,pc(row,0.004,1)+pad);
+if((x1-x0)*(y1-y0)<0.2*s.w*s.h)return c;
+var k=c.width/s.w,o=mk((x1-x0)*k,(y1-y0)*k);o.getContext('2d').drawImage(c,x0*k,y0*k,(x1-x0)*k,(y1-y0)*k,0,0,o.width,o.height);return o}
+function prep(file,doc,deg){return new Promise(function(ok,no){var u=URL.createObjectURL(file);var im=new Image();im.onload=function(){
+var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1800/Math.max(w,h));var c=mk(w*k,h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+if(deg)c=turn(c,deg);
+window.__notProj=false;window.__ratio=undefined;window.__ocrN=(window.AndroidApp&&window.AndroidApp.scan)?null:-1;
+try{if(window.__ocrKick&&!window.__noOcr)window.__ocrKick(c)}catch(e){}
+var ratio=-1;
+if(doc){try{enhance(c);clean(c);c=crop(rotA(c,skew(c)));var sm=small(c,400),ct=0,t;for(t=0;t<sm.w*sm.h;t++){if(sm.d[t*4]<170)ct++}ratio=ct/(sm.w*sm.h)}catch(e){}}
+window.__ratio=ratio;try{if(window.__validate)window.__validate()}catch(e){}
+c.toBlob(function(bl){bl?ok({blob:bl,w:c.width,h:c.height}):no()},'image/jpeg',doc?0.9:0.82)};im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}
+/* ---------- PDF A4 ---------- */
+function b(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a}
+function esc(s){var o='';s=String(s||'');for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c>255)c=63;var ch=String.fromCharCode(c);if(ch=='('||ch==')'||ch=='\\')o+='\\';o+=ch}return o}
+function pdf(items){
+var parts=[],len=0,offs=[];
+function put(x){var u=typeof x=='string'?b(x):x;parts.push(u);len+=u.length}
+function obj(n,fn){offs[n]=len;put(n+' 0 obj\n');fn();put('\nendobj\n')}
+put('%PDF-1.4\n%âãÏÓ\n');
+var kids=[];items.forEach(function(it,i){kids.push((6+3*i)+' 0 R')});
+obj(1,function(){put('<< /Type /Catalog /Pages 2 0 R >>')});
+obj(2,function(){put('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+items.length+' >>')});
+obj(3,function(){put('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')});
+items.forEach(function(it,i){
+var im=4+3*i,ct=5+3*i,pg=6+3*i;
+var L=it.w>it.h,PW=L?842:595,PH=L?595:842;
+var cl=[];if(it.cod){var t0='Códigos: '+it.cod.replace(/\s+/g,' ');cl.push(t0.slice(0,120));if(t0.length>120)cl.push(t0.slice(120,240))}
+var hdr=62+cl.length*12,aw=PW-56,ah=PH-hdr-28,sc=Math.min(aw/it.w,ah/it.h),iw=it.w*sc,ih=it.h*sc,x=(PW-iw)/2,y=28+(ah-ih)/2;
+obj(im,function(){put('<< /Type /XObject /Subtype /Image /Width '+it.w+' /Height '+it.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+it.bytes.length+' >>\nstream\n');put(it.bytes);put('\nendstream')});
+var tt='0.8 w 0 G 16 16 '+(PW-32)+' '+(PH-32)+' re S\n0.4 w 16 '+(PH-hdr+2)+' m '+(PW-16)+' '+(PH-hdr+2)+' l S\nq '+iw.toFixed(2)+' 0 0 '+ih.toFixed(2)+' '+x.toFixed(2)+' '+y.toFixed(2)+' cm /Im0 Do Q\nBT /F1 16 Tf 28 '+(PH-38)+' Td ('+esc(String(it.nome).slice(0,70))+') Tj ET\nBT /F1 9 Tf 28 '+(PH-54)+' Td ('+esc(it.sub)+') Tj ET\n';
+cl.forEach(function(l,k){tt+='BT /F1 9 Tf 28 '+(PH-66-k*12)+' Td ('+esc(l)+') Tj ET\n'});
+obj(ct,function(){put('<< /Length '+tt.length+' >>\nstream\n');put(tt);put('endstream')});
+obj(pg,function(){put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /Font << /F1 3 0 R >> /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>')});
+});
+var n=4+3*items.length;var xo=len;
+put('xref\n0 '+n+'\n0000000000 65535 f \n');
+for(var k=1;k<n;k++)put(('0000000000'+offs[k]).slice(-10)+' 00000 n \n');
+put('trailer\n<< /Size '+n+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+var out=new Uint8Array(len),p=0;parts.forEach(function(u){out.set(u,p);p+=u.length});
+return new Blob([out],{type:'application/pdf'})}
+function saveFile(name,blob,cb){
+if(window.AndroidApp&&window.AndroidApp.saveFile){var r=new FileReader();r.onload=function(){cb(String(window.AndroidApp.saveFile(name,String(r.result).split(',')[1])))};r.readAsDataURL(blob)}
+else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();cb('ok')}}
+/* ---------- tela ---------- */
+var nt=el('p','Fotografe ou escolha a imagem de um projeto. O app lê os códigos, tira manchas e sombras, endireita e refaz o desenho limpo numa folha A4 nova. Salve com um nome e depois gere o PDF com todos.');nt.className='note';sec.appendChild(nt);
+var c=el('div');c.className='card';c.appendChild(el('h3','➕ Novo projeto'));
+var nm=document.createElement('input');nm.type='text';nm.placeholder='Nome do projeto (ex.: 10552948 Macaco)';nm.style.cssText=IS;c.appendChild(nm);
+var cd=document.createElement('input');cd.type='text';cd.placeholder='Códigos ou observações (opcional)';cd.style.cssText=IS;c.appendChild(cd);
+var lb=document.createElement('label');lb.style.cssText='display:flex;gap:8px;align-items:center;font-size:13.5px;margin:0 0 8px';var ck=document.createElement('input');ck.type='checkbox';ck.checked=true;ck.style.cssText='width:20px;height:20px;margin:0';lb.appendChild(ck);lb.appendChild(document.createTextNode('Modo scanner (nitidez, endireitar e enquadrar)'));c.appendChild(lb);
+var fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';c.appendChild(fi);
+var pick=el('button','🖼️ Escolher imagem do projeto');pick.type='button';pick.className='chip';pick.style.cssText='width:100%;padding:12px;margin-bottom:8px';pick.addEventListener('click',function(){fi.click()});c.appendChild(pick);
+var prev=document.createElement('img');prev.alt='Prévia';prev.style.cssText='max-width:100%;max-height:300px;border-radius:10px;display:none;margin-bottom:8px;background:#fff;border:1px solid var(--line)';c.appendChild(prev);
+var rb=el('button','↻ Girar imagem');rb.type='button';rb.className='chip';rb.style.cssText='width:100%;padding:10px;margin-bottom:8px;display:none';c.appendChild(rb);
+var sv=el('button','Salvar projeto');sv.type='button';sv.className='chip on';sv.style.cssText='width:100%;padding:12px;font-weight:700';c.appendChild(sv);
+var stt=el('div');stt.className='mut';stt.style.cssText='font-size:12.5px;margin:8px 0 0';c.appendChild(stt);
+sec.appendChild(c);
+var curImg=null,curFile=null,deg=0;
+function load(){if(!curFile)return;var t0=Date.now();stt.textContent='Processando…';setTimeout(function(){prep(curFile,ck.checked,deg).then(function(r){curImg=r;prev.src=URL.createObjectURL(r.blob);prev.style.display='';rb.style.display='';stt.textContent='Imagem pronta em '+((Date.now()-t0)/1000).toFixed(1)+' s. Dê um nome e toque em Salvar.'},function(){curImg=null;stt.textContent='Não consegui abrir essa imagem.'})},30)}
+fi.addEventListener('change',function(){var f=fi.files&&fi.files[0];if(!f)return;curFile=f;deg=0;if(!nm.value)nm.value=(f.name||'').replace(/\.[^.]+$/,'');load();fi.value=''});
+ck.addEventListener('change',load);
+rb.addEventListener('click',function(){deg=(deg+90)%360;load()});
+sv.addEventListener('click',function(){var n=nm.value.trim();if(window.__notProj){stt.textContent='Envie apenas arquivos de projetos.';return}if(!n){stt.textContent='Digite o nome do projeto.';return}if(!curImg){stt.textContent='Escolha a imagem do projeto.';return}sv.disabled=true;
+var rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),nome:n,cod:cd.value.trim(),por:who().n,ts:Date.now(),w:curImg.w,h:curImg.h,blob:curImg.blob};
+tx('readwrite',function(s){return s.put(rec)}).then(function(){nm.value='';cd.value='';curImg=null;curFile=null;prev.style.display='none';rb.style.display='none';stt.textContent='Projeto “'+n+'” guardado.';render()},function(){stt.textContent='Não consegui guardar o projeto.'}).then(function(){sv.disabled=false})});
+var h2=el('h2','Projetos guardados');sec.appendChild(h2);
+var q=document.createElement('input');q.type='search';q.placeholder='Buscar projeto pelo nome…';q.style.cssText=IS;sec.appendChild(q);
+var pb=el('button','📄 Gerar PDF A4 dos projetos');pb.type='button';pb.className='chip on';pb.style.cssText='width:100%;padding:12px;font-weight:700;margin-bottom:10px';sec.appendChild(pb);
+var ps=el('div');ps.className='mut';ps.style.cssText='font-size:12.5px;margin:0 0 8px';sec.appendChild(ps);
+var lst=el('div');sec.appendChild(lst);
+var urls=[],cache=[];
+function view(){var t=nzp(q.value).split(/\s+/).filter(Boolean);return cache.filter(function(x){var h=nzp(x.nome+' '+(x.cod||''));return t.every(function(w){return h.indexOf(w)>=0})})}
+function draw(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];lst.textContent='';var l=view();
+if(!l.length){var e=el('div',cache.length?'Nenhum projeto com esse nome.':'Nenhum projeto guardado ainda.');e.className='note';lst.appendChild(e);return}
+l.forEach(function(x){var d=el('div');d.className='card';var t=el('h3',x.nome);d.appendChild(t);var s=el('div',hm(x.ts)+(x.por?' · '+x.por:'')+(x.cod?' · '+x.cod:''));s.className='mut';s.style.cssText='font-size:12.5px;margin-bottom:6px';d.appendChild(s);
+var im=document.createElement('img');var u=URL.createObjectURL(x.blob);urls.push(u);im.src=u;im.alt=x.nome;im.style.cssText='width:100%;max-height:150px;object-fit:contain;border-radius:10px;cursor:pointer;background:#fff;border:1px solid var(--line)';var big=false;im.addEventListener('click',function(){big=!big;im.style.maxHeight=big?'none':'150px'});d.appendChild(im);
+var r=el('button','Remover');r.type='button';r.className='chip';r.style.cssText='margin-top:8px;font-size:12.5px;padding:5px 12px';r.addEventListener('click',function(){tx('readwrite',function(s){return s.delete(x.id)}).then(render)});d.appendChild(r);lst.appendChild(d)})}
+function render(){return all().then(function(l){cache=l;draw()},function(){cache=[];draw();ps.textContent='Armazenamento indisponível neste aparelho.'})}
+q.addEventListener('input',draw);
+pb.addEventListener('click',function(){var l=view();if(!l.length){ps.textContent='Não há projetos para o PDF.';return}pb.disabled=true;ps.textContent='Gerando PDF…';
+Promise.all(l.map(function(x){return x.blob.arrayBuffer().then(function(ab){return{nome:x.nome,cod:x.cod,w:x.w,h:x.h,sub:hm(x.ts)+(x.por?' · '+x.por:''),bytes:new Uint8Array(ab)}})})).then(function(items){var d=new Date();var nm2='Projetos-'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'-'+('0'+d.getHours()).slice(-2)+('0'+d.getMinutes()).slice(-2)+'.pdf';saveFile(nm2,pdf(items),function(m){ps.textContent=m=='ok'?'PDF A4 gerado com '+items.length+' projeto'+(items.length==1?'':'s')+'.':m})}).catch(function(){ps.textContent='Não consegui gerar o PDF.'}).then(function(){pb.disabled=false})});
+window.S343prep=prep;window.S343pdf=pdf;window.S343saveFile=saveFile;window.S343projPut=function(rec){return tx('readwrite',function(st){return st.put(rec)})};window.S343projAll=function(){return tx('readonly',function(st){return st.getAll()}).then(function(l){return l||[]})};
+window.addEventListener('s343role',render);
+render();
+})();

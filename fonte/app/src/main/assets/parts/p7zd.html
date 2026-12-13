@@ -1,0 +1,42 @@
+(function(){
+/* Cadastro dos carros que cada montador monta. Meu dia e Montagem so mostram os tipos cadastrados; Dia a dia e Carros continuam com a lista completa. */
+var RK='s343cadcar',TYPES=[['esc','ORE 3 Escolar'],['tor','Torino'],['tit','Titar (Torino novo)'],['vol','Volare']];
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+function jr(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function me(){return window.S343U||{}}
+function isM(){return me().r=='Montador'&&!!me().n}
+function getReg(){var o=jr(RK,{});var r=o[nz(me().n)];return Array.isArray(r)?r:null}
+function setReg(a){var o=jr(RK,{});o[nz(me().n)]=a;try{localStorage.setItem(RK,JSON.stringify(o))}catch(e){}}
+window.S343reg=getReg;
+window.S343allow=function(g){if(!isM())return true;var r=getReg();return !!r&&r.indexOf(g)>=0};
+window.S343applyReg=function(){if(!isM()||!window.S343P)return;var P=window.S343P,i=-1;for(var k=0;k<P.length;k++)if(nz(P[k].n)==nz(me().n))i=k;
+if(i<0){P.push({n:me().n,f:'Montador'});i=P.length-1}var p=P[i];if(!p.__o)p.__o=p.carros||null;var r=getReg();
+if(!r||!r.length){p.carros=null;return}var c={};r.forEach(function(g){c[g]=(p.__o&&p.__o[g])||(p.carros&&p.carros[g])||[]});p.carros=c};
+function open(){var cur=getReg()||[];var ov=document.createElement('div');ov.id='s343regov';ov.style.cssText='position:fixed;inset:0;z-index:9990;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;padding:18px';
+var cd=document.createElement('div');cd.style.cssText='background:var(--card,#fff);color:var(--ink,#111);border-radius:18px;padding:18px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.4)';
+var h=document.createElement('h2');h.textContent='Quais carros você monta?';h.style.margin='0 0 4px';cd.appendChild(h);
+var s=document.createElement('div');s.textContent='Marque os tipos de carro que você monta. O Meu dia e a Montagem passam a mostrar só esses. A lista completa continua em "Dia a dia" e "Carros".';s.style.cssText='font-size:13px;margin-bottom:12px;opacity:.75';cd.appendChild(s);
+var boxes={};TYPES.forEach(function(t){var l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:12px;padding:13px 12px;margin:0 0 8px;border:1px solid var(--line,#ddd);border-radius:12px;font-size:16px;cursor:pointer';var c=document.createElement('input');c.type='checkbox';c.checked=cur.indexOf(t[0])>=0;c.style.cssText='width:22px;height:22px';boxes[t[0]]=c;l.appendChild(c);l.appendChild(document.createTextNode(t[1]));cd.appendChild(l)});
+var m=document.createElement('div');m.style.cssText='color:#c0392b;font-size:13px;min-height:18px';cd.appendChild(m);
+var row=document.createElement('div');row.style.cssText='display:flex;gap:10px;margin-top:6px';
+var cb=document.createElement('button');cb.type='button';cb.textContent='Cancelar';cb.className='chip';cb.style.cssText='flex:1;padding:12px';cb.addEventListener('click',function(){ov.remove();try{localStorage.removeItem('s343rereg')}catch(e){}});
+var sb=document.createElement('button');sb.type='button';sb.textContent='Confirmar';sb.className='chip on';sb.style.cssText='flex:1;padding:12px;font-weight:700';
+sb.addEventListener('click',function(){var a=TYPES.map(function(t){return t[0]}).filter(function(g){return boxes[g].checked});if(!a.length){m.textContent='Marque pelo menos um tipo de carro.';return}
+setReg(a);try{localStorage.removeItem('s343rereg')}catch(e){}window.S343applyReg();ov.remove();window.dispatchEvent(new Event('s343mat'));var on=document.querySelector('#nav button.on');if(on)on.click()});
+if(getReg())row.appendChild(cb);row.appendChild(sb);cd.appendChild(row);ov.appendChild(cd);document.body.appendChild(ov)}
+window.S343regOpen=open;
+window.S343regCard=function(){return document.createElement('span')};
+/* tudo no inicio: abre ao entrar (primeiro acesso ou "Alterar meu cadastro" na tela de entrada) */
+setInterval(function(){
+var lk=document.getElementById('lock');var locked=lk&&getComputedStyle(lk).display!='none';
+var lt=document.getElementById('lt');var lnk=document.getElementById('s343rrlnk');
+if(lnk)lnk.style.display=(lt&&/entrar|Quem/i.test(lt.textContent)||!lt)?'block':'none';
+if(locked||!isM())return;
+var re=localStorage.getItem('s343rereg')=='1';if(!re&&getReg())return;
+if(document.getElementById('s343regov'))return;
+var n=nz(me().n);if(!jr('s343setor|'+n,null)&&Date.now()-(window.__since=window.__since||Date.now())<8000)return;
+if(document.getElementById('s343setorov'))return;
+open()},800);
+(function(){var box=document.querySelector('#lock .box');if(!box)return;var b=document.createElement('button');b.type='button';b.id='s343rrlnk';b.className='lnk';b.textContent='Marcopolo conectando pessoas';b.style.cssText='display:block;margin:14px auto 0;text-decoration:none;cursor:default;color:#9aa4b2;font-size:14px;text-align:center;width:100%';var lr=document.getElementById('lroles');if(lr&&lr.parentNode)lr.parentNode.insertBefore(b,lr.nextSibling);else box.appendChild(b)})();
+window.addEventListener('s343role',function(){setTimeout(function(){window.S343applyReg();window.dispatchEvent(new Event('s343mat'))},60)});
+})();

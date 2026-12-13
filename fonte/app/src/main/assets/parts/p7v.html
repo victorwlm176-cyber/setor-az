@@ -1,0 +1,43 @@
+(function(){
+/* Setor do usuario: numero e nome informados no cadastro (1a entrada) e guardados por pessoa. */
+function nz(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
+function key(n){return 's343setor|'+nz(n)}
+function get(n){try{var o=JSON.parse(localStorage.getItem(key(n))||'null');return o&&(o.num||o.nome)?o:null}catch(e){return null}}
+function put(n,o){try{localStorage.setItem(key(n),JSON.stringify(o))}catch(e){}}
+window.S343getSetor=function(){var u=window.S343U;return u&&u.n?get(u.n):null};
+var open=false;
+function mk(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;return e}
+function ask(force){var u=window.S343U;if(!u||!u.n||open)return;if(u.r=='Supervisor'){try{localStorage.setItem('s343rereg','0')}catch(e){}if(window.S343askSV)window.S343askSV();return}var cur=get(u.n)||{};open=true;
+var ov=mk('div','','position:fixed;inset:0;z-index:9999;background:rgba(10,20,40,.75);display:flex;align-items:center;justify-content:center;padding:18px');
+var bx=mk('div','','background:var(--card,#fff);color:var(--ink,#102);border-radius:18px;padding:20px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.4)');
+bx.appendChild(mk('h2','Seu setor','margin:0 0 6px'));
+bx.appendChild(mk('p','Informe o número e o nome do setor em que você trabalha. O aplicativo usa isso nos seus materiais e cadastros.','font-size:13.5px;margin:0 0 12px'));
+function inp(ph,v,mode){var i=document.createElement('input');i.type='text';i.placeholder=ph;i.value=v||'';if(mode)i.inputMode=mode;i.style.cssText='width:100%;margin:0 0 10px;padding:12px;font:inherit;border:1px solid var(--line,#ccd);border-radius:12px;background:var(--bg,#fff);color:inherit';return i}
+var n1=inp('Número do setor (ex.: 343)',cur.num,'numeric'),n2=inp('Nome do setor (ex.: Pré-montagem)',cur.nome);bx.appendChild(n1);bx.appendChild(n2);
+var sel=document.createElement('select');sel.style.cssText='width:100%;margin:0 0 10px;padding:12px;font:inherit;border:1px solid var(--line,#ccd);border-radius:12px;background:var(--bg,#fff);color:inherit;display:none';bx.appendChild(sel);var SL=null,blk=false;
+var CG=[['esc','ORE 3 Escolar'],['tor','Torino (inclui Titar)'],['vol','Volare']],cks=[];
+if(u.r=='Montador'){bx.appendChild(mk('div','Tipos de carro que você monta (marque um ou mais):','font-size:13.5px;font-weight:700;margin:2px 0 6px'));CG.forEach(function(g){var l=mk('label','','display:flex;align-items:center;gap:10px;padding:8px 2px;font-size:15px');var c=document.createElement('input');c.type='checkbox';c.value=g[0];c.style.cssText='width:20px;height:20px';c.checked=!!(cur.carros&&cur.carros.indexOf(g[0])>=0);l.appendChild(c);l.appendChild(document.createTextNode(g[1]));bx.appendChild(l);cks.push(c)})}
+var TM=mk('div','','margin:0 0 8px'),TB=[],TL=false;
+function team(){TM.textContent='';TB=[];TL=false;if(u.r!='Líder'||!sel.value||!window.S343net)return;var num=sel.value;TM.appendChild(mk('div','Carregando equipe…','font-size:13px;opacity:.7'));
+window.S343net('POST','/rest/v1/rpc/list_membros',JSON.stringify({p_setor:String(num)})).then(function(r){if(sel.value!=num)return;var a;try{a=JSON.parse(r.t)}catch(e){TM.textContent='';return}if(!Array.isArray(a)){TM.textContent='';return}
+a=a.filter(function(x){return x&&x.papel=='Montador'&&x.nome&&!/^montador$/i.test(String(x.nome).trim())});TM.textContent='';TL=true;TM.appendChild(mk('div','Sua equipe neste setor (todos já marcados):','font-size:13.5px;font-weight:700;margin:2px 0 6px'));
+if(!a.length)TM.appendChild(mk('div','Nenhum montador escolheu este setor ainda. Quando escolherem, entram na sua equipe sozinhos.','font-size:13px;opacity:.8'));
+a.forEach(function(x){var l=mk('label','','display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:15px');var c=document.createElement('input');c.type='checkbox';c.checked=true;c.style.cssText='width:20px;height:20px';l.appendChild(c);l.appendChild(document.createTextNode(x.nome));TM.appendChild(l);TB.push([c,x.nome])})},function(){TM.textContent=''})}
+sel.addEventListener('change',team);bx.appendChild(TM);
+var m=mk('div','','color:#b3261e;font-size:13px;min-height:18px;margin:0 0 6px');bx.appendChild(m);
+var ok=mk('button','Salvar','width:100%;padding:13px;font-weight:700;font-size:15px','chip on');ok.type='button';bx.appendChild(ok);
+if(window.S343setores)window.S343setores.load().then(function(r){if(r.modo=='legado')return;var L=r.lista||[];SL=L;n1.style.display=n2.style.display='none';
+ if(!L.length){blk=true;m.textContent='Seu supervisor deve preencher o nome do seu setor.';return}
+ var o0=mk('option','Escolha o seu setor');o0.value='';sel.appendChild(o0);L.forEach(function(x){var o=mk('option',x.num+' · '+x.nome);o.value=x.num;sel.appendChild(o)});sel.value=cur.num||'';sel.style.display='';team()});
+if(force||cur.num||cur.nome){var c=mk('button','Cancelar','width:100%;padding:10px;margin-top:8px','chip');c.type='button';c.addEventListener('click',function(){ov.remove();open=false});bx.appendChild(c)}
+ok.addEventListener('click',function(){var a=n1.value.trim(),b=n2.value.trim();
+if(SL){if(blk||!SL.length){m.textContent='Seu supervisor deve preencher o nome do seu setor.';return}if(!sel.value){m.textContent='Escolha o seu setor na lista.';return}a=sel.value;b=(SL.filter(function(x){return x.num==sel.value})[0]||{}).nome||''}
+if(!a||!b){m.textContent='Preencha o número e o nome do setor.';return}var cr=cks.filter(function(c){return c.checked}).map(function(c){return c.value});if(u.r=='Montador'&&!cr.length){m.textContent='Marque pelo menos um tipo de carro.';return}var ob0={num:a,nome:b};if(u.r=='Montador')ob0.carros=cr;put(u.n,ob0);if(u.r=='Líder'&&TL){try{var nk=nz(u.n);localStorage.setItem('s343lidmont|'+nk,JSON.stringify(TB.filter(function(p){return p[0].checked}).map(function(p){return p[1]})));localStorage.setItem('s343lidmontsetor|'+nk,String(a));localStorage.setItem('s343lidvistos|'+nk,JSON.stringify(TB.map(function(p){return p[1]})))}catch(e){}}ov.remove();open=false;window.dispatchEvent(new Event('s343setor'))});
+ov.id='s343setorov';ov.appendChild(bx);document.body.appendChild(ov)}
+window.S343askSetor=function(){ask(true)};
+function entra(u){var ek=u.r+'|'+u.n;if(window.__entK===ek)return false;window.__entK=ek;return true}
+(function(){var sb=document.getElementById('sair');if(sb)sb.addEventListener('click',function(){window.__entK=null;window.__svA=0;window.__rrS=0})})();
+function chk(){var u=window.S343U;if(!u||!u.n)return;
+if(u.r=='Supervisor'){var sv=[];try{sv=JSON.parse(localStorage.getItem('s343svsetores')||'[]')}catch(e){}if((!sv||!sv.length)&&!localStorage.getItem('s343svfeito')&&!window.__svA&&window.S343askSV){window.__svA=1;try{localStorage.setItem('s343svfeito','1')}catch(e){}window.S343askSV()}return}var re=localStorage.getItem('s343rereg')=='1';if(re){if(u.r!='Montador'){try{localStorage.setItem('s343rereg','0')}catch(e){}}if(!window.__rrS){window.__rrS=1;ask(true)}return}if(!get(u.n))ask(false)}
+window.addEventListener('s343role',function(){setTimeout(chk,150)});setTimeout(chk,600);
+})();

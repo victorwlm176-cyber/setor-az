@@ -1,0 +1,115 @@
+(function(){
+var sec=document.getElementById('mat');if(!sec||!window.S343prep)return;
+var CATK='s343cat',VK='s343vinc';
+var IS='width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-bottom:8px';
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function cget(){try{var l=JSON.parse(localStorage.getItem(CATK)||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}}
+function cset(l){try{localStorage.setItem(CATK,JSON.stringify(l));return true}catch(e){return false}}
+function vget(){try{return JSON.parse(localStorage.getItem(VK)||'{}')||{}}catch(e){return{}}}
+function vset(o){try{localStorage.setItem(VK,JSON.stringify(o))}catch(e){}}
+function who(){return window.S343U||{n:'',r:''}}
+function inp(ph){var x=document.createElement('input');x.type='text';x.placeholder=ph;x.style.cssText=IS;return x}
+function chip(t,on,full){var b=el('button',t);b.type='button';b.className='chip'+(on?' on':'');b.style.cssText=(full?'width:100%;':'')+'padding:11px;margin-bottom:8px;font-weight:700';return b}
+function fileIn(cap){var f=document.createElement('input');f.type='file';f.accept='image/*';if(cap)f.setAttribute('capture','environment');f.style.display='none';return f}
+function note(t){var n=el('div',t);n.className='mut';n.style.cssText='font-size:12.5px;margin:2px 0 8px';return n}
+var box=el('div');box.style.display='none';sec.insertBefore(box,sec.firstChild);
+box.appendChild(el('h2','Cadastro de materiais do setor'));
+/* ---------- 1. adicionar material ---------- */
+var c1=el('div');c1.className='card';c1.appendChild(el('h3','➕ Adicionar material'));
+var nm=inp('Nome do material'),cd=inp('Código do material');c1.appendChild(nm);c1.appendChild(cd);
+c1.appendChild(note('Projeto do material (opcional): fotografe ou escolha a imagem. O app limpa, endireita e guarda numa folha A4 ao lado do material.'));
+var cf=fileIn(true),gf=fileIn(false);c1.appendChild(cf);c1.appendChild(gf);
+var bcam=chip('📷 Fotografar projeto',true,true),bgal=chip('🖼️ Escolher projeto da galeria',false,true);c1.appendChild(bcam);c1.appendChild(bgal);
+var pst=note('');c1.appendChild(pst);
+var bsave=chip('Salvar material',true,true);c1.appendChild(bsave);
+var st1=note('');c1.appendChild(st1);box.appendChild(c1);
+var pend=null;
+function takeProj(f){if(!f)return;pst.textContent='Processando o projeto…';pend=null;window.__noOcr=true;
+setTimeout(function(){window.S343prep(f,true,0).then(function(r){window.__noOcr=false;pend=r;pst.textContent='✓ Projeto pronto (será guardado ao salvar o material).'},function(){window.__noOcr=false;pst.textContent='Não consegui abrir essa imagem.'})},30)}
+cf.addEventListener('change',function(){takeProj(cf.files&&cf.files[0]);cf.value=''});
+gf.addEventListener('change',function(){takeProj(gf.files&&gf.files[0]);gf.value=''});
+bcam.addEventListener('click',function(){cf.click()});bgal.addEventListener('click',function(){gf.click()});
+function saveMat(n,k){var l=cget(),i=-1;l.forEach(function(r,j){if(nz(r.cod)==nz(k))i=j});var o={nome:n,cod:k,ts:Date.now(),por:who().n};if(i>=0){o.g=l[i].g;l[i]=o}else l.push(o);return cset(l)}
+function linkProj(k,id){var v=vget(),key='M:'+k;v[key]=v[key]||[];if(v[key].indexOf(id)<0)v[key].push(id);vset(v)}
+function addProj(n,k,r){var rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),nome:n+' · '+k,cod:k,por:who().n,ts:Date.now(),w:r.w,h:r.h,blob:r.blob};return window.S343projPut(rec).then(function(){linkProj(k,rec.id)})}
+bsave.addEventListener('click',function(){var n=nm.value.trim(),k=cd.value.trim();if(!n||!k){st1.textContent='Preencha o nome e o código.';return}
+if(!saveMat(n,k)){st1.textContent='Não consegui guardar o material.';return}
+bsave.disabled=true;var p=pend?addProj(n,k,pend):Promise.resolve();
+p.then(function(){st1.textContent='Material “'+n+'” guardado'+(pend?' com o projeto.':'.');nm.value='';cd.value='';pend=null;pst.textContent='';render()},function(){st1.textContent='Material guardado, mas não consegui guardar o projeto.';render()}).then(function(){bsave.disabled=false})});
+/* ---------- 2. foto da lista de materiais ---------- */
+var c2=el('div');c2.className='card';c2.appendChild(el('h3','📸 Foto da lista de materiais'));
+c2.appendChild(note('Fotografe a lista com os códigos do setor. O app lê o texto, separa nome e código e mostra para você conferir antes de adicionar.'));
+var lf=fileIn(true),lg=fileIn(false);c2.appendChild(lf);c2.appendChild(lg);
+var lcam=chip('📷 Fotografar lista de materiais',true,true),lgal=chip('🖼️ Escolher foto da lista',false,true);c2.appendChild(lcam);c2.appendChild(lgal);
+var st2=note('');c2.appendChild(st2);var rev=el('div');c2.appendChild(rev);box.appendChild(c2);
+var CODE=/\b(?:[A-Z]{1,3}\d{3,8}|\d{6,10})\b/i;
+function parseList(text){
+var lines=String(text||'').split(/\r?\n/).map(function(x){return x.replace(/\s+/g,' ').trim()}).filter(Boolean);
+var used={},out=[],seen={};
+function hasCode(s){return CODE.test(s)}
+function ok(s){return !hasCode(s)&&/[A-Za-z\u00c0-\u00ff]{3}/.test(s)}
+function clean(s){return s.replace(/^[\s\-–•·|:;,.]+|[\s\-–•·|:;,.]+$/g,'').replace(/\s{2,}/g,' ')}
+lines.forEach(function(ln,i){var m=ln.match(CODE);if(!m)return;var cod=m[0].toUpperCase();
+var rest=ln.replace(m[0],' ').replace(/^\s*\d{1,4}\s+/,'').replace(/\s+\d+([.,]\d+)?\s*(un|pç|pc|pcs|m|mm)?\s*$/i,'');rest=clean(rest);
+used[i]=1;
+if(rest.length<3){var a=i-1,b=i+1;
+if(a>=0&&!used[a]&&ok(lines[a])){rest=clean(lines[a]);used[a]=1}
+else if(b<lines.length&&!used[b]&&ok(lines[b])){rest=clean(lines[b]);used[b]=1}}
+if(seen[cod])return;seen[cod]=1;out.push({nome:rest,cod:cod})});
+return out}
+function downscale(f,cb){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1800/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',0.85).split(',')[1])};im.onerror=function(){URL.revokeObjectURL(u);cb(null)};im.src=u}
+function ocr(f){rev.textContent='';
+if(!(window.AndroidApp&&window.AndroidApp.scan)){st2.textContent='A leitura da lista só funciona no aplicativo instalado.';return}
+st2.textContent='Lendo a lista…';
+downscale(f,function(b64){if(!b64){st2.textContent='Não consegui abrir essa imagem.';return}
+var old=window.__scanDone,done=false;
+var tm=setTimeout(function(){if(done)return;done=true;window.__scanDone=old;st2.textContent='A leitura demorou demais. Tente de novo.'},45000);
+window.__scanDone=function(ok,text){if(done)return;done=true;clearTimeout(tm);window.__scanDone=old;
+if(!ok){st2.textContent='Não consegui ler texto nessa foto.';return}
+var l=parseList(text);
+if(!l.length){st2.textContent='Li o texto, mas não achei códigos. Tente fotografar mais de perto, com boa luz.';return}
+showReview(l)};
+try{window.AndroidApp.scan(b64)}catch(e){done=true;clearTimeout(tm);window.__scanDone=old;st2.textContent='Não consegui ler a foto.'}})}
+function showReview(l){rev.textContent='';st2.textContent='Encontrei '+l.length+' código'+(l.length==1?'':'s')+'. Confira, corrija o que precisar e desmarque o que não for material.';
+var rows=[];
+l.forEach(function(x){var d=el('div');d.style.cssText='border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px';
+var top=el('label');top.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:13px';var ck=document.createElement('input');ck.type='checkbox';ck.checked=true;ck.style.cssText='width:20px;height:20px;margin:0';top.appendChild(ck);top.appendChild(document.createTextNode('Adicionar'));d.appendChild(top);
+var n=inp('Nome do material');n.value=x.nome;var k=inp('Código');k.value=x.cod;k.style.marginBottom='0';d.appendChild(n);d.appendChild(k);rev.appendChild(d);rows.push({ck:ck,n:n,k:k})});
+var add=chip('Adicionar selecionados',true,true);rev.appendChild(add);
+add.addEventListener('click',function(){var c=0,sk=0;rows.forEach(function(r){if(!r.ck.checked)return;var n=r.n.value.trim(),k=r.k.value.trim();if(!k){sk++;return}if(!n)n='(sem nome)';if(saveMat(n,k))c++});
+rev.textContent='';st2.textContent=c+' materia'+(c==1?'l':'is')+' adicionado'+(c==1?'':'s')+' com o código.'+(sk?' '+sk+' sem código foram ignorados.':'');render()})}
+lf.addEventListener('change',function(){if(lf.files&&lf.files[0])ocr(lf.files[0]);lf.value=''});
+lg.addEventListener('change',function(){if(lg.files&&lg.files[0])ocr(lg.files[0]);lg.value=''});
+lcam.addEventListener('click',function(){lf.click()});lgal.addEventListener('click',function(){lg.click()});
+/* ---------- 3. materiais cadastrados ---------- */
+var hd=el('h2','Materiais cadastrados');box.appendChild(hd);
+var q=document.createElement('input');q.type='search';q.placeholder='Buscar por nome ou código…';q.style.cssText=IS;box.appendChild(q);
+var lst=el('div');box.appendChild(lst);var urls=[];
+function targetFile(k,f){if(!f)return;var l=cget().filter(function(r){return nz(r.cod)==nz(k)})[0];if(!l)return;
+window.__noOcr=true;window.S343prep(f,true,0).then(function(r){window.__noOcr=false;return addProj(l.nome,k,r)}).then(render,function(){window.__noOcr=false})}
+function render(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];lst.textContent='';
+var all=cget(),t=nz(q.value).split(/\s+/).filter(Boolean);
+var l=all.filter(function(r){var h=nz(r.nome+' '+r.cod);return t.every(function(w){return h.indexOf(w)>=0})});
+hd.textContent='Materiais cadastrados ('+all.length+')';
+if(!l.length){lst.appendChild(note(all.length?'Nenhum material com essa busca.':'Nenhum material cadastrado ainda.'));return}
+window.S343projAll().catch(function(){return[]}).then(function(P){var by={};P.forEach(function(x){by[x.id]=x});var v=vget();
+l.slice().sort(function(a,b){return nz(a.nome)<nz(b.nome)?-1:1}).forEach(function(r){
+var d=el('div');d.className='card';d.appendChild(el('h3',(r.nome||'(sem nome)')));var cl=el('div','Código '+r.cod);cl.className='mut';cl.style.cssText='font-size:13px;margin-bottom:6px';d.appendChild(cl);
+var ids=(v['M:'+r.cod]||[]),prs=ids.map(function(i){return by[i]}).filter(Boolean);
+if(!prs.length){var tg=el('span','sem projeto');tg.className='tag';d.appendChild(tg)}
+prs.forEach(function(x){var w=el('div');w.style.cssText='margin:6px 0';var im=document.createElement('img');var u=URL.createObjectURL(x.blob);urls.push(u);im.src=u;im.alt=x.nome;im.style.cssText='width:100%;max-height:150px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer';var big=false;im.addEventListener('click',function(){big=!big;im.style.maxHeight=big?'none':'150px'});w.appendChild(im);
+var rm=chip('Remover projeto',false,false);rm.style.cssText='margin:6px 0 0;font-size:12.5px;padding:5px 12px';rm.addEventListener('click',function(){var vv=vget();vv['M:'+r.cod]=(vv['M:'+r.cod]||[]).filter(function(i){return i!=x.id});vset(vv);render()});w.appendChild(rm);d.appendChild(w)});
+var row=el('div');row.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
+var f1=fileIn(true),f2=fileIn(false);row.appendChild(f1);row.appendChild(f2);
+var b1=chip('📷 Fotografar projeto',true,false),b2=chip('🖼️ Galeria',false,false);[b1,b2].forEach(function(b){b.style.cssText='padding:8px 12px;margin:0;font-size:12.5px;font-weight:700'});
+b1.addEventListener('click',function(){f1.click()});b2.addEventListener('click',function(){f2.click()});
+f1.addEventListener('change',function(){targetFile(r.cod,f1.files&&f1.files[0]);f1.value=''});f2.addEventListener('change',function(){targetFile(r.cod,f2.files&&f2.files[0]);f2.value=''});
+row.appendChild(b1);row.appendChild(b2);
+if(prs.length){var bp=chip('📄 PDF A4',false,false);bp.style.cssText='padding:8px 12px;margin:0;font-size:12.5px;font-weight:700';bp.addEventListener('click',function(){bp.disabled=true;
+Promise.all(prs.map(function(x){return x.blob.arrayBuffer().then(function(ab){return{nome:x.nome,cod:x.cod,w:x.w,h:x.h,sub:'Material '+r.cod,bytes:new Uint8Array(ab)}})})).then(function(items){window.S343saveFile('Projeto-'+String(r.cod).replace(/[^A-Za-z0-9]/g,'')+'.pdf',window.S343pdf(items),function(m){bp.textContent=m=='ok'?'PDF gerado':String(m).slice(0,40)})}).catch(function(){bp.textContent='Não consegui gerar'}).then(function(){bp.disabled=false})});row.appendChild(bp)}
+var br=chip('Remover material',false,false);br.style.cssText='padding:8px 12px;margin:0;font-size:12.5px';br.addEventListener('click',function(){cset(cget().filter(function(x){return nz(x.cod)!=nz(r.cod)}));render()});row.appendChild(br);
+d.appendChild(row);lst.appendChild(d)})})}
+q.addEventListener('input',render);
+function role(){var u=who();box.style.display=(u.r=='Líder'||u.r=='Supervisor')?'':'none';if(box.style.display==='')render()}
+window.addEventListener('s343role',role);role();
+})();

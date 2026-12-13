@@ -1,0 +1,6 @@
+(function(){
+/* Avisos do setor (Lider/Supervisor): tira os textos de status e de explicacao do topo e o titulo/resumo "Caixa de avisos". */
+var s=document.createElement('style');
+s.textContent='body.t-lider #pbox>.note,body.t-supervisor #pbox>.note{display:none!important}';
+document.head.appendChild(s);
+})();

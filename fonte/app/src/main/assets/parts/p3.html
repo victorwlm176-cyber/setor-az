@@ -1,0 +1,53 @@
+<script>
+(function(){
+var P=function(s){return s.split(' ')};
+var CLI={A:['Atlântico Transportes','771684'],J:['Viação Jundiaiense (motor traseiro)','770393'],T:['Transur (Torino novo)','771068'],V:['VR Mobilidade','770325'],U:['Autobus Transportes Urbanos','771488'],S:['Município de Salvador','771863'],F:['Auto Viação Fortaleza','772161'],R:['Sertran Transportes','772221']};
+var cars=[];
+function add(dia,g,linha,vv,ov,cli,obs){cars.push({dia:dia,g:g,linha:linha,vv:'VV00'+vv,ov:ov,cli:cli,obs:obs||''});}
+var VW='Volkswagen Truck & Bus (ORE3)';
+function ovVW(v){v=+v;if(v==533263||v==533264||v==533271)return'771775';if(v>=533537&&v<=533551)return'772016';return'771776';}
+var E441={'03/12':[389,390,391,396,392],'04/12':[397,394,398,395,401],'05/12':[402,403,404],'07/12':[406,411,413,405,410],'08/12':[408,412,421,416,409],'09/12':[417,418,419,425,427],'10/12':[428,429,432,433,434],'11/12':[435,436,437,441,442],'15/12':[443,444,445,448,449],'16/12':[450,451,452,453,456],'17/12':[457,458,459,460,461],'18/12':[464,465,466,467,468],'21/12':[469,472,537,538,539],'22/12':[540,541,544,545,546]};
+var E440={'03/12':[263,264],'04/12':[271,399],'05/12':[400,420],'07/12':[407,414],'08/12':[415,422],'09/12':[423,424,426],'10/12':[430,431],'11/12':[440,438,439],'15/12':[446,447],'16/12':[454,455],'17/12':[462,463],'18/12':[470,471],'21/12':[542,543],'22/12':[550,551]};
+for(var d in E441)E441[d].forEach(function(n){add(d,'esc','441','533'+('00'+n).slice(-3),ovVW(533000+n),VW,'Escolar');});
+for(var d in E440)E440[d].forEach(function(n){add(d,'esc','440','533'+('00'+n).slice(-3),ovVW(533000+n),VW,'Escolar');});
+add('08/12','esc','440','533790','772434','Volkswagen Truck & Bus (ORE1 cabeça de série)','Thunder Way Escolar ORE1');
+var TOR={'03/12':'A533322 J532902 A533323 J532903 A533324 A533325','04/12':'A533326 J532904 A533327 T533079 J532905 T533080','05/12':'A533328 T533081 J532906','07/12':'A533329 J532907 A533331 A533330 J532908 V532820','08/12':'V532858 J532909 V532859 V532821 J532910 V532822','09/12':'V532823 J532911 U533276 U533277 J532912 V532824','10/12':'V532825 J532913 V532827 A533332 J532914 A533333','11/12':'V532828 J532915 V532829 A533334 A533335 V532830','15/12':'V532831 V532832 V532833 V532834 S533486 A533336','16/12':'A533337 A533338 A533339 F513065 F513066 S533487','17/12':'S533488 S533489 S533490 S533491 S533492 S533493','18/12':'S533494 S533495 S533496 S533497 S533498 S533499','21/12':'R533741 R533742 R533743 R533744 R533745 V532835','22/12':'V532836 V532837 V532838 V532839 V532840 V532841'};
+for(var d in TOR)P(TOR[d]).forEach(function(s){var k=s[0],vv=s.slice(1),c=CLI[k],ov=c[1];if(vv=='532858'||vv=='532859')ov='770974';
+var tit=(k=='T');add(d,tit?'tit':'tor','439',vv,ov,c[0],k=='J'?'retrovisor e suporte brancos → pintura':(tit?'Titar (Torino novo)':''));});
+var VOL=[['03/12','530918','765112','Agramoto'],['03/12','531738','766788','Macrobus'],['04/12','532060','767945','Volare Comércio e Distribuição'],['04/12','530983','771852','União Distribuidora'],['05/12','531739','766789','Macrobus'],['07/12','532741','770081','Agra Motors'],['07/12','531676','766380','Agramoto'],['08/12','532737','770077','Agra Motors'],['09/12','532989','770529','Agramoto'],['10/12','532740','770080','Agra Motors'],['10/12','530981','771852','União Distribuidora'],['11/12','532990','770530','Agramoto'],['15/12','531740','766790','Macrobus'],['15/12','530923','765118','Agramoto'],['16/12','531741','766791','Macrobus'],['16/12','533763','772465','Agra Motors'],['17/12','533764','772486','Noromak'],['17/12','533811','772537','Município de Jucás'],['18/12','533812','772537','Município de Jucás'],['18/12','533794','772501','Drosdsky Ônibus'],['21/12','533791','772501','Drosdsky Ônibus'],['21/12','533792','772501','Drosdsky Ônibus'],['22/12','533793','772501','Drosdsky Ônibus'],['22/12','533795','772501','Drosdsky Ônibus']];
+VOL.forEach(function(r){add(r[0],'vol','440',r[1],r[2],r[3]);});
+var DAYS=Object.keys(E441);var WD={'03/12':'qui','04/12':'sex','05/12':'sáb','07/12':'seg','08/12':'ter','09/12':'qua','10/12':'qui','11/12':'sex','15/12':'ter','16/12':'qua','17/12':'qui','18/12':'sex','21/12':'seg','22/12':'ter'};
+var SEQ=null;try{SEQ=JSON.parse(localStorage.getItem('s343seq')||'null')}catch(e){}
+try{if(SEQ&&!SEQ.empty&&SEQ.cars){var bd=SEQ.cars.filter(function(c){return !/^VV\d{8}$/.test(String(c.vv||''))||String(c.cli||'').length>70||!c.dia}).length;if(SEQ.cars.length<30||bd>SEQ.cars.length*0.1){localStorage.removeItem('s343seq');localStorage.setItem('s343seqheal',String(SEQ.cars.length));SEQ=null}}}catch(e){}
+if(SEQ&&SEQ.empty){cars=[];DAYS=[];WD={}}else if(SEQ&&SEQ.cars&&SEQ.cars.length&&SEQ.days&&SEQ.wd){cars=SEQ.cars;DAYS=SEQ.days;WD=SEQ.wd}else SEQ=null;
+/* carros inseridos à mão (que não estão na lista) */
+try{var MAN=JSON.parse(localStorage.getItem('s343carsx')||'[]')||[];var haveV={};cars.forEach(function(c){haveV[c.vv]=1});
+MAN.forEach(function(m){if(!m||!m.vv||!m.dia||haveV[m.vv])return;haveV[m.vv]=1;cars.push({dia:m.dia,g:m.g,linha:m.linha||'',vv:m.vv,ov:m.ov||'',cli:m.cli||'',obs:'Inserido manualmente',man:1});
+if(DAYS.indexOf(m.dia)<0){DAYS=DAYS.slice();DAYS.push(m.dia)}
+if(!WD[m.dia]){var pp=m.dia.split('/'),dt=new Date(new Date().getFullYear(),+pp[1]-1,+pp[0]);WD=Object.assign({},WD);WD[m.dia]=['dom','seg','ter','qua','qui','sex','sáb'][dt.getDay()]}});
+DAYS=DAYS.slice().sort(function(a,b){var x=a.split('/'),y=b.split('/');return (+x[1]*100+(+x[0]))-(+y[1]*100+(+y[0]))})}catch(e){}
+var GN={esc:'ORE 3 Escolar',tor:'Torino',tit:'Titar',vol:'Volare'};
+function cnt(d,g){return cars.filter(function(c){return c.dia==d&&c.g==g}).length}
+function $(i){return document.getElementById(i)}
+function el(t,h){var e=document.createElement(t);if(h!==undefined)e.textContent=h;return e}
+var tot={esc:0,tor:0,tit:0,vol:0};DAYS.forEach(function(d){for(var g in tot)tot[g]+=cnt(d,g)});
+var all=cars.length;
+var k=$('kpis');[[all,'carros na lista'],[tot.esc,'ORE 3 Escolar'],[tot.tor,'Torino'],[tot.tit,'Titar'],[tot.vol,'Volare']].forEach(function(x){var d=el('div');d.className='kpi';var b=el('b',x[0]);var s=el('span',x[1]);d.appendChild(b);d.appendChild(s);k.appendChild(d)});
+var now=new Date();var hoje=('0'+now.getDate()).slice(-2)+'/'+('0'+(now.getMonth()+1)).slice(-2);
+var t=$('tdias');var h='<tr><th>Dia</th><th>Escolar</th><th>Torino</th><th>Titar</th><th>Volare</th><th>Total</th></tr>';
+DAYS.forEach(function(d){var e=cnt(d,'esc'),a=cnt(d,'tor'),b=cnt(d,'tit'),v=cnt(d,'vol');h+='<tr class="dia'+(d==hoje?' hoje':'')+'" data-d="'+d+'"><td><b>'+d+'</b> <span class="mut">'+WD[d]+(d==hoje?' · hoje':'')+'</span></td><td>'+e+(d=='08/12'&&!SEQ?'*':'')+'</td><td>'+a+'</td><td>'+b+'</td><td>'+v+'</td><td><b>'+(e+a+b+v)+'</b></td></tr>'});
+h+='<tr class="tot"><td>Total</td><td>'+tot.esc+'</td><td>'+tot.tor+'</td><td>'+tot.tit+'</td><td>'+tot.vol+'</td><td>'+all+'</td></tr>';t.innerHTML=h;
+t.addEventListener('click',function(ev){var tr=ev.target.closest('tr.dia');if(!tr)return;fd.value=tr.getAttribute('data-d');fg='all';show('carros');draw()});
+var fg='all';var fgEl=$('fg');
+[['all','Todos'],['esc','ORE 3 Escolar'],['tor','Torino'],['tit','Titar'],['vol','Volare']].forEach(function(x){var b=el('button',x[1]);b.className='chip'+(x[0]=='all'?' on':'');b.setAttribute('data-g',x[0]);fgEl.appendChild(b)});
+fgEl.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;fg=b.getAttribute('data-g');draw()});
+var fd=$('fd');var o=el('option','Todos os dias');o.value='all';fd.appendChild(o);DAYS.forEach(function(d){var o=el('option',d+' '+WD[d]);o.value=d;fd.appendChild(o)});
+fd.addEventListener('change',draw);$('fq').addEventListener('input',draw);
+function draw(){
+Array.prototype.forEach.call(fgEl.children,function(b){b.classList.toggle('on',b.getAttribute('data-g')==fg)});
+var sn=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};var q=$('fq').value.trim().toLowerCase();var dd=fd.value;
+var list=cars.filter(function(c){return(fg=='all'||c.g==fg)&&(dd=='all'||c.dia==dd)&&(!q||sn((c.vv+' '+String(c.vv).replace(/^VV0*/i,'')+' '+c.ov+' '+c.cli+' '+c.obs+' '+(c.modelo||'')+' '+(c.plat||'')+' '+(GN[c.g]||'')+' linha '+c.linha+' '+c.dia)).indexOf(sn(q))>=0)});
+$('cnt').textContent=list.length+' carro'+(list.length==1?'':'s');
+var box=$('cars');box.textContent='';
+list.forEach(function(c){var d=el('div');d.className='car g-'+c.g;var b=el('b',c.vv);var r=el('div',c.dia+' · linha '+c.linha);r.className='r';var s=el('div',c.cli+' · OV '+c.ov+(c.obs?' · '+c.obs:''));s.className='c';d.appendChild(b);d.appendChild(r);d.appendChild(s);box.appendChild(d)});
+}

@@ -1,0 +1,115 @@
+(function(){
+/* Configurações: conta e login, permissões do celular, tema, ordem das guias, sistema e atualização. */
+function nz(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
+function mk(t,x,c,cl){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;if(cl)e.className=cl;return e}
+function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function RL(){return (window.S343U&&window.S343U.r)||''}
+function W(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(k=='s343cfg'&&RL())localStorage.setItem('s343cfgR|'+RL(),JSON.stringify(v))}catch(e){}}
+var COR={'Padrão (por função)':null,'Azul':['#1971c2','#1c7ed6'],'Laranja':['#d9480f','#f76707'],'Verde':['#2b8a3e','#37b24d'],'Roxo':['#6741d9','#7950f2'],'Vermelho':['#c92a2a','#e03131'],'Turquesa':['#0b7285','#15aabf'],'Grafite':['#212529','#495057']};
+var MODO={claro:'--bg:#f4f2ee;--card:#fff;--ink:#1d1d1b;--mut:#6b6a66;--line:#e3e0d9;--acc2:#e8f0fb',escuro:'--bg:#12161c;--card:#1b222b;--ink:#eef2f7;--mut:#9aa7b8;--line:#2c3744;--acc2:#1e2c3d'};
+var th=document.createElement('style');th.id='s343th';document.head.appendChild(th);
+function theme(){var c=J('s343cfg',{}),css='',cc=COR[c.cor];if(c.v!==2){c.v=2;c.suave=false;W('s343cfg',c)}
+if(cc)css+='body,body.t-montador,body.t-lider,body.t-supervisor{--hd:'+cc[0]+'!important;--acc:'+cc[1]+'!important}';
+if(MODO[c.modo]){var m=MODO[c.modo].split(';').map(function(x){return x+'!important'}).join(';');css+='body,body.t-montador,body.t-lider,body.t-supervisor{'+m+'}'}
+if(c.tam&&c.tam!=100)css+='main{zoom:'+(c.tam/100)+'}';
+document.body.classList.toggle('s343-smooth',!!c.suave);
+if(c.suave)css+='body.s343-smooth section.on{animation:s343in .22s ease-out both}@keyframes s343in{from{opacity:.0}to{opacity:1}}';
+th.textContent=css;if(window.S343applyDel)window.S343applyDel()}
+function loadRole(){var r=RL();if(r){try{localStorage.setItem('s343cfg',JSON.stringify(J('s343cfgR|'+r,{v:2})))}catch(e){}}theme()}
+loadRole();window.addEventListener('s343role',loadRole);
+/* botão de engrenagem no cabeçalho */
+var sair=document.getElementById('sair'),hdr=document.querySelector('header');if(!sair||!hdr)return;
+var gear=mk('button','⚙️ Ajustes','position:absolute;top:12px;right:92px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;display:none');gear.type='button';hdr.appendChild(gear);
+function vis(){gear.style.display=sair.style.display=='none'?'none':''}
+new MutationObserver(vis).observe(sair,{attributes:true,attributeFilter:['style']});vis();
+var ov=null,BR=window.AndroidApp;
+function card(t,sub){var c=mk('div',null,'background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px');c.appendChild(mk('h3',t,'margin:0 0 4px;font-size:17px'));if(sub)c.appendChild(mk('div',sub,'font-size:13px;opacity:.75;margin-bottom:8px'));return c}
+function btn(t,fn,pri){var b=mk('button',t,'display:block;width:100%;text-align:left;font:inherit;font-weight:600;font-size:14.5px;padding:12px 14px;margin:8px 0 0;border-radius:12px;border:1px solid var(--line);background:'+(pri?'var(--acc)':'rgba(128,128,128,.14)')+';color:'+(pri?'#fff':'var(--ink)')+';cursor:pointer');b.type='button';b.addEventListener('click',fn);return b}
+function inp(ph,type){var i=document.createElement('input');i.type=type||'text';i.placeholder=ph;i.style.cssText='display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;margin:8px 0 0;border-radius:12px;border:1px solid var(--line);background:rgba(128,128,128,.14);color:var(--ink);-webkit-text-fill-color:var(--ink)';return i}
+function note(t,bad){var d=mk('div',t,'font-size:13.5px;font-weight:700;margin-top:8px;color:'+(bad?'#dc2626':'#16a34a'));return d}
+function call(p,b){if(!window.S343net)return Promise.resolve({ok:false,erro:'rede'});return window.S343net('POST','/rest/v1/rpc/'+p,JSON.stringify(b)).then(function(r){if(r.s<200||r.s>=300)return{ok:false,erro:'rede'};try{return JSON.parse(r.t)}catch(e){return{ok:false,erro:'rede'}}})}
+var EM={senha:'Senha incorreta.',bloqueado:'Conta bloqueada por 5 minutos (muitas tentativas).',nao_existe:'Conta não encontrada no servidor.',papel:'A função não confere com a conta.',senha_curta:'A nova senha precisa de 4 ou mais caracteres.',rede:'Sem conexão com o servidor.'};
+function who(){var u=window.S343U||{};var nm=(u.n||'').replace(/\s*\(.*\)$/,'');return{nome:nm,papel:u.r||''}}
+function info(){try{return JSON.parse(BR.appInfo())}catch(e){return null}}
+function secConta(){var w=who(),sk=J('s343setor|'+nz(w.nome),{}),pf=J('s343perfil|'+nz(w.nome),{});
+var c=card('👤 Conta e login','Seus dados neste aparelho.');
+[['Nome',w.nome||'—'],['Função',w.papel||'—'],['Cargo',pf.cargo||'—'],['Matrícula',pf.mat||'—'],['Setor',(sk.nome?sk.nome+' · ':'')+(sk.num||'—')]].forEach(function(r){var d=mk('div',null,'display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14.5px');d.appendChild(mk('span',r[0],'opacity:.7'));d.appendChild(mk('b',r[1]));c.appendChild(d)});
+var vb=btn('✅ Verificar minha conta no servidor',function(){f.style.display=f.style.display=='none'?'':'none'});c.appendChild(vb);
+var f=mk('div',null,'display:none');var vp=inp('Digite sua senha','password'),vm=mk('div');f.appendChild(vp);
+f.appendChild(btn('Verificar',function(){if(!vp.value){vm.replaceWith(vm=note('Digite a senha.',1));return}var n=note('Verificando…');vm.replaceWith(vm=n);
+call('conta_entrar',{p_nome:w.nome,p_papel:w.papel,p_senha:vp.value}).then(function(o){var m=o&&o.ok?note('Conta válida: '+o.nome+' · '+o.papel+(o.setor_num?' · setor '+o.setor_num:'')):note(EM[o&&o.erro]||'Não foi possível verificar.',1);vm.replaceWith(vm=m);vp.value=''})},1));f.appendChild(vm);c.appendChild(f);
+var tb=btn('🔑 Trocar minha senha',function(){g.style.display=g.style.display=='none'?'':'none'});c.appendChild(tb);
+var g=mk('div',null,'display:none');var a1=inp('Senha atual','password'),a2=inp('Nova senha (mínimo 4)','password'),a3=inp('Repita a nova senha','password'),gm=mk('div');[a1,a2,a3].forEach(function(e){g.appendChild(e)});
+g.appendChild(btn('Salvar nova senha',function(){if(!a1.value||a2.value.length<4){gm.replaceWith(gm=note('Preencha a senha atual e uma nova com 4 ou mais caracteres.',1));return}if(a2.value!==a3.value){gm.replaceWith(gm=note('As novas senhas não são iguais.',1));return}
+gm.replaceWith(gm=note('Salvando…'));call('conta_trocar_senha',{p_nome:w.nome,p_atual:a1.value,p_nova:a2.value}).then(function(o){gm.replaceWith(gm=o&&o.ok?note('Senha alterada.'):note(EM[o&&o.erro]||'Não foi possível trocar.',1));if(o&&o.ok)a1.value=a2.value=a3.value=''})},1));g.appendChild(gm);c.appendChild(g);
+c.appendChild(btn('🧹 Esquecer o nome lembrado neste aparelho',function(){try{localStorage.removeItem('s343lastlogin')}catch(e){}this.textContent='✓ Feito. Na próxima entrada o nome será pedido.'}));
+c.appendChild(btn('✏️ Editar meus dados de entrada (setor)',function(){close();setTimeout(function(){if(window.S343askSetor)window.S343askSetor()},120)}));
+if(w.papel=='Montador')c.appendChild(btn('🚌 Editar os tipos de carro que eu monto',function(){close();setTimeout(function(){if(window.S343regOpen)window.S343regOpen()},120)}));
+c.appendChild(btn('🚪 Sair desta conta',function(){close();document.getElementById('sair').click()}));
+return c}
+function secPerm(){var c=card('🔒 Permissões do celular','Libere o que o app precisa. Os botões abrem a tela do Android quando for necessário.');var box=mk('div');c.appendChild(box);
+function row(t,ok,det){var d=mk('div',null,'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)');var l=mk('div');l.appendChild(mk('b',t,'font-size:14.5px'));l.appendChild(mk('div',det,'font-size:12.5px;opacity:.7'));d.appendChild(l);d.appendChild(mk('span',ok?'✅ Liberado':'⚠️ Pendente','font-size:13px;font-weight:700;white-space:nowrap;color:'+(ok?'#16a34a':'#d97706')));return d}
+function paint(){box.textContent='';var i=info();if(!i){box.appendChild(mk('div','Disponível apenas dentro do aplicativo instalado.','font-size:13.5px'));return}
+box.appendChild(row('Notificações',i.notif,'Avisos de faltas e materiais, mesmo com o app fechado.'));
+box.appendChild(row('Sem restrição de bateria',i.bat,'Evita que o Android feche o app e atrase os avisos.'));
+box.appendChild(row('Instalar atualizações',i.inst,'Necessário para instalar um novo APK deste app.'));
+if(!i.notif)box.appendChild(btn('🔔 Permitir notificações',function(){try{BR.askNotif()}catch(e){}setTimeout(paint,1500)},1));
+box.appendChild(btn('🔔 Ajustes de notificação do app',function(){BR.openSettings('notif')}));
+if(!i.bat)box.appendChild(btn('🔋 Liberar uso de bateria',function(){BR.openSettings('battery')}));
+if(!i.inst)box.appendChild(btn('📦 Permitir instalar atualizações',function(){BR.openSettings('install')}));
+box.appendChild(btn('⚙️ Abrir todas as permissões do app',function(){BR.openSettings('app')}))}
+paint();window.addEventListener('focus',paint);document.addEventListener('visibilitychange',function(){if(!document.hidden)paint()});c.__p=paint;return c}
+function secTema(){var c=card('🎨 Aparência','Cor do tema, modo claro/escuro e tamanho do texto.');var cf=J('s343cfg',{});
+function save(){W('s343cfg',cf);theme();draw()}
+var sw=mk('div',null,'display:flex;flex-wrap:wrap;gap:8px;margin:8px 0');c.appendChild(sw);
+var md=mk('div',null,'display:flex;gap:8px;margin:8px 0');c.appendChild(md);var tm=mk('div',null,'display:flex;gap:8px;margin:8px 0');c.appendChild(tm);
+function pill(t,on,fn,bg){var b=mk('button',t,'font:inherit;font-size:13.5px;font-weight:700;padding:9px 13px;border-radius:99px;cursor:pointer;border:2px solid '+(on?'var(--ink)':'var(--line)')+';background:'+(bg||'rgba(128,128,128,.14)')+';color:'+(bg?'#fff':'var(--ink)'));b.type='button';b.addEventListener('click',fn);return b}
+function draw(){sw.textContent='';Object.keys(COR).forEach(function(n){var v=COR[n];sw.appendChild(pill(n,(cf.cor||'Padrão (por função)')==n,function(){cf.cor=n;save()},v?v[0]:null))});
+md.textContent='';[['auto','Automático'],['claro','Claro'],['escuro','Escuro']].forEach(function(m){md.appendChild(pill(m[1],(cf.modo||'auto')==m[0],function(){cf.modo=m[0];save()}))});
+tm.textContent='';[[100,'Texto normal'],[112,'Maior'],[125,'Bem maior']].forEach(function(m){tm.appendChild(pill(m[1],(cf.tam||100)==m[0],function(){cf.tam=m[0];save()}))})}
+draw();c.appendChild(btn('↩️ Restaurar aparência padrão',function(){cf={};save()}));return c}
+var PT={};
+function secGestos(){var c=card('👆 Gestos e rolagem','Ajustes de toque e movimento da tela. Valem só para o seu perfil (Montador, Líder ou Supervisor).');var cf=J('s343cfg',{});
+function tog(t,desc,key,def){var d=mk('div',null,'display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)');var l=mk('div',null,'flex:1');l.appendChild(mk('b',t,'font-size:14.5px'));l.appendChild(mk('div',desc,'font-size:12.5px;opacity:.7;margin-top:2px'));d.appendChild(l);
+var b=mk('button','','flex:none;width:54px;height:30px;border-radius:99px;border:0;position:relative;cursor:pointer');b.type='button';var k=mk('span','','position:absolute;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s');b.appendChild(k);
+function paint(){var on=cf[key]===undefined?def:cf[key];b.style.background=on?'var(--acc)':'rgba(128,128,128,.5)';k.style.left=on?'27px':'3px';b.setAttribute('aria-pressed',on)}
+var DG=['delBtn','delDbl','delHold','delSwipe'];PT[key]=paint;b.addEventListener('click',function(){var nv=!(cf[key]===undefined?def:cf[key]);cf[key]=nv;if(nv&&DG.indexOf(key)>=0)DG.forEach(function(o){if(o!=key){cf[o]=false;if(PT[o])PT[o]()}});W('s343cfg',cf);theme();paint()});paint();d.appendChild(b);return d}
+c.appendChild(tog('Rolagem e animações suaves','Ao tocar numa guia da barra de baixo, o conteúdo desliza suavemente (como no arrastar). Desligada por padrão. A rolagem com o dedo é do Android e não muda.','suave',false));
+c.appendChild(tog('Arrastar a tela para trocar de guia','Deslize o dedo para a esquerda ou a direita para ir à próxima guia ou voltar, com passagem suave. Não age em listas que rolam para o lado, nas notificações nem em campos de texto.','troca',false));
+c.appendChild(tog('Editar com dois toques','Em Meus materiais, dois toques rápidos sobre um material ou conjunto abrem a edição. Ligado por padrão.','edDbl',true));
+c.appendChild(mk('h3','🗑️ Como apagar itens','font-size:15px;margin:14px 0 2px'));c.appendChild(mk('div','Vale para qualquer item que tenha o botão Remover ou Excluir (materiais, conjuntos, projetos enviados, pedidos etc.). Itens que já usam dois toques para editar continuam editando.','font-size:12.5px;opacity:.7'));
+c.appendChild(tog('Botão Remover/Excluir','Mostra o botão em cada item. Só um modo de apagar fica ativo: ao ligar este, os outros desligam.','delBtn',true));
+c.appendChild(tog('Apagar com dois toques','Dê dois toques rápidos sobre o item.','delDbl',false));
+c.appendChild(tog('Apagar segurando o dedo','Mantenha o dedo pressionado sobre o item por cerca de meio segundo.','delHold',false));
+c.appendChild(tog('Apagar arrastando para o lado','Arraste o item para a esquerda ou para a direita.','delSwipe',false));
+return c}
+function secGuias(){var c=card('🧭 Organizar guias e ícones','Mude a ordem das guias (o Início fica sempre em primeiro). Os ícones da tela inicial seguem a mesma ordem.');var box=mk('div');c.appendChild(box);
+function cur(){var o=[];Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){o.push({t:b.getAttribute('data-t'),n:b.textContent,v:!b.classList.contains('hide')&&b.style.display!='none'})});return o}
+function paint(){box.textContent='';var all=cur(),vs=all.filter(function(x){return x.v});
+vs.forEach(function(x,i){var d=mk('div',null,'display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)');d.appendChild(mk('b',(i+1)+'. '+x.n,'flex:1;font-size:14.5px'));
+function mv(dir,lab){var b=mk('button',lab,'font:inherit;font-size:16px;width:44px;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(128,128,128,.14);color:var(--ink);cursor:pointer');b.type='button';var j=i+dir;if(i==0||j<1||j>=vs.length){b.disabled=true;b.style.opacity='.35'}b.addEventListener('click',function(){var ord=all.map(function(y){return y.t}),a=ord.indexOf(x.t),bb=ord.indexOf(vs[j].t);ord[a]=vs[j].t;ord[bb]=x.t;localStorage.setItem('s343navord',JSON.stringify(ord));window.dispatchEvent(new Event('s343navord'));setTimeout(paint,150)});return b}
+d.appendChild(mv(-1,'↑'));d.appendChild(mv(1,'↓'));box.appendChild(d)})}
+paint();c.appendChild(btn('↩️ Restaurar ordem padrão',function(){localStorage.removeItem('s343navord');window.dispatchEvent(new Event('s343navord'));setTimeout(paint,150)}));return c}
+function secSis(){var c=card('🛠️ Sistema e atualização');var i=info(),box=mk('div');c.appendChild(box);
+function r(a,b){var d=mk('div',null,'display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14.5px');d.appendChild(mk('span',a,'opacity:.7'));d.appendChild(mk('b',b));box.appendChild(d)}
+r('Versão do app',i?i.v+' (código '+i.code+')':'—');r('Android',i?String(i.sdk):'—');
+c.appendChild(mk('div','O app não atualiza sozinho: uma nova versão chega como arquivo APK. Instale por cima da atual que seus dados e contas são mantidos. Libere "Instalar atualizações" em Permissões.','font-size:13px;opacity:.8;margin-top:10px'));
+c.appendChild(btn('♻️ Restaurar todos os ajustes ao padrão do app',function(){W('s343cfg',{v:2});try{localStorage.removeItem('s343navord')}catch(e){}theme();window.dispatchEvent(new Event('s343navord'));close();open()}));
+var tm=mk('div');c.appendChild(btn('📶 Testar conexão com o servidor',function(){var n=note('Testando…');tm.replaceWith(tm=n);var t0=Date.now();window.S343net('GET','/rest/v1/avisos?select=id&limit=1','').then(function(r){tm.replaceWith(tm=r.s==200?note('Servidor respondendo · '+(Date.now()-t0)+' ms'):note('Sem resposta do servidor (código '+r.s+').',1))})}));c.appendChild(tm);
+var cm=mk('div');c.appendChild(btn('📋 Copiar diagnóstico para suporte',function(){var w=who(),t='Setor AZ '+(i?i.v+' ('+i.code+')':'?')+' · Android '+(i?i.sdk:'?')+' · '+(w.papel||'sem login')+' · notificações '+(i&&i.notif?'ok':'pendente')+' · bateria '+(i&&i.bat?'ok':'restrita');
+try{navigator.clipboard.writeText(t);cm.replaceWith(cm=note('Copiado: '+t))}catch(e){cm.replaceWith(cm=note(t))}}));c.appendChild(cm);return c}
+function secBackup(){var c=card('💾 Backup e restauração','Guarda seus materiais, conjuntos, projetos e a lista de sequenciamento (carros) num arquivo ZIP na pasta Downloads.');var B=window.S343backup,out=mk('div');
+function say(t,bad){out.replaceWith(out=note(t,bad))}
+c.appendChild(btn('📥 Fazer backup agora (ZIP em Downloads)',function(){if(!B)return;say('Montando o backup…');B.backup(function(ok,msg,info){say(ok?msg+' · '+info.materiais+' materiais, '+info.conjuntos+' conjuntos, '+info.projetos+' projetos, '+(info.carros||0)+' carros da lista.':msg,!ok)})},1));
+var fi=document.createElement('input');fi.type='file';fi.accept='.zip,application/zip';fi.style.display='none';fi.addEventListener('change',function(){var f=fi.files&&fi.files[0];fi.value='';if(!f||!B)return;say('Restaurando…');B.restore(f,function(ok,r){if(!ok){say(r,1);return}say('Restaurado: '+r.materiais+' materiais, '+r.conjuntos+' conjuntos, '+r.projetos+' projetos, '+(r.carros||0)+' carros da lista. Reiniciando a tela…');setTimeout(function(){location.reload()},1400)})});c.appendChild(fi);
+c.appendChild(btn('📤 Restaurar backup (escolher o ZIP)',function(){fi.click()}));c.appendChild(out);
+c.appendChild(mk('div','Zerar o aplicativo','font-weight:800;font-size:15px;margin:16px 0 4px'));c.appendChild(mk('div','Apaga neste aparelho todos os carros, materiais, conjuntos, projetos e marcações, para começar do zero. Sua conta e seus ajustes ficam. O backup é feito primeiro; se ele falhar, nada é apagado. Os materiais que outros montadores cadastraram no servidor voltam sozinhos.','font-size:13px;opacity:.8'));
+var zb=btn('🧨 Fazer backup e zerar o aplicativo',function(){if(!B)return;if(!zb.__ask){zb.__ask=1;zb.textContent='⚠️ Toque de novo para fazer o backup e APAGAR tudo';zb.style.borderColor='#dc2626';setTimeout(function(){zb.__ask=0;zb.textContent='🧨 Fazer backup e zerar o aplicativo';zb.style.borderColor=''},7000);return}
+zb.__ask=0;say('Fazendo o backup antes de zerar…');B.backup(function(ok,msg,info){if(!ok){say('Backup falhou, nada foi apagado. '+msg,1);return}say(msg+' Zerando…');B.wipe().then(function(){say('Pronto. Aplicativo zerado. Reiniciando…');setTimeout(function(){location.reload()},1200)})})});c.appendChild(zb);return c}
+function open(){if(ov)return;ov=mk('div',null,'position:fixed;left:0;right:0;top:0;bottom:0;z-index:100000;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch');ov.id='s343cfg';
+var top=mk('div',null,'position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--hd);color:#fff;z-index:2');top.appendChild(mk('b','⚙️ Ajustes','font-size:19px'));
+var x=mk('button','Fechar','background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:99px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer');x.type='button';x.addEventListener('click',close);top.appendChild(x);ov.appendChild(top);
+var body=mk('div',null,'padding:14px 14px 40px');[secConta,secPerm,secTema,secGestos,secGuias,secBackup,secSis].forEach(function(f){body.appendChild(f())});ov.appendChild(body);document.body.appendChild(ov)}
+function close(){if(ov){ov.remove();ov=null}}
+gear.addEventListener('click',open);window.S343cfg={open:open,close:close};
+})();

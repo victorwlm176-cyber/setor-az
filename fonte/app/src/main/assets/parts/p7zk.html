@@ -1,0 +1,12 @@
+(function(){
+/* Guias agrupadas: Produção/Avisos, Materiais (pessoal e do setor) e Projetos ficam lado a lado, com destaque de grupo. */
+var nav=document.getElementById('nav'),tl=document.getElementById('tiles');if(!nav)return;
+var ORD=['inicio','meu','mont','carros','dias','prod','meus','mat','proj','pend'],G=['prod','meus','mat','proj'];
+function ord(){var o=[];try{o=JSON.parse(localStorage.getItem('s343navord')||'[]')||[]}catch(e){}var r=o.filter(function(t){return ORD.indexOf(t)>=0});ORD.forEach(function(t){if(r.indexOf(t)<0)r.push(t)});var u=window.S343U||{},home=u.r=='Supervisor'?'prod':'inicio';r=r.filter(function(t){return t!=home});r.unshift(home);return r}
+function run(){var u=window.S343U||{},lead=(u.r=='Líder'||u.r=='Supervisor');
+var pb=nav.querySelector('button[data-t="prod"]');if(pb)pb.textContent=u.r=='Supervisor'?'Início':lead?'Avisos do setor':'Produção';
+var OR=ord();OR.forEach(function(t){Array.prototype.forEach.call(nav.querySelectorAll('button[data-t="'+t+'"]'),function(b){nav.appendChild(b)})});
+if(tl){var TO=OR.filter(function(t){return t!='carros'}).concat(['carros']);TO.forEach(function(t){var e=tl.querySelector('[data-t="'+t+'"]');if(e)tl.appendChild(e)})}}
+function later(){setTimeout(run,60);setTimeout(run,400)}
+window.addEventListener('s343role',later);window.addEventListener('s343navord',run);later();
+})();

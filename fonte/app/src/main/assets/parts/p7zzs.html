@@ -1,0 +1,21 @@
+(function(){
+/* Setores oficiais: o Supervisor cadastra (numero + nome) e Montador/Lider so escolhem na lista.
+   Funciona so quando o servidor tem a funcao setor_listar; sem ela o app segue como antes (modo "legado"). */
+var CK='s343setorlst';
+function net(p,b){return window.S343net?window.S343net('POST','/rest/v1/rpc/'+p,JSON.stringify(b||{})):Promise.resolve({s:0,t:''})}
+function cacheGet(){try{var v=JSON.parse(localStorage.getItem(CK)||'null');return Array.isArray(v)?v:null}catch(e){return null}}
+function cachePut(a){try{localStorage.setItem(CK,JSON.stringify(a))}catch(e){}}
+/* Resultado: {modo:'lista',lista:[{num,nome}]} | {modo:'legado'} (servidor sem a funcao) | {modo:'offline',lista:cache|null} */
+function load(){return net('setor_listar',{}).then(function(r){
+ if(r.s==200){var a;try{a=JSON.parse(r.t)}catch(e){a=null}
+  if(Array.isArray(a)){a=a.filter(function(x){return x&&x.num&&x.nome});cachePut(a);return{modo:'lista',lista:a}}}
+ if(r.s==404||r.s==400)return{modo:'legado'};
+ var c=cacheGet();return{modo:'offline',lista:c}})}
+function salvar(nome,senha,lista){return net('setor_salvar',{p_nome:nome,p_senha:senha,p_lista:lista}).then(function(r){
+ if(r.s==404)return{ok:false,erro:'legado'};
+ if(r.s<200||r.s>=300)return{ok:false,erro:'rede'};
+ var o;try{o=JSON.parse(r.t)}catch(e){o=null}return o||{ok:false,erro:'rede'}})}
+var MSG={senha:'Senha incorreta.',sem_permissao:'Só o Supervisor pode cadastrar setores.',rede:'Sem conexão com o servidor. Tente de novo.',setor_invalido:'Confira o número (letras, números e hífen) e o nome de cada setor.',setor_repetido:'Há dois setores com o mesmo número.',lista_invalida:'Cadastre pelo menos um setor.',
+ sem_setores:'Seu supervisor deve preencher o nome do seu setor.',setor_inexistente:'Escolha o seu setor na lista.'};
+window.S343setores={load:load,salvar:salvar,msg:function(k){return MSG[k]||'Não foi possível concluir. Tente de novo.'},MSG:MSG};
+})();

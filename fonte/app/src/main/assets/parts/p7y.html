@@ -1,0 +1,12 @@
+(function(){
+/* Lider: a guia Cadastro sai; so o botao "Receber do computador" vai para a guia Materiais. */
+function f(){var u=window.S343U||{},ld=(u.r=='Líder');
+Array.prototype.forEach.call(document.querySelectorAll('[data-t="mat"]'),function(e){e.classList.toggle('hide',u.r!='Supervisor')});
+var card=document.getElementById('s343recebe'),meus=document.getElementById('meus');if(!card||!meus)return;
+if(!ld){card.style.display='none';return}
+if(card.parentNode!==meus){var pc=meus.querySelector('.pnl-c');card.style.margin='0 0 14px';if(pc)meus.insertBefore(card,pc);else meus.insertBefore(card,meus.firstChild)}
+card.style.display='';var h=card.querySelector('h3');if(h){h.style.display='';h.textContent='💻 Receber do computador'}
+if(card.getAttribute('data-ld')!='1'){card.setAttribute('data-ld','1');card.style.cssText+=';display:block'}}
+window.addEventListener('s343role',function(){setTimeout(f,50);setTimeout(f,1500)});
+setInterval(function(){var u=window.S343U;if(u&&u.r)f()},1500);
+})();

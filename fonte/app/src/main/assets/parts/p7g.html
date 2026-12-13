@@ -1,0 +1,27 @@
+(function(){
+/* Pendencias: Lider e Supervisor removem cada item arrastando para o lado (a remocao fica salva neste aparelho). */
+var sec=document.getElementById('pend');if(!sec)return;
+var K='s343pendx';
+function rd(){try{return JSON.parse(localStorage.getItem(K)||'[]')||[]}catch(e){return[]}}
+function wr(l){try{localStorage.setItem(K,JSON.stringify(l))}catch(e){}}
+function lead(){var u=window.S343U||{};return u.r=='Líder'||u.r=='Supervisor'}
+function key(e){return String(e.textContent||'').trim().slice(0,60)}
+function td(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function kk(r){return typeof r=='string'?r:r.k}
+function tdo(r){return typeof r!='string'&&r.d==td()}
+var items=[].slice.call(sec.querySelectorAll('p')),cards=[].slice.call(sec.querySelectorAll('.card'));
+var hint=el('div','Arraste um item para o lado para remover.');hint.className='mut';hint.style.cssText='font-size:12.5px;margin:0 0 8px;display:none';sec.insertBefore(hint,sec.firstChild);
+var rb=el('button','Restaurar itens removidos');rb.type='button';rb.className='chip';rb.style.cssText='margin:0 0 10px;font-size:12.5px;padding:6px 12px;display:none';sec.insertBefore(rb,hint.nextSibling);
+rb.addEventListener('click',function(){wr(rd().filter(function(r){return!tdo(r)}));apply()});
+function apply(){var L=lead(),rr=rd(),rm=rr.map(kk);
+items.forEach(function(p){p.style.display=(L&&rm.indexOf(key(p))>=0)?'none':'';p.style.transform='';p.style.opacity='';p.style.touchAction=L?'pan-y':''});
+cards.forEach(function(c){var vis=[].some.call(c.querySelectorAll('p'),function(p){return p.style.display!='none'});c.style.display=vis?'':'none'});
+hint.style.display=L?'':'none';rb.style.display=(L&&rr.some(tdo))?'':'none'}
+items.forEach(function(p){var sx=0,sy=0,dx=0,on=false;
+p.addEventListener('touchstart',function(e){if(!lead())return;var t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;on=true;p.style.transition='none'},{passive:true});
+p.addEventListener('touchmove',function(e){if(!on)return;var t=e.touches[0],x=t.clientX-sx;if(Math.abs(t.clientY-sy)>Math.abs(x)&&Math.abs(x)<12)return;dx=x;p.style.transform='translateX('+dx+'px)';p.style.opacity=String(Math.max(.3,1-Math.abs(dx)/320))},{passive:true});
+p.addEventListener('touchend',function(){if(!on)return;on=false;p.style.transition='transform .15s,opacity .15s';
+if(Math.abs(dx)>110){p.style.transform='translateX('+(dx>0?'110%':'-110%')+')';p.style.opacity='0';setTimeout(function(){var l=rd(),k=key(p);if(!l.some(function(r){return kk(r)==k}))l.push({k:k,d:td()});wr(l);apply()},150)}else{p.style.transform='';p.style.opacity=''}});
+p.addEventListener('touchcancel',function(){on=false;p.style.transform='';p.style.opacity=''})});
+window.addEventListener('s343role',apply);apply();
+})();

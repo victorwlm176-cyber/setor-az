@@ -1,0 +1,10 @@
+/* Carros: o dia acompanha a data de hoje sozinho (Montador, Líder e Supervisor). Se a pessoa escolher outro dia, vale até o dia virar. */
+(function(){var fd=document.getElementById('fd');if(!fd)return;var manual=null,lastAuto='';
+function hoje(){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
+function has(v){return [].some.call(fd.options,function(o){return o.value==v})}
+function sync(){var h=hoje();if(manual&&manual.dia!==h)manual=null;if(manual)return;
+ var alvo=has(h)?h:null;if(!alvo||fd.value===alvo)return;fd.value=alvo;lastAuto=alvo;fd.dispatchEvent(new Event('change'))}
+fd.addEventListener('change',function(e){if(e.isTrusted)manual={dia:hoje(),v:fd.value}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});window.addEventListener('focus',sync);window.addEventListener('s343role',function(){setTimeout(sync,200)});
+setInterval(sync,30000);setTimeout(sync,800);setTimeout(sync,3000);window.S343diaAuto=sync})();
+

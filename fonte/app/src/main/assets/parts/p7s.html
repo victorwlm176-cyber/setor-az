@@ -1,0 +1,56 @@
+(function(){
+/* Meus materiais: botao Salvar no aplicativo -> catalogo (pesquisavel) e lista por tipo de carro. */
+var sec=document.getElementById('meus');if(!sec)return;
+var CK='s343cat',KM='s343carmat';
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+function jr(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function jw(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function mk(tag,txt,css,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;if(cls)e.className=cls;return e}
+function groups(nome){var n=nz(nome),g=[];if(/titar|torino novo/.test(n))g.push('tit');else if(/torino/.test(n)){g.push('tor');g.push('tit')}if(/escolar|ore ?3/.test(n))g.push('esc');if(/volare/.test(n))g.push('vol');return g}
+function rowsObj(){return window.s343rows?window.s343rows():{}}
+function ids(){var r=rowsObj();return Object.keys(r).filter(function(k){var x=r[k];return x&&String(x.nome||'').trim()&&String(x.codigo||'').trim()})}
+function rows(){var r=rowsObj();return ids().map(function(k){return r[k]})}
+function clearSaved(list){var r=rowsObj();list.forEach(function(k){delete r[k];var d=document.querySelector('#mlist [data-id="'+k+'"]');if(d)d.remove()});jw('s343meus',r)}
+function save(){var by=(window.S343U&&window.S343U.n)||'';var I=ids(),R=rows();if(!R.length)return{n:0,none:1};
+var cat=jr(CK,[]),carm=jr(KM,{}),n=0,sg=0,semg=0;
+R.forEach(function(x){var nome=x.nome.trim(),cod=String(x.codigo).trim(),qtd=String(x.qtd||'').trim(),prat=(function(v){var m=/^(?:dep[\s\-_.]*)?(\d+)$/i.exec(v);return m?'DEP-'+m[1]:v})(String(x.prat||'').trim()),gs=groups(nome);
+var i=-1;cat.forEach(function(c,j){if(nz(c.cod)==nz(cod)&&nz(c.nome)==nz(nome))i=j});
+var o={nome:nome,cod:cod,qtd:qtd,prat:prat,g:gs[0]||'',ts:Date.now(),por:by};if(i>=0){o.ts=cat[i].ts||o.ts;if(!prat)o.prat=cat[i].prat||'';cat[i]=o}else{cat.push(o);n++}
+if(!gs.length)semg++;
+gs.forEach(function(g){var k=g+'|*',l=carm[k]=carm[k]||[];var h=-1;l.forEach(function(y,j){if(nz(y.cod)==nz(cod)&&nz(y.nome)==nz(nome))h=j});var e={nome:nome,cod:cod,qtd:qtd,por:by,ts:Date.now()};if(h>=0)l[h]=e;else{l.push(e);sg++}})});
+Object.keys(carm).forEach(function(k){if(/\|\*$/.test(k))sortL(carm[k])});var ok=jw(CK,cat)&&jw(KM,carm);if(ok){syncCat();try{var PK='s343presetor',pr=JSON.parse(localStorage.getItem(PK)||'[]')||[];R.forEach(function(x){var nm=String(x.nome||'').trim(),cd=String(x.codigo||'').trim();if(!pr.some(function(y){return nz(y.nome)==nz(nm)&&nz(y.cod)==nz(cd)}))pr.unshift({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),nome:nm,cod:cd,qtd:String(x.qtd||'').trim(),prat:String(x.prat||'').trim(),por:by,ts:Date.now(),sent:1,src:'meus',proj:x.proj||null})});localStorage.setItem(PK,JSON.stringify(pr));window.dispatchEvent(new Event('s343pre'))}catch(e){}clearSaved(I)}return{n:n,total:R.length,sg:sg,semg:semg,ok:ok}}
+window.S343syncCat=function(){return syncCat()};function sortL(l){l.sort(function(a,b){return String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR',{sensitivity:'base'})||String(a.cod||'').localeCompare(String(b.cod||''))})}
+function syncCat(){var cat=jr(CK,[]),carm=jr(KM,{}),ch=false;
+cat.forEach(function(c){if(!c||!c.cod||!c.nome)return;groups(c.nome).forEach(function(g){var k=g+'|*',l=carm[k]=carm[k]||[];if(!l.some(function(y){return nz(y.cod)==nz(c.cod)&&nz(y.nome)==nz(c.nome)})){l.push({nome:c.nome,cod:c.cod,qtd:c.qtd||'',por:c.por||'',ts:c.ts||0});ch=true}})});
+Object.keys(carm).forEach(function(k){if(/\|\*$/.test(k))sortL(carm[k])});
+if(ch)jw(KM,carm);return ch}
+syncCat();
+var card=mk('div',null,'margin-top:14px','card');
+var b=mk('button','Salvar','width:100%;padding:14px;font-weight:700;font-size:15px','chip on');b.type='button';
+var st=mk('div','','font-size:13px;margin-top:8px','mut');
+card.appendChild(mk('div','Salva todos os materiais acima na lista de materiais do setor e separa por tipo de carro (Torino, Escolar, Volare, Titar), para achar na pesquisa.','font-size:13px;margin-bottom:8px','mut'));
+var br=mk('div',null,'display:flex;gap:8px;flex-wrap:wrap');b.style.cssText='flex:1 1 180px;padding:14px;font-weight:700;font-size:15px';
+var b2=mk('button','📍 Materiais salvos e prateleiras','flex:1 1 180px;padding:14px;font-weight:700;font-size:15px','chip');b2.type='button';
+br.appendChild(b);br.appendChild(b2);card.appendChild(br);card.appendChild(st);
+var pn=mk('div',null,'display:none;margin-top:12px');var sq=mk('input',null,'width:100%;margin-bottom:8px');sq.type='search';sq.placeholder='Procurar por nome, código ou prateleira';
+var ls=mk('div',null,'');pn.appendChild(sq);pn.appendChild(ls);card.appendChild(pn);
+function drawLs(){var cat=jr(CK,[]).filter(function(c){return c&&c.nome}),f=nz(sq.value);ls.textContent='';
+var L=cat.filter(function(c){return !f||nz(c.nome+' '+c.cod+' '+(c.prat||'')).indexOf(f)>=0});L.sort(function(a,c){return String(a.nome).localeCompare(String(c.nome),'pt-BR',{sensitivity:'base'})});
+if(!L.length){ls.appendChild(mk('div',cat.length?'Nada encontrado.':'Nenhum material salvo ainda.','font-size:14px','mut'));return}
+ls.appendChild(mk('div',L.length+(L.length==1?' material salvo':' materiais salvos'),'font-size:13px;margin-bottom:6px','mut'));
+L.forEach(function(c){var r=mk('div',null,'border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card)');
+r.appendChild(mk('b',c.nome,'display:block;font-size:15px'));
+var d=[];if(c.cod)d.push('Código '+c.cod);if(c.qtd)d.push('Qtd '+c.qtd);r.appendChild(mk('div',d.join(' · ')||'—','font-size:13px','mut'));
+var pr=mk('input',null,'width:100%;margin-top:6px;font-weight:700');pr.type='text';pr.placeholder='📍 Prateleira (ex.: DEP-1145 · Prateleira 32)';pr.value=c.prat||'';
+pr.addEventListener('change',function(){var k=jr(CK,[]);k.forEach(function(y){if(nz(y.cod)==nz(c.cod)&&nz(y.nome)==nz(c.nome))y.prat=(function(v){var m=/^(?:dep[\s\-_.]*)?(\d+)$/i.exec(v);return m?'DEP-'+m[1]:v})(pr.value.trim());pr.value=y.prat});jw(CK,k)});
+r.appendChild(pr);ls.appendChild(r)})}
+sq.addEventListener('input',drawLs);
+b2.addEventListener('click',function(){var on=pn.style.display=='none';pn.style.display=on?'block':'none';b2.classList.toggle('on',on);if(on)drawLs()});
+window.addEventListener('s343mat',function(){if(pn.style.display!='none')drawLs()});
+sec.appendChild(card);
+b.addEventListener('click',function(){var r=save();
+if(r.none){st.textContent='Preencha o nome e o código de pelo menos um material.';return}
+if(!r.ok){st.textContent='Não consegui salvar. Tente de novo.';return}
+st.textContent='✓ '+r.total+(r.total==1?' material salvo':' materiais salvos')+' ('+r.n+' novo'+(r.n==1?'':'s')+') e tirados desta lista. Já estão na pesquisa'+(r.semg?'; '+r.semg+' sem tipo de carro no nome ficaram só na lista geral':' e por tipo de carro')+'.';
+window.dispatchEvent(new Event('s343mat'));window.dispatchEvent(new Event('s343role'))})
+})();

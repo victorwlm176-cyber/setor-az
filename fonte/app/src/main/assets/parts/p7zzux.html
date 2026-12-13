@@ -1,0 +1,42 @@
+/* ---- S343ia: regras e memoria aprendida na nuvem (Supabase RPC ia_*), com cache offline. Sem API externa. ---- */
+(function(){
+var KR='s343iar',KM='s343iam',KT='s343iat',KRC='s343iarc',KQ='s343iaq',ST={s:'nunca',msg:''};
+function lj(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function nz(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
+function setor(){var s=window.S343getSetor?window.S343getSetor():null;return s&&s.num?String(s.num).trim():''}
+function por(){return(window.S343U&&window.S343U.n)||''}
+function rpc(fn,body){if(!window.S343net||navigator.onLine===false)return Promise.reject(new Error('offline'));return window.S343net('POST','/rest/v1/rpc/'+fn,JSON.stringify(body)).then(function(r){if(!r||r.s<200||r.s>=300){var e=new Error('http'+(r&&r.s));e.body=r&&r.t;throw e}var j=null;try{j=r.t?JSON.parse(r.t):null}catch(e){}return j})}
+var BUILTIN=[{id:-1,setor:'*',tipo:'bloqueia_nome',padrao:{regex:'^material\\s+[a-z0-9]+(\\s*-?\\s*c[oó]d\\.?.*)?$'},acao:{},ativa:true,origem:'semente'},{id:-2,setor:'*',tipo:'corrige_palavra',padrao:{de:'FECHOSE'},acao:{para:'FECHOS E'},ativa:true,origem:'semente'},{id:-3,setor:'*',tipo:'protege_token',padrao:{token:'[A-Za-z]{0,3}\\d+[A-Za-z]*'},acao:{},ativa:true,origem:'semente'},{id:-4,setor:'*',tipo:'protege_token',padrao:{token:'DIN|ISO|NBR|LD|LE'},acao:{},ativa:true,origem:'semente'},{id:-5,setor:'*',tipo:'separacao_estrita',padrao:{},acao:{sem_codigo:'insere_separado',marca:'conferir',nunca_juntar:true},ativa:true,origem:'semente'}];
+function regras(){var r=lj(KR,[]);return r.length?r:BUILTIN}
+function memoria(){return lj(KM,[])}
+function recusadas(){return lj(KRC,[])}
+function status(){return ST}
+function sync(){var sp=setor();if(!sp){ST={s:'sem-setor',msg:'Sem setor cadastrado: usando regras locais.'};return Promise.resolve(ST)}
+return rpc('ia_sync',{p_setor:sp,p_desde:0}).then(function(j){if(!j||!Array.isArray(j.regras))throw new Error('formato');sj(KR,j.regras);sj(KM,j.memoria||[]);sj(KRC,j.recusadas||[]);sj(KT,j.ts||Date.now());ST={s:'nuvem',msg:'Regras e memória da nuvem em dia.'};return flush().then(function(){return ST})}).then(null,function(e){var tem=regras().length||memoria().length;ST=e&&e.message=='offline'?{s:'offline',msg:'Sem internet: usando as últimas regras salvas no aparelho'+(tem?'':' (nenhuma ainda; só regras locais básicas)')+'.'}:{s:'erro',msg:'Não consegui falar com a nuvem agora: usando as últimas regras salvas'+(tem?'':' e as regras locais básicas')+'.'};return ST})}
+function flush(){var q=lj(KQ,[]);if(!q.length)return Promise.resolve();var sp=setor(),pr=por();if(!sp||!pr)return Promise.resolve();
+var it=q[0];var p=it.k=='c'?rpc('ia_confirmar',{p_setor:sp,p_por:pr,p_lote:it.lote}):rpc('ia_decidir',{p_setor:sp,p_por:pr,p_tipo:it.tipo,p_antes:it.antes,p_depois:it.depois,p_estado:it.estado});
+return p.then(function(){var r=lj(KQ,[]);r.shift();sj(KQ,r);return flush()},function(e){if(e&&e.body&&/permissao|dados|lote|estado/.test(e.body)){var r=lj(KQ,[]);r.shift();sj(KQ,r);return flush()}})}
+function confirmar(lote){if(!lote||!lote.length)return Promise.resolve();var q=lj(KQ,[]);for(var i=0;i<lote.length;i+=100)q.push({k:'c',lote:lote.slice(i,i+100)});sj(KQ,q);return flush()}
+function decidir(tipo,antes,depois,estado){var q=lj(KQ,[]);q.push({k:'d',tipo:tipo,antes:antes,depois:depois,estado:estado||'recusada'});sj(KQ,q);if(estado!='ignorada'){var rc=recusadas();rc.push({tipo:tipo,antes:antes,depois:depois});sj(KRC,rc.slice(-500))}return flush()}
+function foiRecusada(tipo,antes,depois){var a=JSON.stringify(antes),d=JSON.stringify(depois);return recusadas().some(function(r){return r.tipo==tipo&&JSON.stringify(r.antes)==a&&JSON.stringify(r.depois)==d})}
+function salvarRegra(tipo,padrao,acao,id){return rpc('ia_regra_salvar',{p_setor:'*',p_por:por(),p_tipo:tipo,p_padrao:padrao,p_acao:acao||{},p_id:id||null}).then(function(r){return sync().then(function(){return r})})}
+function ativarRegra(id,on){return rpc('ia_regra_ativar',{p_setor:'*',p_por:por(),p_id:id,p_ativa:!!on}).then(function(){return sync()})}
+function analisar(itens){var sp=setor(),pr=por();if(!sp||!pr)return Promise.reject(new Error('sem-setor'));return Promise.race([rpc('ia_analisar',{p_setor:sp,p_por:pr,p_itens:itens}),new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'))},20000)})]).then(function(j){if(!Array.isArray(j))throw new Error('formato');return j})}
+function ativas(tipo){return regras().filter(function(r){return r.ativa&&r.tipo==tipo})}
+function digitos(s){return (String(s||'').toUpperCase().match(/\d+/g)||[]).sort().join('|')}
+/* nome bloqueado como nome de material ("Material <codigo>" etc.) */
+var BASE_BLOQ=/^material\s+[a-z0-9]+(\s*-?\s*c[oó]d\.?.*)?$/i;
+function bloqueado(nome){var n=String(nome||'').trim();if(BASE_BLOQ.test(n))return true;return ativas('bloqueia_nome').some(function(r){try{return new RegExp(r.padrao.regex,'i').test(n)}catch(e){return false}})}
+/* aplica regras corrige_palavra ativas; devolve {nome,regras:[id]} ou null. Nunca altera numeros. */
+function corrigePalavras(nome){var s=String(nome||''),ids=[];ativas('corrige_palavra').forEach(function(r){var de=String(r.padrao.de||'').trim(),para=String((r.acao||{}).para||'').trim();if(!de||!para||digitos(de)!==digitos(para))return;var esc=de.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');var re=new RegExp('(^|[\\s,;:/()])'+esc+'(?=$|[\\s,;:/()])','gi');if(re.test(s)){s=s.replace(re,function(m,a){return a+(/^[A-ZÀ-Ý0-9\s]+$/.test(de)?para.toUpperCase():para)});ids.push(r.id)}});
+if(!ids.length||s===nome||digitos(s)!==digitos(nome))return null;var pt=ativas('protege_token');var bad=String(nome||'').split(/[\s,;:/()]+/).some(function(t){return t&&pt.some(function(r){try{return new RegExp('^(?:'+r.padrao.token+')$','i').test(t)}catch(e){return false}})&&s.toUpperCase().indexOf(t.toUpperCase())<0});if(bad)return null;return{nome:s,regras:ids}}
+function separaRegra(nome){var n=nz(nome).replace(/\s+/g,' ');var r=ativas('separa_linha').filter(function(x){return nz(x.padrao.texto).replace(/\s+/g,' ')==n})[0];return r?{id:r.id,partes:(r.acao||{}).partes||[]}:null}
+/* busca exata por codigo (+bancada). Devolve {nome,prat,fonte} unico; {conflito:true} se divergem; null se nada. */
+function acha(cod,prat){var c=String(cod||'').trim(),b=String(prat||'').trim();if(!c)return null;var L=memoria().filter(function(m){return m.cod==c&&(!b||m.bancada==b)});ativas('vinculo').forEach(function(r){if(String(r.padrao.cod||'').trim()==c&&(!b||String(r.padrao.bancada||'')==b))L.push({cod:c,bancada:String(r.padrao.bancada||''),nome:(r.acao||{}).nome,origem:'usuario',conf:'regra'})});
+if(!L.length){var cat=(window.S343cat||[]).filter(function(r){return String(r[0]).trim()==c&&(!b||String(r[2]).trim()==b)});if(cat.length==1)return{nome:cat[0][1],prat:cat[0][2],fonte:'catálogo'};if(cat.length>1)return{conflito:true};return null}
+var u={};L.forEach(function(m){u[nz(m.nome)+'|'+m.bancada]=m});var ks=Object.keys(u);if(ks.length>1)return{conflito:true};var m=u[ks[0]];return{nome:m.nome,prat:m.bancada,fonte:m.origem=='catalogo'?'memória (catálogo)':'memória confirmada ('+m.conf+'×)'}}
+function memNome(nome,prat){var n=nz(nome),b=String(prat||'').trim(),u={};memoria().forEach(function(m){if(nz(m.nome)==n&&(!b||m.bancada==b))u[m.cod]=1});var k=Object.keys(u);if(k.length==1)return k[0];if(!k.length){var c=(window.S343cat||[]).filter(function(r){return nz(r[1])==n&&(!b||String(r[2]).trim()==b)});if(c.length==1)return String(c[0][0])}return''}
+window.S343ia={analisar:analisar,memNome:memNome,sync:sync,status:status,regras:regras,memoria:memoria,recusadas:recusadas,confirmar:confirmar,decidir:decidir,foiRecusada:foiRecusada,salvarRegra:salvarRegra,ativarRegra:ativarRegra,ativas:ativas,bloqueado:bloqueado,corrigePalavras:corrigePalavras,separaRegra:separaRegra,acha:acha,flush:flush,digitos:digitos};
+window.addEventListener('online',function(){try{sync()}catch(e){}});window.addEventListener('s343role',function(){setTimeout(function(){try{sync()}catch(e){}},1500)});setTimeout(function(){try{sync()}catch(e){}},5000);
+})();

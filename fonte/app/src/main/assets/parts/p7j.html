@@ -1,0 +1,10 @@
+(function(){
+/* Tela inicial: cartao "Projetos" para todos e cartoes na mesma ordem do menu de cima. */
+var tl=document.getElementById('tiles'),nav=document.getElementById('nav');if(!tl||!nav)return;
+if(!tl.querySelector('[data-t="proj"]')){
+var b=el('button');b.type='button';b.setAttribute('data-t','proj');b.className='tile';
+var ic=el('div','📐');ic.className='ic';b.appendChild(ic);b.appendChild(el('b','Projetos'));b.appendChild(el('span','Desenhos escaneados e PDF A4'));
+b.addEventListener('click',function(){show('proj')});tl.appendChild(b)}
+function sync(){Array.prototype.forEach.call(nav.querySelectorAll('button'),function(nb){var t=nb.getAttribute('data-t');if(t=='inicio')return;var tile=tl.querySelector('[data-t="'+t+'"]');if(tile)tl.appendChild(tile)})}
+window.addEventListener('s343role',sync);sync();
+})();

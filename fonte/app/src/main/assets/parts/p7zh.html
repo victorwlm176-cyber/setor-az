@@ -1,0 +1,34 @@
+(function(){
+/* Bolinha verde: mostra o caminho ate onde chegou um projeto/material novo salvo por outra pessoa do setor. */
+var K='s343news';
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+function jr(){try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){return{}}}
+function jw(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+var NEW={},busy=false,Q={},N=0,hooked=false;
+function net(m,p){if(window.S343net)return window.S343net(m,p,'');return Promise.resolve({s:0,t:''})}
+function role(){return window.S343U&&window.S343U.r||''}
+function sup(){return role()=='Supervisor'}
+function myNums(){if(sup()){return((window.S343getSV&&window.S343getSV())||[]).map(function(s){return String(s.num||'').trim()}).filter(Boolean)}
+var s=window.S343getSetor?window.S343getSetor():null;return s&&s.num?[String(s.num).trim()]:[]}
+function ex(){var n=(window.S343U&&window.S343U.n)||'',b=n.replace(/\s*\([^)]*\)\s*$/,'').trim(),a=[n,b,b+' (Líder)',b+' (Supervisor)'],o=[],s={};a.forEach(function(x){if(x&&!s[x]){s[x]=1;o.push('"'+x.replace(/"/g,'')+'"')}});return o.length?'&por=not.in.('+encodeURIComponent(o.join(','))+')':''}
+function maxId(path){return net('GET',path).then(function(r){if(r.s!=200)return null;var a;try{a=JSON.parse(r.t)}catch(e){return null}return Array.isArray(a)&&a.length?a[0].id:0})}
+function poll(){if(busy||!window.S343U||!window.S343U.n||!(window.AndroidApp&&window.AndroidApp.net))return;var nums=myNums();if(!nums.length)return;busy=true;var e=ex(),ch=false;
+var chain=Promise.resolve();
+nums.forEach(function(num){chain=chain.then(function(){
+var pf='&setor=eq.'+encodeURIComponent(num);if(num=='343')pf='&or=(setor.eq.343,setor.is.null)';
+return maxId('/rest/v1/projetos?select=id&rem=eq.0'+pf+e+'&order=id.desc&limit=1').then(function(p){return maxId('/rest/v1/materiais_setor?select=id&rem=eq.0&setor=eq.'+encodeURIComponent(num)+e+'&order=id.desc&limit=1').then(function(m){
+if(p===null||m===null)return;var o=NEW[num]||(NEW[num]={p:0,m:0});if(o.p!=p||o.m!=m){o.p=p;o.m=m;ch=true}
+var s=jr();if(!s[num]){s[num]={p:p,m:m};jw(s);ch=true}})})})});
+chain.then(function(){busy=false;if(ch)paint()},function(){busy=false})}
+function up(num,k){var o=NEW[num],s=jr()[num];return !!(o&&s&&o[k]>s[k])}
+function seen(num,k){var o=NEW[num];if(!o)return;var s=jr();s[num]=s[num]||{p:0,m:0};if(s[num][k]<o[k]){s[num][k]=o[k];jw(s);setTimeout(paint,0)}}
+function anyK(k){return myNums().some(function(n){return up(n,k)})}
+window.S343news={p:function(n){return up(String(n||'').trim(),'p')},m:function(n){return up(String(n||'').trim(),'m')},sec:function(n){n=String(n||'').trim();return up(n,'p')||up(n,'m')},seenP:function(n){seen(String(n||'').trim(),'p')},seenM:function(n){seen(String(n||'').trim(),'m')},refresh:poll};
+var st=document.createElement('style');st.textContent='#nav button.ndot::after{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#22c55e;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 2px rgba(255,255,255,.7)}';document.head.appendChild(st);
+function paint(){var bm=document.querySelector('#nav button[data-t=mat]'),bp=document.querySelector('#nav button[data-t=proj]');
+if(sup()){if(bm)bm.classList.toggle('ndot',anyK('p')||anyK('m'));if(bp)bp.classList.remove('ndot')}
+else{if(bm)bm.classList.toggle('ndot',anyK('m'));if(bp)bp.classList.toggle('ndot',anyK('p'))}
+try{window.dispatchEvent(new Event('s343news'))}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#nav button');if(!b||sup())return;var n=myNums()[0];if(!n)return;if(b.dataset.t=='proj')seen(n,'p');if(b.dataset.t=='mat')seen(n,'m')},true);
+setInterval(poll,8000);setTimeout(poll,2500);window.addEventListener('s343role',function(){setTimeout(poll,800)});window.addEventListener('s343setor',function(){setTimeout(poll,800)});window.addEventListener('s343svsetores',function(){setTimeout(poll,500)});
+})();

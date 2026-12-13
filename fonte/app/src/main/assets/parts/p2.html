@@ -1,0 +1,80 @@
+<header>
+<button class="sair" id="sair" type="button" style="display:none">Sair</button>
+<h1>Setor <span>343</span> · Carros por dia e materiais</h1>
+<p>Marcopolo São Mateus · lista “Sequenciamento VV10‑MB” de <b>03/12</b> · montada em 04/12/2026</p>
+<nav id="nav">
+<button data-t="inicio" class="on">Início</button><button data-t="meu">Meu dia</button><button data-t="mont">Montagem</button><button data-t="prod">Produção</button><button data-t="dias">Dia a dia</button><button data-t="carros">Carros</button><button data-t="mat">Materiais</button><button data-t="meus">Materiais</button><button data-t="pend">Pendências</button>
+</nav>
+</header>
+<main>
+<section id="inicio" class="on">
+<div class="hero">
+<div class="hi" id="hi"></div>
+<div class="hd" id="hd"></div>
+<div class="hn" id="hn"></div>
+<div class="hl">carros para montar</div>
+<div class="pills" id="hp"></div>
+</div>
+<div class="tiles" id="tiles"></div>
+<p class="mut" style="font-size:12px;text-align:center;margin:14px 0 4px">Marcopolo São Mateus · Setor 343 Pré-montagem<br>Lista de sequenciamento de 03/12</p>
+</section>
+<section id="meu">
+<div class="chips" id="mdias" style="flex-wrap:nowrap;overflow-x:auto"></div>
+<div class="card" style="text-align:center"><div class="mut" id="mtit" style="font-size:13px"></div><div id="mnum" style="font-size:52px;font-weight:800;line-height:1.1"></div><div id="mbrk" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px;text-align:left"></div><div class="mut" style="font-size:12px;margin-top:6px">Toque num tipo para ver só ele</div><div id="mprog" style="font-size:13px;margin-top:4px;font-weight:700"></div></div>
+<div class="cars" id="mcars"></div>
+<p class="mut" style="font-size:12.5px;margin:10px 2px">Marque ✓ conforme for montando. A marcação fica só neste aparelho.</p>
+</section>
+<section id="mont">
+<input type="search" id="msq" placeholder="Pesquisar material, código, pessoa, carro…" style="width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-bottom:10px">
+<div id="mhead" class="mut" style="font-size:13px;margin:0 0 8px"></div>
+<div id="mview"></div>
+</section>
+<section id="prod">
+<div id="pbox"></div>
+</section>
+<section id="dias">
+<div class="kpis" id="kpis"></div>
+<p class="note">Contagem feita lendo as 3 listas fotografadas (Escolar, Torino, Volare). Dá 15 carros por dia, que é o ritmo normal do setor. Toque num dia para ver os carros.</p>
+<div class="scroll"><table id="tdias"></table></div>
+<p class="mut" style="font-size:12.5px;margin:8px 2px">* 08/12 inclui 1 Thunder Way Escolar ORE1 (VV00533790). Dia 14/12 não aparece na lista. Sábado 05/12 só tem 9 carros.</p>
+</section>
+<section id="carros">
+<div class="chips" id="fg"></div>
+<h3 id="fth" style="margin:28px 2px 12px;font-size:17px">Todos os carros</h3>
+<div class="tools" style="margin-bottom:12px"><select id="fd"></select><input type="search" id="fq" placeholder="Buscar por carro, número, OV ou cliente…"></div>
+<p class="mut" id="cnt" style="margin:0 0 8px;font-size:13px"></p>
+<div class="cars" id="cars"></div>
+<p class="note" style="margin-top:10px">Números lidos da foto. Confira na lista impressa antes de separar o material.</p>
+</section>
+<section id="mat">
+<h2>ORE 3 Escolar — porta‑estepe</h2>
+<p class="mut" style="margin:0 0 8px;font-size:13px">Conjunto “CJ. Mecanismo Estepe Traseiro”, desenho Marcopolo <b>10552948</b> · tempo anotado no desenho: 13 minutos</p>
+<div class="scroll"><table id="tkit"></table></div>
+<h2>Quanto separar por dia (ORE 3 Escolar)</h2>
+<div class="scroll"><table id="tneed"></table></div>
+<p class="mut" style="font-size:12.5px;margin:8px 2px">Considera 1 conjunto por carro ORE 3. O carro ORE1 de 08/12 ficou de fora até você confirmar.</p>
+<h2>Outros carros</h2>
+<div class="card"><h3><span class="dot" style="background:var(--c2)"></span>Torino <span class="warn">materiais a enviar</span></h3><p id="m-tor" class="mut"></p></div>
+<div class="card"><h3><span class="dot" style="background:var(--c3)"></span>Titar (Torino novo) <span class="warn">materiais a enviar</span></h3><p id="m-tit" class="mut"></p></div>
+<div class="card"><h3><span class="dot" style="background:var(--c4)"></span>Volare <span class="warn">materiais a enviar</span></h3><p id="m-vol" class="mut"></p></div>
+</section>
+<section id="meus">
+<p class="note">Anote aqui os materiais que você monta (nome, código e quantidade por carro). Se tiver tempo, anexe uma foto da peça para eu ver. Tudo é salvo sozinho.</p>
+<div id="mstat" class="mut" style="font-size:12.5px;margin:0 0 8px"></div>
+<div id="mlist"></div>
+<button class="chip on" id="madd" style="width:100%;padding:12px;font-weight:700;margin-top:4px">+ Adicionar material</button>
+<p class="mut" style="font-size:12.5px;margin:10px 2px">Depois de preencher, me avise no chat que eu leio e organizo na lista do projeto.</p>
+</section>
+<section id="pend">
+<div class="card"><h3>Para você confirmar</h3>
+<p>1. Cabo de aço: no desenho está <b>BX542</b>, você escreveu BX242. Qual vale?</p>
+<p>2. Nome da peça <b>10492302</b> (acabamento do macaco).</p>
+<p>3. O carro Thunder Way Escolar <b>ORE1</b> (VV00533790, 08/12) leva o mesmo kit?</p>
+<p>4. “Titar”: confirmo que são os 3 Torino novos da Transur (OV 771068)?</p>
+<p>5. Nos carros da linha 440 (Volare), li os Thunder ORE3 como Escolar pela coluna modelo da foto. Confere?</p>
+</div>
+<div class="card"><h3>Próximos materiais</h3>
+<p>Torino · Titar · Volare, com códigos e quantidade por carro. Pode mandar aos poucos.</p>
+</div>
+</section>
+</main>

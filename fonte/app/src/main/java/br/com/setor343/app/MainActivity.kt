@@ -1,0 +1,478 @@
+package br.com.setor343.app
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ContentValues
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.PermissionRequest
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.Toast
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.io.File
+
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private val host = "appassets.androidplatform.net"
+    private var chooser: ValueCallback<Array<Uri>>? = null
+    private var pendingPerm: PermissionRequest? = null
+    private var pendingCap = false
+    private var camUri: Uri? = null
+    private val reqImage = 7
+    private val reqCam = 8
+
+    companion object {
+        @Volatile var visible = false
+    }
+
+    private val page: ByteArray by lazy {
+        val sb = StringBuilder()
+        for (name in (assets.list("parts") ?: emptyArray()).sorted()) {
+            sb.append(assets.open("parts/" + name).bufferedReader(Charsets.UTF_8).use { it.readText() })
+            sb.append('\n')
+        }
+        sb.toString().toByteArray(Charsets.UTF_8)
+    }
+
+    private fun blocked() = WebResourceResponse(
+        "text/plain", "utf-8", 403, "Forbidden", emptyMap(), ByteArrayInputStream(ByteArray(0))
+    )
+
+    private val ocrRec by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+
+    private fun sendOcr(id: String, ok: Boolean, text: String) {
+        runOnUiThread {
+            web.evaluateJavascript("window.__ocrDone&&window.__ocrDone(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(text) + ")", null)
+        }
+    }
+
+    private fun sendScan(ok: Boolean, text: String) {
+        runOnUiThread {
+            web.evaluateJavascript("window.__scanDone(" + ok + "," + JSONObject.quote(text) + ")", null)
+        }
+    }
+
+    private fun isLeader(role: String) = role == "Supervisor" || role.startsWith("L")
+
+    private fun applyNotif() {
+        val p = getSharedPreferences("s343", MODE_PRIVATE)
+        val role = p.getString("role", "") ?: ""
+        if (isLeader(role)) {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 9)
+            }
+            try {
+                startForegroundService(Intent(this, NotifService::class.java))
+            } catch (e: Exception) { }
+        } else {
+            stopService(Intent(this, NotifService::class.java))
+        }
+    }
+
+    inner class AppBridge {
+        @JavascriptInterface
+        fun pcKeep(on: Boolean) {
+            try {
+                getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("pckeep", on).apply()
+                val role = getSharedPreferences("s343", MODE_PRIVATE).getString("role", "") ?: ""
+                if (on) {
+                    startForegroundService(Intent(this@MainActivity, NotifService::class.java))
+                } else if (!isLeader(role)) {
+                    stopService(Intent(this@MainActivity, NotifService::class.java))
+                }
+            } catch (e: Exception) { }
+        }
+
+        @JavascriptInterface
+        fun scanj(b64: String) {
+            try {
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bmp == null) { sendScan(false, ""); return }
+                val img = InputImage.fromBitmap(bmp, 0)
+                val rec = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                rec.process(img)
+                    .addOnSuccessListener { r ->
+                        val arr = org.json.JSONArray()
+                        for (b in r.textBlocks) for (l in b.lines) {
+                            val bb = l.boundingBox ?: continue
+                            val o = JSONObject()
+                            o.put("t", l.text); o.put("x", bb.left); o.put("y", bb.top); o.put("w", bb.width()); o.put("h", bb.height())
+                            arr.put(o)
+                        }
+                        sendScan(true, arr.toString())
+                    }
+                    .addOnFailureListener { sendScan(false, "") }
+            } catch (e: Exception) {
+                sendScan(false, "")
+            }
+        }
+
+        @JavascriptInterface
+        fun scan(b64: String) {
+            try {
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bmp == null) { sendScan(false, ""); return }
+                val img = InputImage.fromBitmap(bmp, 0)
+                val rec = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                rec.process(img)
+                    .addOnSuccessListener { r -> sendScan(true, r.text) }
+                    .addOnFailureListener { sendScan(false, "") }
+            } catch (e: Exception) {
+                sendScan(false, "")
+            }
+        }
+
+        @JavascriptInterface
+        fun ocr(id: String, b64: String) {
+            try {
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bmp == null) { sendOcr(id, false, ""); return }
+                val img = InputImage.fromBitmap(bmp, 0)
+                ocrRec.process(img)
+                    .addOnSuccessListener { r -> sendOcr(id, true, r.text) }
+                    .addOnFailureListener { sendOcr(id, false, "") }
+            } catch (e: Exception) {
+                sendOcr(id, false, "")
+            }
+        }
+
+        @JavascriptInterface
+        fun net(id: String, method: String, path: String, body: String) {
+            if (!Supa.allowed(path) || (method != "GET" && method != "POST")) {
+                done(id, 0, "")
+                return
+            }
+            Thread {
+                try {
+                    var r = Supa.call(method, path, body)
+                    var n = 0
+                    while (method == "GET" && (r.first == 0 || r.first >= 500) && n < 2) {
+                        n++; Thread.sleep(1000L * n); r = Supa.call(method, path, body)
+                    }
+                    done(id, r.first, r.second)
+                } catch (e: Exception) {
+                    done(id, 0, "")
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun appInfo(): String {
+            val pi = packageManager.getPackageInfo(packageName, 0)
+            val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+            val notif = Build.VERSION.SDK_INT < 33 ||
+                checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED
+            val bat = try {
+                (getSystemService(POWER_SERVICE) as android.os.PowerManager).isIgnoringBatteryOptimizations(packageName)
+            } catch (e: Exception) { false }
+            val inst = Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()
+            return JSONObject().put("v", pi.versionName ?: "").put("code", code).put("sdk", Build.VERSION.SDK_INT)
+                .put("notif", notif).put("bat", bat).put("inst", inst).toString()
+        }
+
+        @JavascriptInterface
+        fun askNotif() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 9)
+            }
+        }
+
+        @JavascriptInterface
+        fun openSettings(kind: String) {
+            runOnUiThread {
+                try {
+                    val u = Uri.parse("package:$packageName")
+                    val i = when (kind) {
+                        "notif" -> Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                        "battery" -> Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                        "install" -> Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, u)
+                        else -> Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, u)
+                    }
+                    startActivity(i)
+                } catch (e: Exception) {
+                    try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } catch (e2: Exception) { }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun setRole(role: String, name: String) {
+            val p = getSharedPreferences("s343", MODE_PRIVATE)
+            val oldName = p.getString("name", "") ?: ""
+            val oldRole = p.getString("role", "") ?: ""
+            val ed = p.edit().putString("role", role).putString("name", name)
+            // Trocou de pessoa ou de funcao: recomeca a contagem para nao notificar avisos antigos de uma vez.
+            if (oldName != name || oldRole != role) ed.remove("last")
+            ed.apply()
+            runOnUiThread { applyNotif() }
+        }
+
+        @JavascriptInterface
+        fun saveFile(name: String, b64: String): String {
+            return try {
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                val where: String
+                if (Build.VERSION.SDK_INT >= 29) {
+                    val v = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, safe)
+                        put(MediaStore.Downloads.MIME_TYPE, if (safe.endsWith(".zip")) "application/zip" else if (safe.endsWith(".html")) "text/html" else if (safe.endsWith(".txt")) "text/plain" else if (safe.endsWith(".csv")) "text/csv" else if (safe.endsWith(".docx")) "application/vnd.openxmlformats-officedocument.wordprocessingml.document" else if (safe.endsWith(".xlsx")) "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" else if (safe.endsWith(".jpg") || safe.endsWith(".jpeg")) "image/jpeg" else if (safe.endsWith(".png")) "image/png" else if (safe.endsWith(".webp")) "image/webp" else if (safe.endsWith(".pdf")) "application/pdf" else "application/octet-stream")
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    }
+                    val u = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v)!!
+                    contentResolver.openOutputStream(u)!!.use { it.write(bytes) }
+                    where = "pasta Downloads"
+                } else {
+                    val d = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)!!
+                    File(d, safe).writeBytes(bytes)
+                    where = "Android/data/br.com.meusetor.painel/files/Download"
+                }
+                runOnUiThread { Toast.makeText(this@MainActivity, "Arquivo salvo: $safe", Toast.LENGTH_LONG).show() }
+                "Arquivo salvo na $where: $safe"
+            } catch (e: Exception) {
+                "Não consegui salvar o arquivo."
+            }
+        }
+    }
+
+    private fun done(id: String, status: Int, text: String) {
+        runOnUiThread {
+            web.evaluateJavascript(
+                "window.__netDone(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(text) + ")", null
+            )
+        }
+    }
+
+    private fun openGallery(): Boolean {
+        val i = Intent(Intent.ACTION_GET_CONTENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+        }
+        return try {
+            startActivityForResult(Intent.createChooser(i, "Escolher imagem do projeto"), reqImage)
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun openZip(): Boolean {
+        val i = Intent(Intent.ACTION_GET_CONTENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+        }
+        return try {
+            startActivityForResult(Intent.createChooser(i, "Escolher o backup (.zip)"), reqImage)
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun openCamera(): Boolean {
+        return try {
+            val v = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "projeto_" + System.currentTimeMillis() + ".jpg")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            }
+            val u = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v) ?: return false
+            camUri = u
+            val ci = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u)
+            startActivityForResult(ci, reqCam)
+            true
+        } catch (e: Exception) {
+            camUri = null
+            false
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("pckeep", false).apply()
+        val azul = Color.parseColor("#1971C2")
+        window.statusBarColor = azul
+        window.navigationBarColor = azul
+
+        web = WebView(this)
+        val root = FrameLayout(this)
+        root.setBackgroundColor(azul)
+        root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(root)
+        root.setOnApplyWindowInsetsListener { v, ins ->
+            if (Build.VERSION.SDK_INT >= 30) {
+                val b = ins.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()
+                )
+                v.setPadding(b.left, b.top, b.right, b.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                v.setPadding(
+                    ins.systemWindowInsetLeft, ins.systemWindowInsetTop,
+                    ins.systemWindowInsetRight, ins.systemWindowInsetBottom
+                )
+            }
+            ins
+        }
+        root.requestApplyInsets()
+
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+        }
+        web.addJavascriptInterface(AppBridge(), "AndroidApp")
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams
+            ): Boolean {
+                chooser?.onReceiveValue(null)
+                chooser = callback
+                val zip = params.acceptTypes.any { it.contains("zip", true) }
+                if (!zip && params.isCaptureEnabled && Build.VERSION.SDK_INT >= 23 &&
+                    checkSelfPermission("android.permission.CAMERA") != PackageManager.PERMISSION_GRANTED) {
+                    pendingCap = true
+                    requestPermissions(arrayOf("android.permission.CAMERA"), 13)
+                    return true
+                }
+                val ok = if (zip) openZip() else if (params.isCaptureEnabled) (openCamera() || openGallery()) else openGallery()
+                if (!ok) chooser = null
+                return ok
+            }
+
+            override fun onPermissionRequest(req: PermissionRequest) {
+                runOnUiThread {
+                    if (!req.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) { req.deny(); return@runOnUiThread }
+                    if (Build.VERSION.SDK_INT < 23 || checkSelfPermission("android.permission.CAMERA") == PackageManager.PERMISSION_GRANTED) {
+                        req.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+                    } else {
+                        pendingPerm?.deny()
+                        pendingPerm = req
+                        requestPermissions(arrayOf("android.permission.CAMERA"), 12)
+                    }
+                }
+            }
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val u = request.url
+                val sc = u.scheme ?: ""
+                if (sc == "http" || sc == "https") {
+                    if (u.host == host) {
+                        val p = u.path ?: "/"
+                        if (p == "/" || p == "/index.html") {
+                            return WebResourceResponse("text/html", "utf-8", ByteArrayInputStream(page))
+                        }
+                        return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+                    }
+                    return blocked()
+                }
+                return null
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                request.url.host != host
+        }
+        try { web.clearCache(true); web.settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE } catch (e: Exception) {}
+        web.loadUrl("https://$host/index.html")
+        abrirPor(intent)
+    }
+
+    private fun abrirPor(i: Intent?) {
+        val por = i?.getStringExtra("por") ?: return
+        i.removeExtra("por")
+        val q = org.json.JSONObject.quote(por)
+        web.postDelayed({ web.evaluateJavascript("window.S343openFrom&&window.S343openFrom(" + q + ")", null) }, 800)
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        abrirPor(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        visible = true
+    }
+
+    override fun onPause() {
+        visible = false
+        super.onPause()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == reqImage) {
+            val r = if (resultCode == RESULT_OK && data != null)
+                WebChromeClient.FileChooserParams.parseResult(resultCode, data) else null
+            chooser?.onReceiveValue(r)
+            chooser = null
+        } else if (requestCode == reqCam) {
+            val u = camUri
+            if (resultCode == RESULT_OK && u != null) {
+                chooser?.onReceiveValue(arrayOf(u))
+            } else {
+                if (u != null) { try { contentResolver.delete(u, null, null) } catch (e: Exception) {} }
+                chooser?.onReceiveValue(null)
+            }
+            chooser = null
+            camUri = null
+        } else {
+            @Suppress("DEPRECATION")
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        val ok = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+        if (requestCode == 12) {
+            val r = pendingPerm; pendingPerm = null
+            if (r != null) { if (ok) r.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) else r.deny() }
+        } else if (requestCode == 13 && pendingCap) {
+            pendingCap = false
+            val good = if (ok) (openCamera() || openGallery()) else openGallery()
+            if (!good) { chooser?.onReceiveValue(null); chooser = null }
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        web.evaluateJavascript("(function(){try{return window.S343back?(window.S343back()?'1':'0'):'0'}catch(e){return '0'}})()") { r ->
+            if (r == null || !r.contains("1")) {
+                @Suppress("DEPRECATION")
+                super.onBackPressed()
+            }
+        }
+    }
+}

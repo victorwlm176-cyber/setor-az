@@ -1,0 +1,113 @@
+(function(){
+/* Login com nome e senha. 1a vez: cria a conta (nome, senha, nome e numero do setor). Senha guardada so como hash no servidor. */
+function nz(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
+function mk(t,x,c,cl){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;if(cl)e.className=cl;return e}
+var IST='width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:13px 14px;margin:0 0 10px;border-radius:12px;border:1px solid rgba(128,128,128,.5);background:rgba(128,128,128,.14);color:var(--ink,#111);-webkit-text-fill-color:var(--ink,#111)';
+function inp(ph,type,auto){var i=document.createElement('input');i.type=type||'text';i.placeholder=ph;i.style.cssText=IST;if(auto)i.autocomplete=auto;return i}
+function L(){return window.S343lock}
+var ERR={nome_invalido:'Digite um nome com pelo menos 2 letras.',senha_curta:'A senha precisa ter pelo menos 4 caracteres.',papel:'Esse nome pertence a outra função.',setor_obrigatorio:'Informe o número do setor.',supervisor_existe:'Já existe um Supervisor cadastrado. Peça a ele para redefinir sua senha.',nome_existe:'Já existe alguém com esse nome. Use nome e sobrenome.',nao_existe:'Nome não cadastrado. Toque em “Criar conta”.',senha:'Senha incorreta.',bloqueado:'Muitas tentativas erradas. Aguarde 5 minutos e tente de novo.',sem_permissao:'Você não tem permissão para redefinir essa senha.'};
+function call(p,b){if(!window.S343net)return Promise.resolve({s:0,t:''});return window.S343net('POST','/rest/v1/rpc/'+p,JSON.stringify(b)).then(function(r){if(r.s<200||r.s>=300)return{ok:false,erro:'rede'};try{return JSON.parse(r.t)}catch(e){return{ok:false,erro:'rede'}}})}
+function say(t,bad){var m=L().m;m.textContent=t||'';m.style.color=bad?'#dc2626':'#16a34a';m.style.fontWeight='700'}
+function msg(o){return o&&o.erro&&ERR[o.erro]?ERR[o.erro]+(o.erro=='papel'&&o.papel?' ('+o.papel+')':''):'Sem conexão com o servidor. Conecte-se à internet e tente de novo.'}
+function lastGet(r){try{return (JSON.parse(localStorage.getItem('s343lastlogin')||'{}')||{})[r]||''}catch(e){return''}}
+function lastSet(r,n){try{var o=JSON.parse(localStorage.getItem('s343lastlogin')||'{}')||{};o[r]=n;localStorage.setItem('s343lastlogin',JSON.stringify(o))}catch(e){}}
+function finish(o){var nm=o.nome;lastSet(o.papel,nm);try{localStorage.setItem('s343perfil|'+nz(nm),JSON.stringify({cargo:o.cargo||'',mat:o.matricula||''}))}catch(e){}if(o.setor_num){try{localStorage.setItem('s343setor|'+nz(nm),JSON.stringify({nome:o.setor_nome||'',num:o.setor_num}))}catch(e){}}
+window.S343enter({n:nm,r:o.papel,d:nm})}
+function clear(){var l=L();l.r.textContent='';l.m.textContent=''}
+function btn(t,fn,cls,css){var b=mk('button',t,css||'',cls||'go');b.type='button';b.addEventListener('click',fn);return b}
+function back(fn){var b=mk('button','← Voltar',null,'lnk');b.type='button';b.addEventListener('click',fn);return b}
+function wait(b,p){var t=b.textContent;b.disabled=true;b.textContent='Aguarde…';return p.then(function(r){b.disabled=false;b.textContent=t;return r})}
+function vLogin(role,pre,note){var l=L();clear();var known=pre||lastGet(role);l.r.style.display='';
+l.t.textContent=known?'Olá, '+known:'Entrar · '+role;l.s.textContent=known?'Digite sua senha para entrar.':'Digite seu nome e sua senha.';
+var n=known?null:inp('Seu nome','text','username'),s=inp('Senha','password','current-password');if(n)l.r.appendChild(n);l.r.appendChild(s);
+var go=btn('Entrar',function(){var nm=known||n.value.trim();if(!nm||!s.value){say(known?'Digite sua senha.':'Preencha o nome e a senha.',1);return}say('');
+wait(go,call('conta_entrar',{p_nome:nm,p_papel:role,p_senha:s.value})).then(function(o){if(o&&o.ok)finish(o);else say(msg(o),1)})});
+l.r.appendChild(go);
+if(note)say(note);
+if(known){l.r.appendChild(btn('Não sou '+known+' · entrar com outro nome',function(){try{var o=JSON.parse(localStorage.getItem('s343lastlogin')||'{}')||{};delete o[role];localStorage.setItem('s343lastlogin',JSON.stringify(o))}catch(e){}vLogin(role,null)},'lnk','display:block;margin:14px auto 0'))}
+else l.r.appendChild(btn('Primeira vez? Criar conta',function(){vCreate(role)},'lnk','display:block;margin:14px auto 0'));
+if(role!='Montador'){l.r.appendChild(btn('Redefinir senha de alguém',function(){vReset(role)},'lnk','display:block;margin:10px auto 0'))}
+else l.r.appendChild(mk('div','Esqueceu a senha? Peça ao seu Líder ou ao Supervisor para redefinir.','font-size:12.5px;margin-top:12px;opacity:.7;text-align:center'));
+var b=back(window.S343vRole);b.style.cssText+=';display:block;margin:12px auto 0';l.r.appendChild(b)}
+function vCreate(role){var l=L();clear();l.t.textContent='Criar conta · '+role;l.s.textContent=role=='Supervisor'?'Escolha seu nome e uma senha.':'Informe seus dados e o setor onde você trabalha.';
+var n=inp('Nome e sobrenome','text','username'),s=inp('Crie uma senha (mínimo 4)','password','new-password'),s2=inp('Repita a senha','password','new-password');
+l.r.appendChild(n);l.r.appendChild(s);l.r.appendChild(s2);var sn=null,sm=null;
+if(role!='Supervisor'){sn=inp('Nome do setor (ex.: Pré montagem)','text');sm=inp('Número do setor (ex.: 343)','text');sm.inputMode='numeric';l.r.appendChild(sn);l.r.appendChild(sm)}
+var go=btn('Criar conta e entrar',function(){var nm=n.value.trim();if(nm.length<2){say('Digite seu nome.',1);return}if(s.value.length<4){say(ERR.senha_curta,1);return}if(s.value!==s2.value){say('As senhas não são iguais.',1);return}
+if(sm&&!sm.value.trim()){say(ERR.setor_obrigatorio,1);return}say('');
+wait(go,call('conta_criar',{p_nome:nm,p_papel:role,p_senha:s.value,p_setor_nome:sn?sn.value.trim():'',p_setor_num:sm?sm.value.trim():''})).then(function(o){if(o&&o.ok)finish(o);else if(o&&o.erro=='nome_existe'){vLogin(role,nm,'Essa conta já existe. Digite só a senha para entrar.')}else say(msg(o),1)})});
+l.r.appendChild(go);var b=back(function(){vLogin(role)});b.style.cssText+=';display:block;margin:12px auto 0';l.r.appendChild(b)}
+function vReset(role){var l=L();clear();l.t.textContent='Redefinir senha';l.s.textContent=(role=='Líder'?'Você redefine a senha dos montadores do seu setor.':'Você redefine a senha de qualquer pessoa.')+' Confirme com a sua senha.';
+var me=inp('Seu nome ('+role+')','text'),ms=inp('Sua senha','password'),al=inp('Nome da pessoa','text'),ns=inp('Nova senha para ela (mínimo 4)','password','new-password');
+[me,ms,al,ns].forEach(function(e){l.r.appendChild(e)});
+var go=btn('Redefinir senha',function(){if(!me.value.trim()||!ms.value||!al.value.trim()||ns.value.length<4){say('Preencha todos os campos (nova senha com 4 ou mais caracteres).',1);return}say('');
+wait(go,call('conta_redefinir',{p_nome:me.value.trim(),p_senha:ms.value,p_alvo:al.value.trim(),p_nova:ns.value})).then(function(o){if(o&&o.ok){say('Senha de '+o.nome+' redefinida. Ela já pode entrar com a nova senha.');al.value='';ns.value=''}else say(msg(o),1)})});
+l.r.appendChild(go);var b=back(function(){vLogin(role)});b.style.cssText+=';display:block;margin:12px auto 0';l.r.appendChild(b)}
+
+/* ===== Entrada unica: nome, cargo, matricula, setor ===== */
+var CARGOS=['Líder','Supervisão','Montagem geral','Montador de acabamento','Portas e Janelas','Chicotes','Galeria','Montador de produção','Auxiliar de produção'];
+function papelDe(c){var k=nz(c);return k=='supervisao'||k=='supervisor'?'Supervisor':k=='lider'?'Líder':'Montador'}
+ERR.matricula_invalida='Digite a matrícula (somente números).';
+ERR.sem_setores='Seu supervisor deve preencher o nome do seu setor.';ERR.setor_inexistente='Escolha o seu setor na lista.';
+function vEntry(){var l=L();clear();l.r.style.display='';l.t.textContent='Bem-vindo';l.s.textContent='Preencha seus dados para entrar.';
+var n=inp('Nome e sobrenome','text','name');
+var cg=document.createElement('select');cg.style.cssText=IST;var o0=mk('option','Cargo / função');o0.value='';cg.appendChild(o0);
+CARGOS.concat(['Outro (digitar)']).forEach(function(c){var o=mk('option',c);o.value=c;cg.appendChild(o)});
+var co=inp('Digite seu cargo','text');co.style.display='none';cg.addEventListener('change',function(){co.style.display=cg.value=='Outro (digitar)'?'':'none'});
+var mt=inp('****','text');mt.inputMode='numeric';mt.maxLength=12;mt.addEventListener('input',function(){mt.value=mt.value.replace(/\D/g,'')});
+var sn=inp('Setor onde trabalha (nome)','text'),sm=inp('Número do setor','text');sm.inputMode='numeric';
+var sel=document.createElement('select');sel.style.cssText=IST;sel.style.display='none';var SM={modo:'carregando',lista:[]};
+var sinfo=mk('div','Carregando setores…','font-size:14px;font-weight:600;margin:0 0 10px;color:var(--mut,#666)');
+var sretry=btn('Tentar de novo',function(){carrega()},'lnk','display:none;margin:-4px 0 10px');
+function ehSup(){var c=cg.value=='Outro (digitar)'?co.value.trim():cg.value;return !c||papelDe(c)=='Supervisor'}
+function pinta(){var sup=ehSup();var leg=SM.modo=='legado';sn.style.display=sm.style.display=(!sup&&leg)?'':'none';sel.style.display='none';sretry.style.display='none';sinfo.style.display='none';if(sup)return;
+ if(leg)return;
+ if(SM.modo=='carregando'){sinfo.style.display='';sinfo.textContent='Carregando setores…';return}
+ if(SM.modo=='offline'&&!(SM.lista&&SM.lista.length)){sinfo.style.display='';sinfo.textContent='Sem conexão para carregar os setores.';sretry.style.display='';return}
+ if(!SM.lista||!SM.lista.length){sinfo.style.display='';sinfo.textContent='Seu supervisor deve preencher o nome do seu setor.';sretry.style.display='';return}
+ sel.style.display=''}
+function carrega(){SM={modo:'carregando',lista:[]};pinta();window.S343setores.load().then(function(r){SM=r;var cur=sel.value;sel.textContent='';var o0=mk('option','Escolha o seu setor');o0.value='';sel.appendChild(o0);(r.lista||[]).forEach(function(x){var o=mk('option',x.num+' · '+x.nome);o.value=x.num;sel.appendChild(o)});sel.value=cur;pinta()})}
+cg.addEventListener('change',pinta);co.addEventListener('input',pinta);setTimeout(carrega,0);
+var s=inp('Crie uma senha (mínimo 4)','password','new-password'),s2=inp('Repita a senha','password','new-password');
+[n,cg,co,mt,sinfo,sretry,sel,sn,sm,s,s2].forEach(function(e){l.r.appendChild(e)});pinta();
+var go=btn('Entrar',function(){var nm=n.value.trim(),cargo=cg.value=='Outro (digitar)'?co.value.trim():cg.value,pp=papelDe(cargo);
+if(nm.length<2){say('Digite seu nome.',1);return}if(!cargo){say('Escolha ou digite o cargo.',1);return}if(mt.value.length<3){say(ERR.matricula_invalida,1);return}
+var snome=sn.value.trim(),snum=sm.value.trim();
+if(pp!='Supervisor'){if(SM.modo=='legado'){if(!snum){say(ERR.setor_obrigatorio,1);return}}
+ else{if(!SM.lista||!SM.lista.length){say(ERR.sem_setores,1);return}if(!sel.value){say(ERR.setor_inexistente,1);return}
+  snum=sel.value;snome=(SM.lista.filter(function(x){return x.num==sel.value})[0]||{}).nome||''}}
+if(s.value.length<4){say(ERR.senha_curta,1);return}if(s.value!==s2.value){say('As senhas não são iguais.',1);return}say('');
+wait(go,call('conta_criar',{p_nome:nm,p_papel:pp,p_senha:s.value,p_setor_nome:pp=='Supervisor'?'':snome,p_setor_num:pp=='Supervisor'?'':snum,p_cargo:cargo,p_matricula:mt.value})).then(function(o){
+if(o&&o.ok){if(pp=='Supervisor')vSup(o,s.value);else finish(o)}
+else if(o&&(o.erro=='nome_existe'||o.erro=='matricula_existe'))vLogin2(o.nome||nm,'Essa conta já existe. Digite só a senha para entrar.');
+else say(msg(o),1)})});
+l.r.appendChild(go);
+l.r.appendChild(btn('Já tenho conta · entrar com a senha',function(){vLogin2('')},'lnk','display:block;margin:14px auto 0'))}
+function vLogin2(known,note){var l=L();clear();l.r.style.display='';l.t.textContent=known?'Olá, '+known:'Já tenho conta';l.s.textContent=known?'Digite sua senha para entrar.':'Digite seu nome e sua senha.';
+var n=known?null:inp('Seu nome','text','username'),s=inp('Senha','password','current-password');if(n)l.r.appendChild(n);l.r.appendChild(s);
+var go=btn('Entrar',function(){var nm=known||n.value.trim();if(!nm||!s.value){say('Preencha o nome e a senha.',1);return}say('');
+wait(go,call('conta_entrar',{p_nome:nm,p_papel:'',p_senha:s.value})).then(function(o){if(o&&o.ok)finish(o);else say(msg(o),1)})});
+l.r.appendChild(go);if(note)say(note);
+var b=back(vEntry);b.style.cssText+=';display:block;margin:12px auto 0';l.r.appendChild(b)}
+function vSup(acc,senha){var l=L();clear();l.r.style.display='';l.t.textContent='Cadastro dos setores';l.s.textContent='Informe cada setor, o número e o nome do líder.';
+var box=mk('div');var rows=[];
+function add(v){v=v||{};var d=mk('div','','border:1px solid rgba(128,128,128,.4);border-radius:12px;padding:10px 10px 0;margin-bottom:10px');
+var a=inp('Nome do setor','text'),b=inp('Número do setor','text'),c=inp('Nome do líder','text');b.inputMode='numeric';a.value=v.nome||'';b.value=v.num||'';c.value=v.lider||'';
+[a,b,c].forEach(function(e){d.appendChild(e)});var r={a:a,b:b,c:c,d:d};rows.push(r);box.appendChild(d)}
+try{JSON.parse(localStorage.getItem('s343svsetores')||'[]').forEach(add)}catch(e){}
+if(!rows.length)add();l.r.appendChild(box);
+l.r.appendChild(btn('+ Adicionar outro setor',function(){add()},'lnk','display:block;margin:0 auto 12px'));
+var go=btn('Salvar e entrar',function(){var out=[];rows.forEach(function(r){var x={nome:r.a.value.trim(),num:r.b.value.trim(),lider:r.c.value.trim()};if(x.nome||x.num||x.lider)out.push(x)});
+if(!out.length||out.some(function(x){return!x.nome||!x.num||!x.lider})){say('Preencha nome, número e líder de cada setor.',1);return}
+function guarda(){try{localStorage.setItem('s343svsetores',JSON.stringify(out))}catch(e){}finish(acc);setTimeout(function(){window.dispatchEvent(new Event('s343svsetores'))},50)}
+if(!window.S343setores){guarda();return}
+wait(go,window.S343setores.salvar(acc.nome,senha,out.map(function(x){return{num:x.num,nome:x.nome,lider:x.lider}}))).then(function(o){if(o&&o.ok)guarda();else if(o&&o.erro=='legado')guarda();else say(window.S343setores.msg(o&&o.erro),1)})});
+l.r.appendChild(go);l.r.appendChild(btn('Pular por agora',function(){finish(acc)},'lnk','display:block;margin:12px auto 0'))}
+window.S343login=function(role){if(dev())return false;vLogin(role)};
+window.S343entry=vEntry;
+/* Entrada simples (Supervisor/Lider/Montador): sem tela de cadastro com senha. */
+function dev(){return true}
+window.S343dev=dev;
+
+var lk=document.getElementById('lock');if(lk&&lk.style.display!='none'&&getComputedStyle(lk).display!='none'&&!dev())vEntry();
+})();

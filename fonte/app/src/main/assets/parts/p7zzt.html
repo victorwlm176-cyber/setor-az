@@ -1,0 +1,38 @@
+(function(){
+/* Primeira entrada: pede o nome (Montador, Líder, Supervisor). Setor, carros e montadores vêm depois, nos popups de cada função. */
+function nz(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
+function jr(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function mk(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;return e}
+function names(r){var out=[];function add(n){n=String(n||'').trim();if(n&&out.indexOf(n)<0)out.push(n)}
+var l=jr('s343users',null);if(Array.isArray(l))l.forEach(function(x){if(x&&x.r==r)add(x.n)});var o=jr('s343auth',null);if(o&&(o.r||'Montador')==r)add(o.n);return out}
+function saveUser(n,r){var l=jr('s343users',[]);if(!Array.isArray(l))l=[];if(!l.some(function(x){return x&&x.r==r&&nz(x.n)==nz(n)}))l.push({n:n,r:r});try{localStorage.setItem('s343users',JSON.stringify(l))}catch(e){}}
+var TXT={Montador:'Depois você escolhe o setor em que trabalha e os carros que monta.',Líder:'Depois você escolhe o seu setor e os montadores da sua equipe.','Supervisor':'Depois você cadastra os setores em que atua.'};
+function overlay(){var ov=mk('div','','position:fixed;inset:0;z-index:99990;background:rgba(10,20,40,.85);display:flex;align-items:center;justify-content:center;padding:18px');var bx=mk('div','','background:var(--card,#fff);color:var(--ink,#102);border-radius:18px;padding:20px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.4)');ov.appendChild(bx);document.body.appendChild(ov);return{ov:ov,bx:bx}}
+function ask(role){var o=overlay(),bx=o.bx;bx.appendChild(mk('h2','Primeira entrada · '+role,'margin:0 0 6px'));bx.appendChild(mk('div','Digite seu nome e sobrenome. '+(TXT[role]||''),'font-size:14px;opacity:.8;margin-bottom:12px'));
+var i=mk('input',null,'width:100%;min-height:48px;border-radius:12px;border:1px solid #c7cfdd;padding:0 14px;font:inherit;font-size:16px;box-sizing:border-box;margin-bottom:8px');i.type='text';i.placeholder='Nome e sobrenome';i.autocomplete='name';bx.appendChild(i);
+var m=mk('div','','color:#c0392b;font-size:13px;min-height:18px;margin-bottom:6px');bx.appendChild(m);
+var row=mk('div','','display:flex;gap:10px');var c=mk('button','Voltar','flex:1;padding:12px;border-radius:12px;border:1px solid #b9c2d3;background:#fff;font-weight:600');c.type='button';c.addEventListener('click',function(){o.ov.remove()});
+var b=mk('button','Entrar','flex:1;padding:12px;border-radius:12px;border:0;background:#2563eb;color:#fff;font-weight:700');b.type='button';
+b.addEventListener('click',function(){var n=i.value.replace(/\s+/g,' ').trim();if(n.length<2||n.length>60||!/\S+\s+\S+/.test(n)){m.textContent='Digite nome e sobrenome.';return}
+saveUser(n,role);o.ov.remove();if(window.S343enter)window.S343enter({n:n,d:n,r:role})});
+row.appendChild(c);row.appendChild(b);bx.appendChild(row);setTimeout(function(){i.focus()},100)}
+window.S343login=function(role){if(names(role).length)return false;ask(role);return true};
+/* "Novo cadastro neste aparelho": limpa só a lista de nomes deste aparelho para refazer a primeira entrada. */
+(function(){var box=document.querySelector('#lock .box');if(!box||document.getElementById('s343novo'))return;var b=mk('button','Novo cadastro neste aparelho','display:block;margin:6px auto 0;background:none;border:0;color:#9aa4b2;font-size:13px;text-decoration:underline;width:100%');b.id='s343novo';b.type='button';b.className='lnk';
+b.addEventListener('click',function(){try{localStorage.removeItem('s343users');localStorage.removeItem('s343auth')}catch(e){}if(window.S343vRole)window.S343vRole()});box.appendChild(b)})();
+/* Líder: escolhe, entre os montadores já cadastrados no setor dele, quem é da equipe. */
+function leaderPick(){var u=window.S343U;if(!u||u.r!='Líder'||!u.n||document.getElementById('s343lpov'))return;var k='s343lidmont|'+nz(u.n),sk='s343lidmontsetor|'+nz(u.n);var st=window.S343getSetor&&window.S343getSetor();if(!st||!st.num||!window.S343net)return;if(localStorage.getItem(k)!==null&&localStorage.getItem(sk)==String(st.num))return;
+window.S343net('POST','/rest/v1/rpc/list_membros',JSON.stringify({p_setor:String(st.num)})).then(function(r){var a;try{a=JSON.parse(r.t)}catch(e){return}if(!Array.isArray(a)||document.getElementById('s343lpov'))return;
+a=a.filter(function(x){return x&&x.papel=='Montador'&&x.nome});var o=overlay();o.ov.id='s343lpov';var bx=o.bx;bx.appendChild(mk('h2','Seus montadores','margin:0 0 6px'));
+bx.appendChild(mk('div','Setor '+st.num+(st.nome?' · '+st.nome:'')+'. Marque os montadores que são da sua equipe.','font-size:14px;opacity:.8;margin-bottom:12px'));
+var boxes=[];if(!a.length)bx.appendChild(mk('div','Nenhum montador se cadastrou neste setor ainda. Quando eles escolherem o setor, aparecem aqui (Ajustes).','font-size:14px;margin-bottom:12px'));
+a.forEach(function(x){var l=mk('label','','display:flex;align-items:center;gap:12px;padding:12px;margin:0 0 8px;border:1px solid #d6dce8;border-radius:12px;font-size:16px');var c=document.createElement('input');c.type='checkbox';c.style.cssText='width:22px;height:22px';c.checked=true;l.appendChild(c);l.appendChild(mk('span',x.nome));bx.appendChild(l);boxes.push([c,x.nome])});
+var s=mk('button',a.length?'Salvar equipe':'Fechar','width:100%;padding:12px;border-radius:12px;border:0;background:#2563eb;color:#fff;font-weight:700;margin-top:6px');s.type='button';
+s.addEventListener('click',function(){if(a.length){var sel=boxes.filter(function(p){return p[0].checked}).map(function(p){return p[1]});try{localStorage.setItem(k,JSON.stringify(sel));localStorage.setItem(sk,String(st.num));localStorage.setItem('s343lidvistos|'+nz(u.n),JSON.stringify(a.map(function(x){return x.nome})))}catch(e){}}o.ov.remove()});bx.appendChild(s)},function(){})}
+window.addEventListener('s343setor',function(){setTimeout(leaderPick,400)});
+/* novos montadores do setor entram sozinhos na equipe do lider (so os que ainda nao tinha visto) */
+function leaderSync(){var u=window.S343U;if(!u||u.r!='Líder'||!u.n||!window.S343net||document.getElementById('s343lpov'))return;var k='s343lidmont|'+nz(u.n),vk='s343lidvistos|'+nz(u.n);if(localStorage.getItem(k)===null)return;var st=window.S343getSetor&&window.S343getSetor();if(!st||!st.num)return;
+window.S343net('POST','/rest/v1/rpc/list_membros',JSON.stringify({p_setor:String(st.num)})).then(function(r){var a;try{a=JSON.parse(r.t)}catch(e){return}if(!Array.isArray(a))return;var sel=[],vis=[];try{sel=JSON.parse(localStorage.getItem(k))||[];vis=JSON.parse(localStorage.getItem(vk)||'[]')||[]}catch(e){}var ch=false;a.forEach(function(x){if(x&&x.papel=='Montador'&&x.nome&&!/^montador$/i.test(String(x.nome).trim())&&vis.indexOf(x.nome)<0){vis.push(x.nome);if(sel.indexOf(x.nome)<0)sel.push(x.nome);ch=true}});if(ch){try{localStorage.setItem(k,JSON.stringify(sel));localStorage.setItem(vk,JSON.stringify(vis))}catch(e){}}},function(){})}
+setInterval(leaderSync,20000);window.addEventListener('s343role',function(){setTimeout(leaderPick,1500);setTimeout(leaderSync,3000)});
+window.S343leaderPick=function(){try{localStorage.removeItem('s343lidmont|'+nz((window.S343U||{}).n))}catch(e){}leaderPick()};
+})();

@@ -1,0 +1,136 @@
+(function(){
+var MAC={nome:'Macaco hidráulico',sub:'Conjunto mecanismo estepe traseiro · desenho 10552948',cod:'10552948',pecas:KIT};
+var CN={esc:'ORE 3 Escolar',tor:'Torino',tit:'Titar (Torino novo)',vol:'Volare'};
+var PEOPLE=[
+{n:'Uallace',f:'Líder do setor 343'},
+{n:'Célio',f:'Supervisor'},
+{n:'Victor',f:'Montador geral',extra:'Também monta (todos os carros): retrovisores + suportes, coifa, válvula de sanitário, caixa de pertences/ferramentas. Códigos ainda pendentes.',carros:{esc:[MAC],tor:[],tit:[],vol:[]}},
+{n:'Dominique',f:'Montador',extra:'Monta coifa; cobre quando falta alguém.'},
+{n:'Sávio',f:'Montador'},{n:'Alexandre',f:'Montador'},{n:'Ana',f:'Montadora'},{n:'Diane',f:'Montadora'},{n:'Rosângela',f:'Montadora'},{n:'Pedro',f:'Montador'}];
+var OUTROS=[['13265944','Espelho retrovisor externo convexo (suporte TEM)','Ø255 mm'],['99030012','Arruela lisa zincada',''],['27201394','Peça plástica cinza roscada (nome a confirmar)',''],['10052306','Peça plástica preta articulada com flange (nome a confirmar)',''],['12786285','Ferragens em saquinhos, bolinha azul (conteúdo a confirmar)','']];
+var st=[];var REF=[];var view=$('mview'),head=$('mhead');
+window.S343P=PEOPLE;
+function pidx(n){for(var i=0;i<PEOPLE.length;i++)if(nz(PEOPLE[i].n)==nz(n))return i;return -1}
+function isMont(){return window.S343U&&window.S343U.r=='Montador'}
+window.S343has=function(g){var i=pidx(window.S343U.n);return i>=0&&PEOPLE[i].carros&&PEOPLE[i].carros[g]&&PEOPLE[i].carros[g].length>0};
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function nOre(){return cars.filter(function(c){return c.dia==cur&&c.g=='esc'&&c.obs=='Escolar'}).length}
+function btn(t,sub,tag,cls){var b=el('button');b.type='button';b.className='car '+(cls||'');b.style.cssText='width:100%;cursor:pointer;font:inherit;color:inherit;text-align:left;display:block;margin-bottom:8px;padding:12px';var a=el('b',t);a.style.fontSize='17px';b.appendChild(a);if(tag){var g=el('span',tag);g.className='tag';b.appendChild(g)}if(sub){var x=el('div',sub);x.className='mut';x.style.cssText='font-size:13px;margin-top:2px';b.appendChild(x)}return b}
+function back(){if(isMont()&&st.length==1)return document.createDocumentFragment();var b=el('button','← Voltar');b.type='button';b.className='chip';b.style.marginBottom='10px';b.addEventListener('click',function(){st.pop();draw2()});return b}
+function note(t){var n=el('div',t);n.className='note';return n}
+function openP(i){$('msq').value='';st=[i];draw2()}
+/* projetos tecnicos salvos na aba Projetos (mesmo banco do aparelho) */
+function getProjs(){return new Promise(function(ok){try{var r=indexedDB.open('s343proj',1);r.onupgradeneeded=function(){r.result.createObjectStore('p',{keyPath:'id'})};r.onsuccess=function(){var db=r.result;try{var q=db.transaction('p','readonly').objectStore('p').getAll();q.onsuccess=function(){db.close();var l=q.result||[],u=window.S343U||{};if(u.r=='Montador')l=l.filter(function(x){return x.por==u.n});ok(l.sort(function(a,b){return(b.ts||0)-(a.ts||0)}))};q.onerror=function(){db.close();ok([])}}catch(e){db.close();ok([])}};r.onerror=function(){ok([])}}catch(e){ok([])}})}
+function vget(){try{return JSON.parse(localStorage.getItem('s343vinc')||'{}')}catch(e){return{}}}
+function vset(o){try{localStorage.setItem('s343vinc',JSON.stringify(o))}catch(e){}}
+function hmm(t){try{return new Date(t).toLocaleDateString('pt-BR')}catch(e){return''}}
+function fillProj(bx,key){
+function go(){getProjs().then(function(l){(bx._u||[]).forEach(function(u){URL.revokeObjectURL(u)});bx._u=[];bx.textContent='';
+var v=vget(),ids=v[key]||[],by={};l.forEach(function(x){by[x.id]=x});
+var f=ids.map(function(i){return by[i]}).filter(Boolean);
+if(!f.length){var t=el('span','pendente');t.className='tag';bx.appendChild(t)}
+f.forEach(function(x){var d=el('div');d.style.cssText='margin:6px 0';var n=el('div',x.nome);n.style.fontWeight='700';d.appendChild(n);var im=document.createElement('img');var u=URL.createObjectURL(x.blob);bx._u.push(u);im.src=u;im.alt=x.nome;im.style.cssText='width:100%;max-height:170px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer';var big=false;im.addEventListener('click',function(){big=!big;im.style.maxHeight=big?'none':'170px'});d.appendChild(im);
+var rm=el('button','Remover');rm.type='button';rm.className='chip';rm.style.cssText='margin-top:6px;font-size:12.5px;padding:4px 12px';rm.addEventListener('click',function(){var vv=vget();vv[key]=(vv[key]||[]).filter(function(i){return i!=x.id});vset(vv);go()});d.appendChild(rm);bx.appendChild(d)});
+var add=el('button','➕ Adicionar projeto');add.type='button';add.className='chip on';add.style.cssText='margin-top:8px;padding:8px 14px;font-weight:700';
+var pk=el('div');pk.style.cssText='display:none;margin-top:8px';
+add.addEventListener('click',function(){pk.style.display=pk.style.display=='none'?'':'none'});
+var av=l.filter(function(x){return ids.indexOf(x.id)<0});
+if(!l.length){var e1=el('div','Nenhum projeto salvo ainda. Escaneie e salve um na aba Projetos.');e1.className='mut';e1.style.fontSize='13px';pk.appendChild(e1)}
+else if(!av.length){var e2=el('div','Todos os projetos salvos já foram adicionados aqui.');e2.className='mut';e2.style.fontSize='13px';pk.appendChild(e2)}
+else{var tt=el('div','Escolha o projeto:');tt.className='mut';tt.style.cssText='font-size:13px;margin-bottom:4px';pk.appendChild(tt);
+av.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='car g-esc';b.style.cssText='width:100%;cursor:pointer;font:inherit;color:inherit;text-align:left;display:flex;gap:10px;align-items:center;margin-bottom:6px;padding:8px';
+var im=document.createElement('img');var u=URL.createObjectURL(x.blob);bx._u.push(u);im.src=u;im.alt='';im.style.cssText='width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;flex:none';b.appendChild(im);
+var tx=el('div');var n1=el('b',x.nome);tx.appendChild(n1);var n2=el('div',hmm(x.ts)+(x.cod?' · '+String(x.cod).slice(0,60):''));n2.className='mut';n2.style.cssText='font-size:12px';tx.appendChild(n2);b.appendChild(tx);
+b.addEventListener('click',function(){var vv=vget();vv[key]=(vv[key]||[]);if(vv[key].indexOf(x.id)<0)vv[key].push(x.id);vset(vv);go()});pk.appendChild(b)})}
+bx.appendChild(add);bx.appendChild(pk)})}
+bx.textContent='Carregando…';go();REF.push({bx:bx,go:go})}
+var nvb=document.getElementById('nav');if(nvb)nvb.addEventListener('click',function(){setTimeout(function(){REF=REF.filter(function(r){return document.body.contains(r.bx)});REF.forEach(function(r){r.go()})},80)});
+function idx(){
+var L=[];
+L.push({k:'Material',t:'Macaco hidráulico',s:'ORE 3 Escolar · conjunto mecanismo estepe traseiro · desenho 10552948 · monta: Victor',c:'10552948'});
+KIT.forEach(function(r){L.push({k:'Material',t:r[2],s:'ORE 3 Escolar · Macaco hidráulico · '+(r[4]=='m'?'1,1 m':r[3]+' un')+' por carro',c:r[1]})});
+OUTROS.forEach(function(r){L.push({k:'Material',t:r[1],s:(r[2]?r[2]+' · ':'')+'carro ainda não definido',c:r[0]})});
+PEOPLE.forEach(function(p,i){L.push({k:'Pessoa',t:p.n,s:p.f+(p.carros?' · monta: '+Object.keys(p.carros).map(function(g){return CN[g]}).join(', '):' · a preencher'),c:'',p:i})});
+Object.keys(CN).forEach(function(g){var n=cars.filter(function(c){return c.g==g}).length;L.push({k:'Tipo de carro',t:CN[g],s:n+' carros na lista'+(g=='esc'?' · monta: Victor':' · materiais pendentes'),c:''})});
+cars.forEach(function(c){L.push({k:'Carro',t:GN[c.g]+' · '+c.vv,s:c.dia+' · '+c.cli+' · OV '+c.ov+(c.obs&&c.obs!='Escolar'?' · '+c.obs:''),c:c.ov})});
+try{var mr=window.s343rows?window.s343rows():{};Object.keys(mr).forEach(function(i){var r=mr[i];if(r.nome||r.codigo)L.push({k:'Meu material',t:r.nome||'(sem nome)',s:r.qtd?'qtd por carro: '+r.qtd:'anotado por você',c:r.codigo||''})})}catch(e){}
+return L}
+function busca(q){
+var tk=nz(q).split(/\s+/).filter(Boolean);
+var r=idx().filter(function(e){var h=nz(e.k+' '+e.t+' '+e.s+' '+e.c);return tk.every(function(x){return h.indexOf(x)>=0})});
+head.textContent=r.length+' resultado'+(r.length==1?'':'s')+(r.length>40?' (mostrando 40)':'')+(r.some(function(e){return e.k=='Pessoa'})?' · toque no nome da pessoa':'');
+r.slice(0,40).forEach(function(e){
+var b=el('div');b.className='car g-'+(e.k=='Pessoa'?'vol':e.k=='Carro'?'tor':'esc');b.style.display='block';
+var a=el('b',e.t);var g=el('span',e.k);g.className='tag';var x=el('div',(e.c?'Código '+e.c+' · ':'')+e.s);x.className='mut';x.style.cssText='font-size:13px;margin-top:2px';
+b.appendChild(a);b.appendChild(g);b.appendChild(x);
+if(e.k=='Pessoa'){b.style.cursor='pointer';b.addEventListener('click',function(){openP(e.p)})}
+view.appendChild(b)});
+if(!r.length)view.appendChild(note('Nada encontrado. Tente só uma parte do nome ou do código.'))}
+function savedCard(person,onlyG){return null;/* Montagem so mostra conjuntos de montagem registrados */var o={};try{o=JSON.parse(localStorage.getItem('s343carmat')||'{}')||{}}catch(e){}
+var by={};Object.keys(o).forEach(function(k){var m=k.match(/^(\w+)\|\*$/);if(!m)return;var g=m[1];(o[k]||[]).forEach(function(x){if(x.por&&nz(x.por)!=nz(person))return;if(!x.por&&!(window.S343U&&nz(window.S343U.n)==nz(person)))return;var id=nz(x.cod)+'|'+nz(x.nome);var e=by[id]=by[id]||{nome:x.nome,cod:x.cod,qtd:x.qtd,gs:[]};if(e.gs.indexOf(g)<0)e.gs.push(g)})});
+var l=Object.keys(by).map(function(k){return by[k]}).filter(function(e){return !onlyG||e.gs.indexOf(onlyG)>=0});
+l.sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),'pt-BR',{sensitivity:'base'})||String(a.cod).localeCompare(String(b.cod))});
+if(!l.length)return null;
+var c=el('div');c.style.margin='12px 0 4px';var h=el('h3','Materiais salvos ('+l.length+') · A–Z');h.style.margin='0 2px 6px';c.appendChild(h);
+l.forEach(function(e){var r=el('div');r.className='card';r.style.cssText='padding:10px 12px;margin:0 0 6px;position:relative';r.appendChild(editIcon(function(){window.S343edit&&window.S343edit('mat',{cod:e.cod,nome:e.nome,qtd:e.qtd})}));var t=el('b',e.nome||'(sem nome)');t.style.fontSize='14.5px';r.appendChild(t);
+var cn=e.gs.map(function(g){return CN[g]||g}).sort(function(a,b){return a.localeCompare(b,'pt-BR')});
+var s2=el('div','Código '+(e.cod||'—')+(e.qtd?' · '+e.qtd+' por carro':'')+' · Carros: '+cn.join(', '));s2.className='mut';s2.style.cssText='font-size:12.5px;margin-top:2px';r.appendChild(s2);c.appendChild(r)});return c}
+function editIcon(fn,css){var e=el('span','✏️');e.title='Editar em Meus materiais';e.style.cssText=css||'position:absolute;right:10px;top:8px;padding:6px 8px;font-size:16px;cursor:pointer';e.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();fn()});return e}
+function mkSub(e){var r=e.__r.slice().sort(function(x,y){return String(x.n).localeCompare(String(y.n),'pt-BR',{sensitivity:'base'})});e.pecas=r.map(function(x,j){return[String(j+1).padStart(4,'0'),x.c,x.n,x.q,'un']});var cs=[];r.forEach(function(x){if(x.c&&cs.indexOf(x.c)<0)cs.push(x.c)});e.sub='Conjunto salvo · '+r.length+' peça'+(r.length==1?'':'s')+(cs.length?' · Códigos: '+cs.join(' · '):'')}
+function mergeConj(){var l=[];try{l=JSON.parse(localStorage.getItem('s343conj')||'[]')||[]}catch(e){}
+var ovr=window.S343macOv&&window.S343macOv();var vi=pidx('Victor');if(vi>=0&&PEOPLE[vi].carros&&PEOPLE[vi].carros.esc){var ea=PEOPLE[vi].carros.esc,hasM=ea.indexOf(MAC)>=0;if(ovr&&hasM)ea.splice(ea.indexOf(MAC),1);else if(!ovr&&!hasM)ea.unshift(MAC)}
+PEOPLE.forEach(function(p){if(!p.carros)return;Object.keys(p.carros).forEach(function(g){p.carros[g]=p.carros[g].filter(function(m){return !m.__s})})});
+l.forEach(function(c){if(!c||!c.nome||!c.gs)return;var i=pidx(c.por);if(i<0)return;var p=PEOPLE[i];
+c.gs.forEach(function(g){p.carros=p.carros||{};var a=p.carros[g]=p.carros[g]||[];
+var rows=(c.pecas||[]).map(function(x){var q=parseFloat(String(x.qtd||'1').replace(',','.'));return{n:x.nome||'',c:x.cod||'',q:isNaN(q)?1:q}});
+var ex=null;a.forEach(function(y){if(y.__s&&nz(y.nome)==nz(c.nome))ex=y});
+if(ex){rows.forEach(function(r){if(!ex.__r.some(function(z){return nz(z.c)==nz(r.c)&&nz(z.n)==nz(r.n)}))ex.__r.push(r)});mkSub(ex)}
+else{var e={id:c.id,nome:c.nome,cod:'',__s:1,__r:rows.filter(function(r,k){return rows.findIndex(function(z){return nz(z.c)==nz(r.c)&&nz(z.n)==nz(r.n)})==k})};mkSub(e);a.push(e)}});});
+PEOPLE.forEach(function(p){if(!p.carros)return;Object.keys(p.carros).forEach(function(g){p.carros[g].sort(function(a,b){return a.__s&&b.__s?String(a.nome).localeCompare(String(b.nome),'pt-BR',{sensitivity:'base'}):a.__s?1:b.__s?-1:0})})})}
+function draw2(){mergeConj();if(window.S343applyReg)window.S343applyReg();
+view.textContent='';REF=[];var n=st.length;
+var qq=$('msq').value.trim();if(qq&&!isMont()){st=[];busca(qq);return}
+if(isMont()&&n==0){var pi=pidx(window.S343U.n);if(pi<0){head.textContent=window.S343U.n+' · Montador';view.appendChild(note('Ainda não tenho os materiais que você monta. Me diga os carros e os materiais que eu adiciono aqui.'));var sc0=savedCard(window.S343U.n);if(sc0)view.appendChild(sc0);return}st=[pi];n=1}
+if(n==0){
+head.textContent='Digite o nome de quem monta, ou toque numa pessoa.';
+PEOPLE.forEach(function(p,i){var b=btn(p.n,p.f+(p.carros?'':' · a preencher'),'','g-'+(p.carros?'esc':'vol'));b.addEventListener('click',function(){openP(i)});view.appendChild(b)});
+return}
+var p=PEOPLE[st[0]];
+if(n==1){
+head.textContent=p.n+' · '+p.f+(p.carros?' — carros que monta':'');
+view.appendChild(back());
+if(isMont()&&window.S343regCard)view.appendChild(window.S343regCard());
+if(!p.carros){if(isMont())return;view.appendChild(note('Ainda não sei o que '+p.n+' monta'+(p.extra?'. '+p.extra:'. Me diga os carros e materiais que eu adiciono aqui.')));var sc1=savedCard(p.n);if(sc1)view.appendChild(sc1);return}
+Object.keys(p.carros).forEach(function(g){var m=p.carros[g];var b=btn(CN[g],(m.length||savedCard(p.n,g))?(m.length?m.length+' materia'+(m.length==1?'l':'is'):'Materiais salvos')+' · '+cars.filter(function(c){return c.g==g}).length+' carros na lista':'Materiais pendentes',(m.length||savedCard(p.n,g))?'':'pendente','g-'+g);b.addEventListener('click',function(){if(!m.length&&!savedCard(p.n,g)){head.textContent=CN[g]+': ainda não recebi os materiais que '+p.n+' monta nesse carro.';return}st.push(g);draw2()});view.appendChild(b)});
+if(p.extra)view.appendChild(note(p.extra));
+var sc2=savedCard(p.n);if(sc2)view.appendChild(sc2);
+return}
+var g=st[1];var mats=p.carros[g];
+if(n==2){
+head.textContent=p.n+' · '+CN[g]+' — materiais que monta nesse carro';
+view.appendChild(back());
+mats.forEach(function(m,j){var b=btn(m.nome,m.sub,'','g-'+g);b.style.position='relative';if(m.__s&&window.S343prodAdd&&window.S343prodAdd.has(g,m.id)){var ad=el('div','✔ já adicionado em produção diária');ad.style.cssText='font-size:12px;font-weight:700;color:#16a34a;margin-top:3px';b.appendChild(ad)}b.appendChild(editIcon(function(){window.S343edit&&(m.__s?window.S343edit('conj',m.id):window.S343edit('macaco'))}));b.addEventListener('click',function(){if(m.__s&&window.S343prodAdd)window.S343prodAdd.add(g,m.id);st.push(j);draw2()});view.appendChild(b)});var nb=el('button','＋  Adicionar material');nb.type='button';nb.style.cssText='width:100%;margin:6px 0 4px;padding:12px;font:inherit;font-size:15px;font-weight:700;border:2px dashed #2563eb;border-radius:14px;background:transparent;color:#2563eb;cursor:pointer';nb.addEventListener('click',function(){if(window.S343newConj)window.S343newConj(g,true)});view.appendChild(nb);
+var sc3=savedCard(p.n,g);if(sc3)view.appendChild(sc3);else if(!mats.some(function(x){return x.__s}))view.appendChild(note('Outros materiais de '+p.n+' no '+CN[g]+': pendentes. Vou adicionando conforme você enviar.'));
+return}
+var m=mats[st[2]];
+head.textContent=p.n+' · '+CN[g]+' · '+m.nome+' — peças e códigos';
+view.appendChild(back());
+var h3=el('h3','Projeto técnico · '+m.nome);h3.style.margin='10px 2px 6px';view.appendChild(h3);
+var pbx=el('div');view.appendChild(pbx);fillProj(pbx,'M:'+(m.cod||m.nome));
+var k=m.__s?cars.filter(function(c){return c.dia==cur&&c.g==g}).length:nOre();view.appendChild(note('Hoje ('+cur+'): '+k+' carros '+CN[g]+' → '+k+' conjunto'+(k==1?'':'s')));
+var box=el('div');box.className='scroll';var tb=document.createElement('table');
+var hr=document.createElement('tr');hr.innerHTML='<th class="l">Código</th><th class="l">Peça</th><th>Por carro</th><th>Para '+k+'</th>';tb.appendChild(hr);
+m.pecas.forEach(function(r){var q=r[4]=='m'?'1,1 m':r[3];var tt=r[4]=='m'?(k*r[3]).toFixed(1).replace('.',',')+' m':k*r[3];
+var tr=document.createElement('tr');tr.style.cursor='pointer';tr.innerHTML='<td class="l code">'+r[1]+'</td><td class="l" style="white-space:normal">'+r[2]+'</td><td>'+q+'</td><td>'+tt+'</td>';
+tr.addEventListener('click',function(){var nx=tr.nextSibling;if(nx&&nx.getAttribute&&nx.getAttribute('data-d')=='1'){nx.remove();return}
+var dr=document.createElement('tr');dr.setAttribute('data-d','1');var td=document.createElement('td');td.colSpan=4;td.style.cssText='white-space:normal;text-align:left;background:var(--bg)';
+var bt=el('b','Projeto técnico · '+r[1]+' · '+r[2]);td.appendChild(bt);var bx=el('div');bx.style.marginTop='6px';td.appendChild(bx);dr.appendChild(td);tr.parentNode.insertBefore(dr,tr.nextSibling);fillProj(bx,'P:'+r[1])});
+tb.appendChild(tr)});
+box.appendChild(tb);view.appendChild(box);
+var hint=el('p','Toque numa peça para ver ou adicionar o projeto técnico dela.');hint.className='mut';hint.style.cssText='font-size:12.5px;margin:8px 2px 0';view.appendChild(hint);
+if(!m.__s){var w=el('p','Cabo de aço: confirmar BX542 (desenho) ou BX242. Nome do código 10492302 ainda a definir.');w.className='mut';w.style.cssText='font-size:12.5px;margin:8px 2px';view.appendChild(w);}
+}
+window.addEventListener('s343dia',draw2);window.addEventListener('s343mat',draw2);window.addEventListener('s343conj',function(){draw2()});window.addEventListener('s343role',function(){st=[];$('msq').value='';$('msq').style.display=isMont()?'none':'';draw2()});$('msq').addEventListener('input',draw2);
+var y0=0;view.addEventListener('click',function(){});
+draw2();
+})();

@@ -1,0 +1,20 @@
+(function(){
+/* Nome do setor segue o cadastro inicial da pessoa (numero + nome), em vez de textos fixos. */
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+function jr(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function full(s){var n=String(s.nome||'').trim(),m=String(s.num||'').trim();if(!n&&!m)return '';if(!m)return n;if(!n)return 'Setor '+m;return n.replace(/\s+/g,' ').split(' ').pop()==m?n:n+' '+m}
+var h1=document.querySelector('header h1,h1:not(#lt)');
+function apply(){var u=window.S343U;if(!u||!u.n||!u.r||u.r=='Supervisor')return;var s=jr('s343setor|'+nz(u.n));if(!s)return;var f=full(s);if(!f)return;
+if(h1&&h1.getAttribute('data-sn')!=f){h1.textContent=f+' · Carros por dia e materiais';h1.setAttribute('data-sn',f)}
+Array.prototype.forEach.call(document.querySelectorAll('p.mut'),function(p){var t=p.innerHTML;if(/Setor 343 Pré-montagem/.test(t)||p.getAttribute('data-sn')){p.innerHTML=t.replace(/Setor 343 Pré-montagem/,f.replace(/</g,'&lt;'));p.setAttribute('data-sn','1')}});
+Array.prototype.forEach.call(document.querySelectorAll('.tile span,#tiles span'),function(e){if(/pré-?montagem/i.test(e.textContent))e.textContent=e.textContent.replace(/setor pré-?montagem/i,f)});
+document.title=f+' · Carros por dia e materiais'}
+setInterval(apply,1500);window.addEventListener('s343role',function(){setTimeout(apply,80)});window.addEventListener('s343setor',function(){setTimeout(apply,80)});
+})();
+(function(){
+var st=document.createElement('style');st.textContent='html,body{overflow-anchor:none}';document.head.appendChild(st);
+var touched=false;function t(){touched=true}
+window.addEventListener('touchstart',t,{passive:true});window.addEventListener('wheel',t,{passive:true});
+function top(){if(!touched&&(window.pageYOffset||0)<300)window.scrollTo(0,0)}
+window.addEventListener('s343role',function(){touched=false;[100,600,1500,3000,5000].forEach(function(ms){setTimeout(top,ms)})});
+})();

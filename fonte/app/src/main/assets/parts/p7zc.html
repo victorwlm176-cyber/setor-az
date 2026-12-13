@@ -1,0 +1,45 @@
+(function(){
+/* Lider: aba "Carros por montadores" - cada montador do setor com os carros que concluiu, faltas e materiais que salvou. */
+var car=document.getElementById('carros'),meu=document.getElementById('meu');if(!car||!meu)return;
+var lm=document.createElement('div');lm.id='s343lm';var sec=document.createElement('div');sec.id='cpm';car.insertBefore(sec,car.firstChild);car.insertBefore(lm,car.firstChild);
+var btn={classList:{toggle:function(){}}};
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+function jr(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function mk(t,x,css,cls){var e=document.createElement(t);if(x!=null)e.textContent=x;if(css)e.style.cssText=css;if(cls)e.className=cls;return e}
+function dt(ts){try{return new Date(ts).toLocaleDateString('pt-BR')}catch(e){return''}}
+function hm(ts){try{return new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
+var GN={esc:'ORE 3 Escolar',tor:'Torino',tit:'Titar',vol:'Volare'},OPEN={};
+function isLead(){var u=window.S343U;return !!(u&&u.r=='Líder')}
+function vis(){var ld=isLead();if(ld&&meu.firstChild){while(meu.firstChild)lm.appendChild(meu.firstChild);window.dispatchEvent(new Event('s343mat'))}else if(!ld&&lm.firstChild){while(lm.firstChild)meu.appendChild(lm.firstChild);window.dispatchEvent(new Event('s343mat'))}sec.style.display='none';lm.style.display=ld?'none':'';var fg=document.getElementById('fg');if(fg)fg.style.display=ld?'none':'';Array.prototype.forEach.call(document.querySelectorAll('#meu p,#s343lm p'),function(p){if(/^Marque/.test(p.textContent))p.style.display=ld?'none':''})}
+function draw(){return;
+var c=(window.S343coll&&window.S343coll())||{producao:[],faltas:[]},me=(window.S343U||{}).n||'';
+var P=(c.producao||[]).filter(function(x){return !x.rem}),F=(c.faltas||[]).filter(function(x){return !x.rem}),M=jr('s343cat',[]);
+var bad=function(n){return !n||/^montador$/i.test(String(n).trim())||/\((líder|lider|supervisor)\)\s*$/i.test(String(n).trim())};
+var by={},ord=[];function g(n){if(bad(n))return null;if(!by[n]){by[n]={n:n,p:[],f:[],m:[]};ord.push(n)}return by[n]}
+P.forEach(function(x){var o=g(x.por);if(o)o.p.push(x)});F.forEach(function(x){var o=g(x.por);if(o)o.f.push(x)});M.forEach(function(x){var o=g(x.por||me);if(o)o.m.push(x)});
+ord.sort(function(a,b){return a.localeCompare(b,'pt-BR',{sensitivity:'base'})});
+var SO=jr('s343sortm',{});
+sec.textContent='';sec.appendChild(mk('h2','Montadores','margin:18px 0 4px'));
+sec.appendChild(mk('div','Tudo o que cada montador do setor enviou: carros concluídos, faltas de material e materiais que montam.','font-size:13px;margin:0 0 12px',null)).className='mut';
+if(!ord.length){sec.appendChild(mk('div','Nenhum montador enviou dados ainda.',null,'card'));return}
+ord.forEach(function(n){var o=by[n],tot=0;o.p.forEach(function(x){tot+=(+x.qtd||0)});
+var d=document.createElement('details');d.className='card';d.style.cssText='margin:0 0 10px;padding:10px 12px';if(OPEN[n])d.open=true;d.addEventListener('toggle',function(){OPEN[n]=d.open});
+var sm=document.createElement('summary');sm.style.cssText='cursor:pointer;font-weight:700;font-size:16px';sm.textContent='👤 '+n;var cnt=mk('div',tot+' carro'+(tot==1?'':'s')+' · '+o.f.length+' falta'+(o.f.length==1?'':'s')+' · '+o.m.length+' materia'+(o.m.length==1?'l':'is'),'font-weight:400;font-size:12.5px;margin-top:2px',null);cnt.className='mut';sm.appendChild(cnt);d.appendChild(sm);
+/* carros */
+d.appendChild(mk('div','Carros concluídos','font-weight:700;margin:12px 0 4px'));
+if(!o.p.length)d.appendChild(mk('div','Nenhum carro enviado.','font-size:13px',null)).className='mut';
+if(o.p.length&&window.S343prodGroups)d.appendChild(window.S343prodGroups(o.p));
+/* faltas */
+if(o.f.length){d.appendChild(mk('div','Faltas de material','font-weight:700;margin:12px 0 4px'));
+o.f.sort(function(a,b){return(b.ts||0)-(a.ts||0)}).forEach(function(x){var r=mk('div',null,'border-top:1px solid var(--line);padding:8px 0');r.appendChild(mk('b','⚠️ '+(x.mat||(x.obs?'📝 Observação':'(sem nome)'))+(x.cod?' · '+x.cod:'')));r.appendChild(mk('div',(GN[x.g]||'')+(x.qtd?' · faltam '+x.qtd:'')+' · '+hm(x.ts)+(x.ok?' · ✅ resolvido'+(x.rpor?' por '+x.rpor:''):' · aberta'),'font-size:12.5px;margin-top:2px',null)).className='mut';d.appendChild(r)})}
+/* materiais */
+var hd=mk('div',null,'display:flex;justify-content:space-between;align-items:center;margin:12px 0 4px');hd.appendChild(mk('b','Materiais que monta'));
+var mode=SO[n]||'nome',rt=mk('span',null,'display:inline-flex;gap:4px;align-items:center;font-size:11.5px;color:#8a94a3');rt.appendChild(mk('span','Organizar por:'));
+[['nome','Nome'],['data','Data']].forEach(function(q){var b=mk('button',q[1],'font:inherit;font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);cursor:pointer;background:'+(mode==q[0]?'var(--acc)':'transparent')+';color:'+(mode==q[0]?'#fff':'inherit'));b.type='button';b.addEventListener('click',function(ev){ev.preventDefault();var m=jr('s343sortm',{});m[n]=q[0];try{localStorage.setItem('s343sortm',JSON.stringify(m))}catch(e){}draw()});rt.appendChild(b)});hd.appendChild(rt);d.appendChild(hd);
+if(!o.m.length)d.appendChild(mk('div','Nenhum material salvo.','font-size:13px',null)).className='mut';
+o.m.sort(function(a,b){return mode=='data'?(b.ts||0)-(a.ts||0):String(a.nome).localeCompare(String(b.nome),'pt-BR',{sensitivity:'base'})}).forEach(function(x){var r=mk('div',null,'border-top:1px solid var(--line);padding:8px 0');r.appendChild(mk('b',x.nome||'(sem nome)'));r.appendChild(mk('div','Cód. '+(x.cod||'—')+(x.qtd?' · '+x.qtd+' por carro':'')+(x.prat?' · '+x.prat:'')+(x.ts?' · '+dt(x.ts):''),'font-size:12.5px;margin-top:2px',null)).className='mut';d.appendChild(r)});
+sec.appendChild(d)})}
+document.getElementById('nav').addEventListener('click',function(ev){var b=ev.target.closest('button');if(b&&b.getAttribute('data-t')=='carros')setTimeout(draw,60)});
+window.addEventListener('s343role',function(){setTimeout(vis,60);setTimeout(vis,1500)});window.addEventListener('s343mat',draw);
+setInterval(function(){vis();draw()},3000);vis();
+})();

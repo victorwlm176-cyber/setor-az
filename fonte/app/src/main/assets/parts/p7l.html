@@ -1,0 +1,17 @@
+(function(){
+/* Bolinha verde nas demais abas quando o conteudo mudou desde a ultima vez que a aba foi aberta. */
+var KH='s343tabh',nav=document.getElementById('nav');if(!nav)return;
+var T0=Date.now(),H={};try{H=JSON.parse(localStorage.getItem(KH)||'{}')||{}}catch(e){}
+function sv(){try{localStorage.setItem(KH,JSON.stringify(H))}catch(e){}}
+function hs(s){var t=(s.textContent||'').replace(/\s+/g,' '),h=5381;for(var i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return String(h)+':'+t.length}
+function mark(id,on){Array.prototype.forEach.call(document.querySelectorAll('#tiles [data-t="'+id+'"],#nav button[data-t="'+id+'"]'),function(b){b.classList.toggle('s343new',on)})}
+function tick(){
+Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){
+var id=b.getAttribute('data-t');if(!id||id=='inicio'||id=='prod')return;
+var s=document.getElementById(id);if(!s)return;var h=hs(s);
+if(s.classList.contains('on')||H[id]===undefined||(id!='carros'&&Date.now()-T0<6000)){if(H[id]!==h){H[id]=h;sv()}mark(id,false);return}
+mark(id,H[id]!==h)})}
+nav.addEventListener('click',function(){var s=document.querySelector('section.on');if(s&&s.id&&s.id!='prod'){H[s.id]=hs(s);sv()}},true);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#tiles [data-t]');if(t){var s=document.querySelector('section.on');if(s&&s.id&&s.id!='prod'){H[s.id]=hs(s);sv()}}},true);
+setInterval(tick,800);window.addEventListener('s343role',function(){T0=Date.now();setTimeout(tick,300)});
+})();

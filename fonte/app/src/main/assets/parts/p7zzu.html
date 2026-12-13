@@ -1,0 +1,40 @@
+(function(){
+/* Camada de cautela textual: valida palavras de materiais (OCR/importacao) contra o vocabulario real do app.
+   Regra "zero invencao": nada e criado fora da fonte; codigo, bancada e especificacoes nunca mudam.
+   IA do aparelho (Gemini Nano via ML Kit GenAI) e opcional: so SUGERE e a sugestao e validada antes de ser aplicada. */
+var K='s343presetor',KA='s343palok',KS='s343aicache';
+function nz(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
+function lj(k,d){try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}}
+function jr(){return lj(K,[])}
+var SEED='e de da do das dos com para sem em a o um uma ao na no nas nos por ate ou fecho fechos fechadura fechaduras dobradica dobradicas rebite rebites lampada lampadas parafuso parafusos porca porcas arruela arruelas puxador puxadores lingueta trinco chave cabo cabos chicote chicotes fusivel fusiveis rele reles conector conectores terminal terminais borracha vedacao vedacoes perfil perfis chapa chapas tampa tampas suporte suportes fixacao presilha presilhas grampo grampos abracadeira abracadeiras mangueira mangueiras tubo tubos pino pinos mola molas cabeca panela sextavada sextavado phillips fenda aluminio aco inox zincado plastico nylon latao cobre maquina madeira vidro luz luzes lanterna lanternas farol farois sinaleira botao botoes interruptor interruptores sensor sensores bateria motor bomba valvula filtro correia junta anel retentor rolamento bucha buchas espacador cantoneira dobradiça fixador adesivo fita cola silicone selante porta portas janela janelas banco bancos assento poltrona corrimao degrau piso forro teto lateral frontal traseiro dianteiro esquerdo direito interno externo superior inferior central eletrica eletrico caixa cx kit jogo conjunto peca pecas redonda redondo quadrada quadrado oval plana plano abaulada abaulado embutir embutida bloqueio trava travas pressao rapido universal original'.split(' ').filter(Boolean);
+var SEEDSET={};SEED.forEach(function(w){SEEDSET[nz(w)]=1});
+function toks(n){return String(n||'').split(/[\s,;:/()\[\]]+/).filter(Boolean)}
+function prot(t){var x=String(t||'');return /\d/.test(x)||x.replace(/[^A-Za-zÀ-ÿ]/g,'').length<=1||/^(din|iso|nbr|sae|ref|pn|ncm)$/i.test(x)}
+function wd(t){return nz(t).replace(/[^a-z]/g,'')}
+var VC=null,VT=0;
+function vocab(){if(VC&&Date.now()-VT<4000)return VC;var cnt={},ap=lj(KA,{});jr().forEach(function(r){var seen={};toks(r.nome).forEach(function(t){if(prot(t))return;var w=wd(t);if(w.length<3||seen[w])return;seen[w]=1;cnt[w]=(cnt[w]||0)+1})});
+(window.S343cat||[]).forEach(function(r){var seen={};toks(r[1]).forEach(function(x){if(prot(x))return;var w=wd(x);if(w.length<3||seen[w])return;seen[w]=1;cnt[w]=(cnt[w]||0)+2})});
+VC={cnt:cnt,ap:ap};VT=Date.now();return VC}
+function known(w,V,self){V=V||vocab();return !!(SEEDSET[w]||V.ap[w]||(V.cnt[w]||0)>=2)}
+function lev(a,b){var m=a.length,n=b.length,i,j,d=[];for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+function style(src,w){var up=src==src.toUpperCase()&&/[A-ZÀ-Ý]/.test(src);return up?w.toUpperCase():(src.charAt(0)==src.charAt(0).toUpperCase()&&/[A-ZÀ-Ý]/.test(src.charAt(0))?w.charAt(0).toUpperCase()+w.slice(1):w)}
+var ACC={};function accent(w){return w}
+/* palavra suspeita -> correcao inequívoca (so pelo vocabulario) ou ''. */
+function fixWord(w,V){var best=[],all=Object.keys(V.cnt).filter(function(k){return known(k,V)}).concat(Object.keys(SEEDSET)),seen={};
+for(var i=2;i<w.length;i++){var a=w.slice(0,i),b=w.slice(i);if(a.length>=1&&b.length>=1&&known(a,V)&&known(b,V)&&(a.length>=2||b.length>=2))best.push(a+' '+b)}
+if(best.length==1)return best[0];if(best.length>1)return '';
+var tol=w.length>=8?2:1,c=[];all.forEach(function(k){if(seen[k])return;seen[k]=1;if(Math.abs(k.length-w.length)>tol)return;var d=lev(w,k);if(d<=tol)c.push([d,k])});
+if(!c.length)return '';var mn=Math.min.apply(null,c.map(function(q){return q[0]})),bs=c.filter(function(q){return q[0]==mn});if(bs.length==1)return bs[0][1];return ''}
+/* analisa um nome: devolve {sus:[palavras], fix:'nome corrigido' ou ''} */
+function check(nome){var V=vocab(),sus=[],fixed=[],ch=0,unsure=0;
+toks(nome).forEach(function(t){if(prot(t)){fixed.push(t);return}var w=wd(t);if(w.length<4||known(w,V)){fixed.push(t);return}sus.push(t);var f=fixWord(w,V);if(f){fixed.push(f.split(' ').map(function(x,i){return style(t,x)}).join(' '));ch=1}else{fixed.push(t);unsure=1}});
+return{sus:sus,fix:(ch&&!unsure)?fixed.join(' '):'',sug:ch?fixed.join(' '):''}}
+function mark(x){try{if(String(x.nome)=='(sem nome)')return x;var r=check(x.nome);if(r.sus.length){if(r.fix){x.orig=x.nome;x.nome=r.fix;x.fixd=1}else{x.sus=r.sus.slice(0,6);x.rev=1;if(r.sug)x.sug=r.sug}}}catch(e){}return x}
+function report(){var a=jr(),out=[];a.forEach(function(r){if(r.fixd&&r.orig){out.push({r:r,tipo:'corrigida',de:r.orig,para:r.nome});return}var c=check(r.nome);if(c.sus.length)out.push({r:r,tipo:'suspeita',sus:c.sus,sug:c.sug||c.fix})});return out}
+function aprova(words){var ap=lj(KA,{});words.forEach(function(t){var w=wd(t);if(w)ap[w]=1});try{localStorage.setItem(KA,JSON.stringify(ap))}catch(e){}VC=null}
+/* ---- IA do aparelho (opcional) ---- */
+function validaIA(orig,sug){sug=String(sug||'').trim();if(!sug||sug==orig)return '';var V=vocab(),po=toks(orig).filter(prot).map(function(t){return nz(t)}).join('|'),ps=toks(sug).filter(prot).map(function(t){return nz(t)}).join('|');if(po!==ps)return '';
+var ow={};toks(orig).forEach(function(t){ow[wd(t)]=1});var bad=0;toks(sug).forEach(function(t){if(prot(t))return;var w=wd(t);if(!w)return;if(!ow[w]&&!known(w,V))bad=1});if(bad)return '';
+var a=nz(orig).replace(/[^a-z0-9]/g,''),b=nz(sug).replace(/[^a-z0-9]/g,'');if(lev(a,b)>Math.max(3,Math.round(a.length*0.3)))return '';return sug}
+window.S343text={check:check,mark:mark,report:report,aprova:aprova,validaIA:validaIA,vocab:vocab};
+})();

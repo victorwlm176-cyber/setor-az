@@ -1,0 +1,33 @@
+(function(){
+/* Lider: receber materiais do computador (CSV/JSON) no cadastro de materiais do setor. */
+var sec=document.getElementById('mat');if(!sec)return;
+var CK='s343cat';
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+function mk(tag,txt,css,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;if(cls)e.className=cls;return e}
+function who(){return window.S343U||{n:'',r:''}}
+function cget(){try{var l=JSON.parse(localStorage.getItem(CK)||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}}
+function parse(t){t=String(t||'').replace(/^﻿/,'').trim();if(!t)return[];
+if(t[0]=='['||t[0]=='{'){try{var j=JSON.parse(t);if(!Array.isArray(j))j=j.rows||j.materiais||[];return j.map(function(o){return{nome:o.nome||o.material||'',cod:String(o.cod||o.codigo||o['código']||'')}})}catch(e){return[]}}
+var L=t.split(/\r?\n/).filter(function(x){return x.trim()});if(!L.length)return[];
+var d=[';','\t',','].filter(function(c){return L[0].indexOf(c)>=0})[0]||';';
+var R=L.map(function(x){return x.split(d).map(function(c){return c.trim().replace(/^"|"$/g,'')})});
+var h=R[0].map(nz),ni=Math.max(h.indexOf('material'),h.indexOf('nome')),ci=Math.max(h.indexOf('codigo'),h.indexOf('cod')),hasH=ni>=0||ci>=0;
+if(!hasH){ni=0;ci=1}else{if(ni<0)ni=ci==0?1:0;if(ci<0)ci=ni==0?1:0}
+return R.slice(hasH?1:0).map(function(r){return{nome:r[ni]||'',cod:r[ci]||''}})}
+function imp(rows){var l=cget(),n=0;rows.forEach(function(r){if(!r.cod)return;var i=-1;l.forEach(function(x,j){if(nz(x.cod)==nz(r.cod))i=j});var o={nome:r.nome||'(sem nome)',cod:r.cod,ts:Date.now(),por:who().n};if(i>=0){o.g=l[i].g;l[i]=o}else l.push(o);n++});
+try{localStorage.setItem(CK,JSON.stringify(l))}catch(e){return -1}return n}
+var card=mk('div',null,'margin-bottom:14px','card');card.id='s343recebe';card.appendChild(mk('h3','💻 Receber do computador'));
+card.appendChild(mk('div','Envie do computador para o celular (cabo USB, WhatsApp, e-mail ou nuvem) um arquivo CSV ou JSON com as colunas: material, código. Todos os materiais entram de uma vez; se o código já existir, o nome é atualizado.','font-size:13px;margin-bottom:8px','mut'));
+var fi=document.createElement('input');fi.type='file';fi.accept='.csv,.txt,.json,text/csv,text/plain,application/json';fi.style.display='none';
+var st=mk('div','','font-size:13px;margin-top:8px');
+fi.addEventListener('change',function(){var f=fi.files&&fi.files[0];fi.value='';if(!f)return;var rd=new FileReader();
+rd.onload=function(){var n=imp(parse(rd.result));st.textContent=n<0?'Não consegui guardar os materiais.':n?n+(n==1?' material recebido.':' materiais recebidos.'):'Não encontrei materiais nesse arquivo. Confira as colunas.';if(n>0)window.dispatchEvent(new Event('s343role'))};
+rd.onerror=function(){st.textContent='Não consegui ler o arquivo.'};rd.readAsText(f)});
+var b=mk('button','📂 Escolher arquivo do computador','font-size:13px;padding:10px 14px','chip on');b.type='button';b.addEventListener('click',function(){fi.click()});
+card.appendChild(fi);card.appendChild(b);card.appendChild(st);
+function place(){var box=null;Array.prototype.forEach.call(sec.children,function(c){if(!box&&c.id!='s343sup'&&/Cadastro de materiais do setor/.test(c.textContent||''))box=c});
+if(!box){setTimeout(place,500);return}
+var hs=box.querySelectorAll('h2'),h=null;Array.prototype.forEach.call(hs,function(x){if(/Materiais cadastrados/.test(x.textContent))h=x});
+if(h)box.insertBefore(card,h);else box.appendChild(card)}
+place();
+})();

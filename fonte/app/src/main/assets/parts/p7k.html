@@ -1,0 +1,19 @@
+var st343=document.createElement('style');st343.textContent='.tile.s343new b::after,nav button.s343new::after{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#22c55e;margin-left:8px;vertical-align:middle;box-shadow:0 0 0 3px rgba(34,197,94,.3)}';document.head.appendChild(st343);
+(function(){
+var KS='s343avseen';
+function seen(){return +localStorage.getItem(KS)||0}
+function mine(){return (window.S343U&&window.S343U.n)||''}
+function lead(){var r=(window.S343U&&window.S343U.r)||'';return r&&r!='Montador'}
+var rows=[];
+function hook(){var f=window.__netDone;if(!f||f.__av)return;var w=function(id,st,tx){try{if(st==200&&tx&&tx.charAt(0)=='['){var a=JSON.parse(tx);if(a.length&&a[0]&&a[0].tipo!==undefined){try{var sq=JSON.parse(localStorage.getItem('s343seq')||'null');if(sq&&sq.ts)a=a.filter(function(x){return !x.ts||x.ts>=sq.ts})}catch(e2){}if(window.S343U&&window.S343U.r=='Supervisor')a=a.filter(function(x){return !x||x.dest!='l'});a.forEach(function(x){if(x&&x.rpor)x.rpor=String(x.rpor).replace(/(\(\s*(Líder|Supervisor)\s*\))(\s*\(\s*(Líder|Supervisor)\s*\))+/g,'$1')});rows=a}window.S343rows=a}}catch(e){}return f.apply(this,arguments)};w.__av=1;window.__netDone=w}
+function ns(){try{return JSON.parse(localStorage.getItem('s343nseen')||'{}')||{}}catch(e){return{}}}
+function maxId(){var m=0,me=mine();rows.forEach(function(x){if(typeof x.id=='number'&&x.por!=me&&x.id>m)m=x.id});return m}
+function unread(){var me=mine(),n=ns(),s=seen();return rows.some(function(x){return typeof x.id=='number'&&!x.rem&&x.por!=me&&x.id>Math.max(s,n[x.por]||0)})}
+function mark(on){Array.prototype.forEach.call(document.querySelectorAll('#tiles [data-t="prod"],#nav button[data-t="prod"]'),function(b){b.classList.toggle('s343new',on)})}
+function tick(){hook();
+if(!lead()){mark(false);return}
+var m=maxId(),s=document.getElementById('prod');
+if(s&&s.classList.contains('on')){if(m>seen())localStorage.setItem(KS,String(m));mark(false);return}
+mark(unread())}
+setInterval(tick,1000);window.addEventListener('s343role',tick);tick();
+})();

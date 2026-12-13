@@ -1,0 +1,19 @@
+/* ---------- Botão voltar do celular: sempre volta um passo até o início ---------- */
+(function(){
+function vis(e){try{var s=getComputedStyle(e);if(s.display=='none'||s.visibility=='hidden'||s.pointerEvents=='none')return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}catch(x){return false}}
+function overlays(){var out=[];Array.prototype.forEach.call(document.body.querySelectorAll('*'),function(e){try{var s=getComputedStyle(e);if(s.position!='fixed')return;var z=parseInt(s.zIndex,10)||0;if(z<100)return;if(e.classList.contains('lock')||e.id=='nav'||e.tagName=='NAV'||e.tagName=='HEADER')return;if(!vis(e))return;var r=e.getBoundingClientRect();if(r.width<150||r.height<60)return;out.push({e:e,z:z})}catch(x){}});
+out=out.filter(function(a){return !out.some(function(b){return b.e!==a.e&&b.e.contains(a.e)})});return out}
+function closeOv(o){var bs=o.querySelectorAll('button,[role=button],a');var re=/^(✕|✖|×|x|fechar|cancelar|voltar|←\s*voltar|‹\s*voltar|ok|não|nao|agora não|depois)$/i,re2=/(fechar|cancelar|voltar)/i,hit=null;Array.prototype.forEach.call(bs,function(b){var t=(b.textContent||'').trim().replace(/\s+/g,' ');if(!hit&&re.test(t))hit=b});
+if(!hit)Array.prototype.forEach.call(bs,function(b){var t=(b.textContent||'').trim();if(!hit&&t.length<24&&re2.test(t))hit=b});
+if(hit){hit.click();setTimeout(function(){try{if(o.isConnected&&vis(o))o.remove()}catch(x){}},80)}else{try{o.remove()}catch(x){}}}
+window.S343back=function(){try{
+if(history.state&&history.state.s343ov){history.back();return true}
+var L=document.querySelector('.lock');if(L&&vis(L))return false;
+var os=overlays();if(os.length){os.sort(function(a,b){return a.z-b.z});closeOv(os[os.length-1].e);return true}
+var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ae.blur();}
+if(window.__svV){window.__svV=null;window.dispatchEvent(new Event('s343role'));window.scrollTo(0,0);return true}
+var bs=Array.prototype.filter.call(document.querySelectorAll('#nav button'),vis);
+if(bs.length&&!bs[0].classList.contains('on')){bs[0].click();window.scrollTo(0,0);return true}
+if(window.scrollY>40){window.scrollTo(0,0);return false}
+return false}catch(e){return false}};
+})();

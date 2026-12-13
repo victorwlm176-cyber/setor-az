@@ -1,0 +1,10 @@
+(function(){
+/* Toque numa notificação do Android: o Supervisor cai no setor de quem enviou e depois no nome dele. */
+function nk(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
+window.S343openFrom=function(por,tries){tries=tries||0;var u=window.S343U||{};if(!u.r){if(tries<20)setTimeout(function(){window.S343openFrom(por,tries+1)},500);return}
+try{var nav=document.getElementById('nav');var b=nav&&(u.r=='Supervisor'?nav.querySelector('button[data-t="prod"]'):nav.querySelector('button[data-t="prod"]'));if(b)b.click()}catch(e){}
+if(u.r!='Supervisor')return;
+var SV=(window.S343getSV&&window.S343getSV())||[];var M=window.__svMem||{};var idx=-1;
+SV.forEach(function(s,i){var o=M[String(s.num||'').trim()];if(idx<0&&o&&o.rows.some(function(r){return nk(r.nome)==nk(por)}))idx=i});
+if(idx<0){var miss=0;SV.forEach(function(s){if(!M[String(s.num||'').trim()])miss++});if(miss&&tries<10){setTimeout(function(){window.S343openFrom(por,tries+1)},700);try{window.dispatchEvent(new Event('s343role'))}catch(e){}return}idx=0}
+window.__svV={s:idx,m:por};window.dispatchEvent(new Event('s343role'))}})();

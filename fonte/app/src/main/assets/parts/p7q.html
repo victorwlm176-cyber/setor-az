@@ -1,0 +1,35 @@
+(function(){
+/* Lider: cadastro de materiais simplificado - 3 caminhos claros (digitar, foto, computador). */
+var sec=document.getElementById('mat');if(!sec)return;
+function mk(tag,txt,css,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;if(cls)e.className=cls;return e}
+var tries=0;
+function go(){var box=null;Array.prototype.forEach.call(sec.children,function(c){if(!box&&c.id!='s343sup'&&/Cadastro de materiais do setor/.test(c.textContent||''))box=c});
+var card=document.getElementById('s343recebe');
+if(!box||!card||box.children.length<6){if(++tries<60)setTimeout(go,500);return}
+var title=box.children[0],c1=box.children[1],c2=box.children[2];
+title.textContent='Materiais do setor';
+/* painel digitar: so nome, codigo e salvar */
+Array.prototype.forEach.call(c1.children,function(e){var t=e.textContent||'';
+if(e.tagName=='H3'||/^Projeto do material/.test(t)||/Fotografar projeto|Escolher projeto/.test(t))e.style.display='none'});
+Array.prototype.forEach.call(c1.querySelectorAll('div.mut'),function(e){if(!e.textContent)e.style.display='none'});
+/* painel foto: so status e conferencia */
+Array.prototype.forEach.call(c2.children,function(e){if(e.tagName=='H3'||e.tagName=='BUTTON'||/^Fotografe a lista/.test(e.textContent||''))e.style.display='none'});
+var gal=null;Array.prototype.forEach.call(c2.querySelectorAll('input[type=file]'),function(i){if(!i.hasAttribute('capture'))gal=i});
+/* painel computador */
+card.querySelector('h3').style.display='none';
+var dsc=card.querySelector('div.mut');if(dsc)dsc.textContent='Escolha no celular o arquivo CSV ou JSON enviado do computador (colunas: material, código).';
+var panels={dig:c1,foto:c2,pc:card},cur=null,btns={};
+function show(k){cur=(cur==k)?null:k;Object.keys(panels).forEach(function(p){panels[p].style.display=(cur==p)?'':'none'});Object.keys(btns).forEach(function(p){btns[p].classList.toggle('on',cur==p)});
+if(cur=='foto'&&gal)gal.click()}
+var menu=mk('div',null,'display:grid;gap:8px;margin:0 0 14px');
+[['dig','✍️ Digitar um material'],['foto','📸 Ler de uma foto da lista'],['pc','💻 Receber do computador']].forEach(function(o){
+var b=mk('button',o[1],'width:100%;text-align:left;padding:15px 16px;font-size:16px;font-weight:700','chip');b.type='button';btns[o[0]]=b;b.addEventListener('click',function(){show(o[0])});menu.appendChild(b)});
+box.insertBefore(menu,c1);
+Object.keys(panels).forEach(function(p){panels[p].style.display='none'});
+/* lista: so nome, codigo e remover */
+function tidy(){Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){if(/Fotografar projeto|^🖼️ Galeria|PDF A4|Remover projeto/.test(b.textContent))b.style.display='none'});
+Array.prototype.forEach.call(box.querySelectorAll('span.tag'),function(s){s.style.display='none'});
+Array.prototype.forEach.call(box.querySelectorAll('img'),function(i){i.style.display='none'})}
+setInterval(tidy,800);tidy()}
+go();
+})();

@@ -1,0 +1,43 @@
+(function(){
+var list=$('mlist'),stat=$('mstat'),rows={},DB=null,AS=null,first=true,LK='s343meus';
+function local(){try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return{}}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(rows))}catch(e){}}
+var q={};
+function persist(id){
+if(!DB){saveLocal();stat.textContent='Salvo só neste aparelho (sem banco de dados).';return}
+if(q[id]&&q[id].busy){q[id].dirty=true;return}
+q[id]=q[id]||{};q[id].busy=true;
+(function go(){q[id].dirty=false;var r=rows[id];if(!r){q[id].busy=false;return}
+DB.doc('materiais/'+id).set({nome:r.nome||'',codigo:r.codigo||'',qtd:r.qtd||'',prat:r.prat||'',foto:r.foto||'',proj:r.proj||null,ts:r.ts||0}).then(function(){stat.textContent='Salvo.'},function(){stat.textContent='Não consegui salvar. Tente de novo.'}).then(function(){if(q[id].dirty)go();else q[id].busy=false})
+})();
+}
+function rowEl(id){
+var r=rows[id];var d=el('div');d.className='mrow';d.setAttribute('data-id',id);
+function inp(cls,ph,key,mode){var i=document.createElement('input');i.type='text';i.className=cls;i.placeholder=ph;i.value=r[key]||'';if(mode)i.inputMode=mode;i.addEventListener('input',function(){r[key]=i.value;persist(id)});return i}
+d.appendChild(inp('nm','Nome do material (ex.: Retrovisor)','nome'));
+d.appendChild(inp('','Código','codigo'));
+d.appendChild(inp('','Qtd por carro','qtd'));var pi=inp('','Prateleira (ex.: DEP-1145 · Prateleira 32)','prat');pi.style.gridColumn='1/-1';d.appendChild(pi);
+var img=null;
+function showImg(){if(img){img.remove();img=null}if(r.foto){img=document.createElement('img');img.alt='Foto do material';img.src='/_blob/'+r.foto;d.insertBefore(img,bar)}}
+var bar=el('div');bar.className='bar';
+if(AS){var lb=el('label','📷 Foto');var f=document.createElement('input');f.type='file';f.accept='image/*';lb.appendChild(f);bar.appendChild(lb);
+f.addEventListener('change',function(){var file=f.files&&f.files[0];if(!file)return;stat.textContent='Enviando foto…';
+AS.upload(file).then(function(a){r.foto=a.id;persist(id);showImg();stat.textContent='Foto enviada.'},function(){stat.textContent='Não consegui enviar a foto.'})})}
+if(window.S343attach){var at=window.S343attach(function(){return r.proj},function(v){r.proj=v;persist(id)});at.style.gridColumn='1/-1';d.appendChild(at)}
+var del=el('button','Remover');del.className='del';del.type='button';
+del.addEventListener('click',function(){
+delete rows[id];d.remove();if(DB)DB.doc('materiais/'+id).delete();else saveLocal()});
+bar.appendChild(del);d.appendChild(bar);showImg();return d}
+function render(){list.textContent='';Object.keys(rows).sort(function(a,b){return(rows[a].ts||0)-(rows[b].ts||0)}).forEach(function(id){list.appendChild(rowEl(id))})}
+$('madd').addEventListener('click',function(){var id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);rows[id]={nome:'',codigo:'',qtd:'',foto:'',ts:Date.now()};persist(id);var e=rowEl(id);list.appendChild(e);var i=e.querySelector('input');if(i)i.focus()});
+window.addEventListener('s343meusadd',function(ev){var d=(ev&&ev.detail)||{};var id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);rows[id]={nome:d.nome||'',codigo:d.codigo||'',qtd:d.qtd||'',foto:'',ts:Date.now()};persist(id);list.appendChild(rowEl(id))});
+function start(){
+if(!DB){rows=local();render();stat.textContent='Salvo só neste aparelho.';return}
+var t=setTimeout(function(){stat.textContent='Não consegui carregar ainda; o que você digitar pode não ser salvo.'},10000);
+DB.collection('materiais').onSnapshot(function(snap){clearTimeout(t);if(!first)return;first=false;snap.docs.forEach(function(d){var x=d.data()||{};rows[d.id]={nome:x.nome||'',codigo:x.codigo||'',qtd:x.qtd||'',prat:x.prat||'',foto:x.foto||'',proj:x.proj||null,ts:x.ts||0}});render();stat.textContent=Object.keys(rows).length?'':'Nenhum material ainda. Toque em “Adicionar”.'},function(){clearTimeout(t);if(first){first=false;DB=null;start()}});
+}
+window.s343rows=function(){return rows};
+var pdb=(window.claude&&window.claude.use)?window.claude.use('db'):Promise.resolve(null);
+var pas=(window.claude&&window.claude.use)?window.claude.use('assets'):Promise.resolve(null);
+Promise.all([pdb,pas]).then(function(v){DB=v[0];AS=v[1];start()},function(){start()});
+})();

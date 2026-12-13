@@ -1,0 +1,7 @@
+(function(){
+/* Lider/Supervisor: o quadro "Materiais" fica ao lado de "Carros" (no espaco vazio). */
+function fix(){try{var u=window.S343U;if(!u||(u.r!='Líder'&&u.r!='Supervisor'))return;var tl=document.getElementById('tiles');if(!tl)return;var m=tl.querySelector('[data-t="meus"]'),c=tl.querySelector('[data-t="carros"]');if(!m||!c)return;if(c.nextElementSibling!==m)tl.insertBefore(m,c.nextSibling)}catch(e){}}
+(function(){var st=document.createElement('style');st.textContent='body.t-lider #cars .car .c{color:#fff;font-weight:700;font-size:14.5px}body.t-lider #cars .car b{color:#fff}';document.head.appendChild(st)})();
+window.addEventListener('s343role',function(){setTimeout(fix,60);setTimeout(fix,600);setTimeout(fix,1800)});
+setInterval(fix,2500);setTimeout(fix,800);
+})();

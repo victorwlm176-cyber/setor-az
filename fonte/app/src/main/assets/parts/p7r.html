@@ -1,0 +1,24 @@
+(function(){
+/* Materiais do Lider -> Supervisor (Supabase). Lider envia sozinho cada material cadastrado; Supervisor recebe a lista. */
+var CK='s343cat',SK='s343matsent';
+function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+function jr(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function who(){return window.S343U||{n:'',r:''}}
+var Q={},N=0,hooked=false;
+function hook(){if(hooked)return;var f=window.__netDone;if(!f)return;hooked=true;var w=function(id,st,tx){var c=Q[id];if(c){delete Q[id];c(st,tx);return}return f.apply(this,arguments)};if(f.__av)w.__av=1;window.__netDone=w}
+function net(m,p,b){return new Promise(function(res){hook();var id='mt'+(++N);Q[id]=function(s,t){res({s:s,t:t})};try{window.AndroidApp.net(id,m,p,b||'')}catch(e){delete Q[id];res({s:0,t:''})}})}
+/* ---- Lider: envia materiais novos ---- */
+var busy=false;
+function push(){var u=who();if(u.r!='Líder'||!u.n||busy||!(window.AndroidApp&&window.AndroidApp.net))return;
+var sent=jr(SK,{}),todo=jr(CK,[]).filter(function(x){return x&&x.cod&&!x.net&&!sent[u.n+'|'+nz(x.cod)+'|'+nz(x.nome)]}).slice(0,20);
+if(!todo.length)return;busy=true;
+var chain=Promise.resolve();
+todo.forEach(function(x){chain=chain.then(function(){return net('POST','/rest/v1/materiais',JSON.stringify({por:u.n,nome:String(x.nome||'(sem nome)').slice(0,200),cod:String(x.cod).slice(0,60),ts:x.ts||Date.now()})).then(function(r){if(r.s>=200&&r.s<300){sent[u.n+'|'+nz(x.cod)+'|'+nz(x.nome)]=1;try{localStorage.setItem(SK,JSON.stringify(sent))}catch(e){}}})})});
+chain.then(function(){busy=false})}
+/* ---- Supervisor: recebe ---- */
+window.S343mats=[];var sig='';
+function pull(){var u=who();if(u.r!='Supervisor'||!(window.AndroidApp&&window.AndroidApp.net))return;
+net('GET','/rest/v1/materiais?select=id,por,nome,cod,ts&order=id.desc&limit=500','').then(function(r){if(r.s!=200)return;var a;try{a=JSON.parse(r.t)}catch(e){return}if(!Array.isArray(a))return;var s=a.length+':'+(a[0]&&a[0].id);if(s==sig)return;sig=s;window.S343mats=a;window.dispatchEvent(new Event('s343mats'))})}
+setInterval(function(){push();pull()},8000);setTimeout(function(){push();pull()},2500);
+window.addEventListener('s343role',function(){sig='';setTimeout(function(){push();pull()},400)});
+})();
