@@ -3362,7 +3362,7 @@ if(!o.vv.length)o.vv=String(x.info||'').split(';').filter(function(q){return q})
 function nmz(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function hasFl(o){return !!((o.sel&&o.sel.length)||nmz(o.cli))}
 function mtC(o,cl){var c=nmz(cl);if(o.sel&&o.sel.length)return o.sel.some(function(s){return nmz(String(s).split('|')[0])==c});return c.indexOf(nmz(o.cli))>=0}
-var CJ=null;function appl(nome,cli,g){try{if(!CJ)CJ=JSON.parse(localStorage.getItem('s343conj')||'[]')||[];if(!cli)return true;var me=CJ.filter(function(c){return c&&nmz(c.nome)==nmz(nome)&&(c.gs||[]).indexOf(g)>=0})[0];if(!me)return true;if(hasFl(me))return mtC(me,cli);return !CJ.some(function(c){return c&&c!==me&&(c.gs||[]).indexOf(g)>=0&&hasFl(c)&&mtC(c,cli)})}catch(e){return true}}
+var CJ=null;function appl(nome,cli,g){try{if(!CJ)CJ=JSON.parse(localStorage.getItem('s343conj')||'[]')||[];if(!cli)return true;var mes=CJ.filter(function(c){return c&&nmz(c.nome)==nmz(nome)&&(c.gs||[]).indexOf(g)>=0});var me=mes[0];if(!me)return true;if(mes.length>1){var fl=mes.filter(hasFl);if(fl.some(function(c){return mtC(c,cli)}))return true;if(fl.length==mes.length)return false;me=mes.filter(function(c){return !hasFl(c)})[0]}if(hasFl(me))return mtC(me,cli);return !CJ.some(function(c){return c&&c!==me&&(c.gs||[]).indexOf(g)>=0&&hasFl(c)&&mtC(c,cli)})}catch(e){return true}}
 window.S343prodGroups=function(list,opt){opt=opt||{};CJ=null;var wrap=E('div'),G={},ord=[];
 list.forEach(function(x){var k=(x.por||'')+'|'+x.dia+'|'+x.g;if(!G[k]){G[k]={por:x.por||'(sem nome)',dia:x.dia,g:x.g,r:[],seen:{}};ord.push(k)}var g=G[k],pr=parse(x),key=pr.vv.join(',')||x.id;if(pr.vv.length&&g.seen[key])return;g.seen[key]=1;g.r.push({x:x,p:pr})});
 ord.sort(function(a,b){var ma=0,mb=0;G[a].r.forEach(function(q){ma=Math.max(ma,q.x.ts||0)});G[b].r.forEach(function(q){mb=Math.max(mb,q.x.ts||0)});return mb-ma});
@@ -14184,6 +14184,43 @@ SV.forEach(function(s,i){var o=M[String(s.num||'').trim()];if(idx<0&&o&&o.rows.s
 if(idx<0){var miss=0;SV.forEach(function(s){if(!M[String(s.num||'').trim()])miss++});if(miss&&tries<10){setTimeout(function(){window.S343openFrom(por,tries+1)},700);try{window.dispatchEvent(new Event('s343role'))}catch(e){}return}idx=0}
 window.__svV={s:idx,m:por};window.dispatchEvent(new Event('s343role'))}})();
 
+/* ---------- Aviso de nova versao: consulta um arquivo pequeno (versao.json) e oferece baixar o APK ---------- */
+(function(){
+var BR=window.AndroidApp;if(!BR||!BR.checkUpdate||!BR.appInfo)return;
+var KD='s343updskip',last=0;
+function mine(){try{return JSON.parse(BR.appInfo()).code||0}catch(e){return 0}}
+function mk(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;return e}
+window.S343updResult=function(code,ver,notas){try{
+ var old=document.getElementById('s343updbar');if(old)old.remove();
+ if(!(code>mine()))return;
+ var sk=null;try{sk=JSON.parse(localStorage.getItem(KD)||'null')}catch(e){}
+ if(sk&&sk.c==code&&Date.now()-sk.t<86400000)return;
+ var b=mk('div',null,'position:fixed;left:10px;right:10px;top:10px;z-index:9000;background:#1d4ed8;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:inherit');b.id='s343updbar';
+ b.appendChild(mk('div','🔄 Nova versão '+(ver||'')+' disponível','font-weight:800;font-size:16px'));
+ if(notas)b.appendChild(mk('div',notas,'font-size:13.5px;margin-top:4px;opacity:.95'));
+ b.appendChild(mk('div','Toque em Atualizar, abra o arquivo baixado e confirme a instalação. Seus dados continuam.','font-size:12.5px;margin-top:6px;opacity:.9'));
+ var r=mk('div',null,'display:flex;gap:8px;margin-top:10px');
+ var a=mk('button','Atualizar','flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;color:#1d4ed8;font:inherit;font-weight:800;font-size:16px');a.type='button';a.onclick=function(){try{BR.openUpdate()}catch(e){}};
+ var d=mk('button','Depois','min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.6);border-radius:12px;background:none;color:#fff;font:inherit;font-size:15px');d.type='button';d.onclick=function(){try{localStorage.setItem(KD,JSON.stringify({c:code,t:Date.now()}))}catch(e){}b.remove()};
+ r.appendChild(a);r.appendChild(d);b.appendChild(r);document.body.appendChild(b)}catch(e){}};
+function chk(){if(Date.now()-last<600000)return;last=Date.now();try{BR.checkUpdate()}catch(e){}}
+setTimeout(chk,4000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(chk,1500)});setInterval(chk,3600000);
+})();
+/* ---------- Aviso permanente: lider/montador sem setor escolhido nao recebe materiais nem carros ---------- */
+(function(){
+function mk(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;return e}
+function chk(){try{var u=window.S343U,s=window.S343getSetor&&window.S343getSetor();var b=document.getElementById('s343nosetor');
+ var need=u&&u.n&&(u.r=='Líder'||u.r=='Montador')&&!s&&!document.getElementById('s343setorov');
+ if(!need){if(b)b.remove();return}
+ if(b)return;
+ b=mk('div',null,'position:fixed;left:10px;right:10px;bottom:76px;z-index:8500;background:#b45309;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35)');b.id='s343nosetor';
+ b.appendChild(mk('div','Escolha o seu setor para receber materiais e carros','font-weight:800;font-size:15px'));
+ b.appendChild(mk('div','Sem o setor, este aparelho não recebe a lista de materiais nem os carros prontos.','font-size:13px;margin-top:3px;opacity:.95'));
+ var a=mk('button','Escolher setor','margin-top:8px;min-height:44px;width:100%;border:0;border-radius:12px;background:#fff;color:#b45309;font:inherit;font-weight:800;font-size:16px');a.type='button';
+ a.onclick=function(){try{window.S343askSetor&&window.S343askSetor()}catch(e){}};b.appendChild(a);document.body.appendChild(b)}catch(e){}}
+setInterval(chk,2000);setTimeout(chk,2500);
+})();
+
 (function(){
 var box=$('pbox'),LK='s343prod',coll={producao:[],faltas:[]},ready=false;
 var REM=!!(window.AndroidApp&&window.AndroidApp.net),OUTK='s343out',online=false,seen=0,firstPull=true,lastSig='',pinfo=null,tm=null;
@@ -14274,6 +14311,7 @@ function vcount(cod){try{var v=JSON.parse(localStorage.getItem('s343vinc')||'{}'
 function catalog(){
 var L=[],seen2={};
 function put(o){var k=nz(o.cod);if(k&&seen2[k])return;if(k)seen2[k]=1;L.push(o)}
+try{JSON.parse(localStorage.getItem('s343presetor')||'[]').forEach(function(r){if(r&&r.nome&&!r.rem)put({cod:String(r.cod||''),nome:String(r.nome),qtd:'',orig:'Materiais do setor'+(r.prat?' · bancada '+r.prat:'')})})}catch(e){}
 KIT.forEach(function(r){put({cod:r[1],nome:r[2],qtd:r[4]=='m'?'1,1 m':String(r[3]),orig:'Macaco hidráulico · ORE 3 Escolar',g:'esc',kit:true,n:r[3],m:r[4]=='m'})});
 OUT.forEach(function(r){put({cod:r[0],nome:r[1],qtd:'',orig:'Outros materiais · carro ainda não definido',obs:r[2]})});
 try{var mr=window.s343rows?window.s343rows():{};Object.keys(mr).forEach(function(i){var r=mr[i];if(r.codigo||r.nome)put({cod:r.codigo||'',nome:r.nome||'',qtd:r.qtd||'',orig:'Meus materiais'})})}catch(e){}
@@ -14343,7 +14381,7 @@ function cdTxt(o){if(o&&o.lados){var e0=((o.ex||[]).filter(function(e){return e.
 function carCodes(o,cli,ov){if(!o||o.same!==false||!o.pc)return cdTxt(o);var a=nm(cli),b=String(ov||''),L=[];Object.keys(o.pc).forEach(function(k){var s=k.split('|');if(s[0]!=a)return;if(s[1]&&o.pc[a])return;if(b&&s[1]&&s[1]!=b)return;var t=cdTxt(o.pc[k]);if(t&&L.indexOf(t)<0)L.push(t)});return L.join(' / ')}
 function carPairs(o,cli,ov){var a=nm(cli),b=String(ov||''),src=[];if(o&&o.same===false&&o.pc){Object.keys(o.pc).forEach(function(k){var s=k.split('|');if(s[0]!=a)return;if(s[1]&&o.pc[a])return;if(b&&s[1]&&s[1]!=b)return;src.push(o.pc[k])})}else src=[o];var L=[],M={};src.forEach(function(x){var m2={};[{cod:x&&x.cod,qtd:x&&x.qtd}].concat((x&&x.ex)||[]).forEach(function(e){if(!e.cod&&!e.qtd)return;var q=parseFloat(String(e.qtd||'1').replace(',','.'));if(isNaN(q))q=1;var k=nm(e.cod);if(k&&m2[k]!=null){if(q>m2[k].v){M[k].q+=q-m2[k].v;m2[k].v=q}return}if(M[k]){M[k].q+=q}else{M[k]={cod:e.cod||'',q:q};L.push(M[k])}if(k)m2[k]={v:q}})});return L}
 function pcLines(pc,cli,ov){var cl=function(s){return String(s||'').replace(/[;<>\[\]|]/g,' ').trim()};var nmp=cl(pc.nome),P=carPairs(pc,cli,ov),fq=function(q){return String(Math.round(q*100)/100).replace('.',',')};if(!P.length)return [nmp+' x'+(pc.qtd||1)];if(P.length>1){var cs=[],mx=0;P.forEach(function(e){if(e.cod)cs.push(cl(e.cod));if(e.q>mx)mx=e.q});return [nmp+(cs.length?' cód. '+cs.join(' / '):'')+' x'+fq(mx)]}return P.map(function(e){return nmp+(e.cod?' cód. '+cl(e.cod):'')+' x'+fq(e.q)})}
-function itemsFor(g){var out=[],seen={};function put(n,c,k,o){var key=nm(n)+'|'+nm(c);if(seen[key])return;seen[key]=1;out.push({n:n,c:c||'',key:key,k:k||'',o:o||null})}
+function itemsFor(g){var out=[],seen={};function put(n,c,k,o){var key=nm(n)+'|'+nm(c);var sk2=key+(k=='conj'&&o&&o.sel&&o.sel.length?'|'+o.sel.map(nm).sort().join(','):'');if(seen[sk2])return;seen[sk2]=1;out.push({n:n,c:c||'',key:key,k:k||'',o:o||null})}
 try{JSON.parse(localStorage.getItem('s343conj')||'[]').forEach(function(c){if(c&&c.nome&&(c.gs||[]).indexOf(g)>=0)put(c.nome,c.cod||'','conj',c)})}catch(e){}
 try{var cm=JSON.parse(localStorage.getItem('s343carmat')||'{}')||{};(cm[g+'|*']||[]).forEach(function(x){if(x&&x.nome)put(x.nome,x.cod,'mat',x)})}catch(e){}
 try{if(g=='esc'&&!(window.S343macOv&&window.S343macOv()))put('Macaco hidráulico','','conj')}catch(e){}
@@ -14449,7 +14487,7 @@ function showRes(){
 rs.textContent='';if(picked)return;
 var q=nz(m2.value+' '+k2.value).split(/\s+/).filter(Boolean);
 if(!q.length||q.join('').length<2)return;
-var r=catalog().filter(function(e){var h=nz(e.cod+' '+e.nome+' '+e.orig);return q.every(function(x){return h.indexOf(x)>=0})}).slice(0,6);
+var r=catalog().filter(function(e){var h=nz(e.cod+' '+e.nome+' '+e.orig);return q.every(function(x){return h.indexOf(x)>=0})});var q0=nz(m2.value);r.sort(function(a,b){var sa=nz(a.nome).indexOf(q0)==0?0:1,sb=nz(b.nome).indexOf(q0)==0?0:1;return sa-sb});r=r.slice(0,8);
 if(!r.length){var n=el('div','Nada encontrado. Preencha o nome e o código que o app guarda na memória.');n.className='mut';n.style.cssText='font-size:12.5px;margin:0 0 8px';rs.appendChild(n);return}
 var tt=el('div','Toque na peça certa:');tt.className='mut';tt.style.cssText='font-size:12.5px;margin:0 0 4px';rs.appendChild(tt);
 r.forEach(function(e){var b=document.createElement('button');b.type='button';b.className='car g-'+(e.g||'esc');b.style.cssText='width:100%;cursor:pointer;font:inherit;color:inherit;text-align:left;display:block;margin-bottom:6px;padding:10px';
@@ -14458,7 +14496,7 @@ var x=el('div',(e.qtd?e.qtd+' por carro · ':'')+e.orig);x.className='mut';x.sty
 b.addEventListener('click',function(){picked=e;m2.value=e.nome||'';k2.value=e.cod||'';if(e.g)t2.value=e.g;rs.textContent='';showSum(e)});rs.appendChild(b)})}
 function typed(){picked=null;sm.textContent='';showRes()}
 m2.addEventListener('input',typed);k2.addEventListener('input',typed);
-m2.addEventListener('change',autoSave);k2.addEventListener('change',autoSave);
+m2.addEventListener('change',function(){if(!k2.value.trim()&&m2.value.trim()){var mm0=catalog().filter(function(e){return e.cod&&nz(e.nome)==nz(m2.value)});if(mm0.length==1){k2.value=mm0[0].cod;picked=mm0[0];rs.textContent='';showSum(mm0[0])}}autoSave()});k2.addEventListener('change',autoSave);
 var b2=goBtn('Avisar falta de material');c2.appendChild(b2);
 var EDF=null,cb2=null;
 function stopEdit(){EDF=null;b2.textContent='Avisar falta de material';if(cb2){cb2.remove();cb2=null}}
@@ -14560,7 +14598,7 @@ function svCss(){if(!document.getElementById('sv-css2')){var s2=document.createE
 function memLoad(num){num=String(num||'').trim();if(!num||!window.S343net)return;var o=MEMS[num];if(o&&Date.now()-o.t<8000)return;if(!o)o=MEMS[num]={rows:[],sig:'',t:0};o.t=Date.now();
 window.S343net('POST','/rest/v1/rpc/list_membros',JSON.stringify({p_setor:num})).then(function(r){var a;try{a=JSON.parse(r.t)}catch(e){return}if(!Array.isArray(a))return;var sg=JSON.stringify(a.map(function(x){return x.nome+'|'+x.papel}));if(sg!==o.sig){o.sig=sg;o.rows=a;rl()}},function(){})}
 function svSub(){
-var v=window.__svV,sc=SECT[v.s]||SECT[0];memLoad(sc.num);var MR=(MEMS[String(sc.num||'').trim()]||{rows:[]}).rows.filter(function(x){return x&&x.nome&&!/^(montador|l[ií]der|supervisor)$/i.test(String(x.nome).trim())});{var sn0={};MR=MR.filter(function(x){var k=String(x.nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()+'|'+x.papel;if(sn0[k])return false;sn0[k]=1;return true})}var RL=MR.filter(function(x){return x.papel=='L\u00edder'}).map(function(x){return x.nome});var RL2=RL.filter(function(n){return !/\((l[i\u00ed]der|montador|supervisor)\)\s*$/i.test(n)});if(RL2.length)RL=RL2;RL=RL.filter(function(n,i){var k=String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return RL.findIndex(function(m){return String(m).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()==k})==i}),RM=MR.filter(function(x){return x.papel=='Montador'}).map(function(x){return x.nome});
+var v=window.__svV,sc=SECT[v.s]||SECT[0];memLoad(sc.num);var MR=(MEMS[String(sc.num||'').trim()]||{rows:[]}).rows.filter(function(x){return x&&x.nome&&!/^(montador|l[ií]der|supervisor)$/i.test(String(x.nome).trim())});{var sn0={};MR=MR.filter(function(x){var k=String(x.nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()+'|'+x.papel;if(sn0[k])return false;sn0[k]=1;return true})}var RL=MR.filter(function(x){return x.papel=='L\u00edder'}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}).map(function(x){return x.nome});var RL2=RL.filter(function(n){return !/\((l[i\u00ed]der|montador|supervisor)\)\s*$/i.test(n)});if(RL2.length)RL=RL2;RL=RL.filter(function(n,i){var k=String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return RL.findIndex(function(m){return String(m).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()==k})==i});RL=RL.slice(0,1);var RM=MR.filter(function(x){return x.papel=='Montador'}).map(function(x){return x.nome});
 svCss();
 var bk=el('button',v.m?'← '+sc.n:'← Voltar');bk.type='button';bk.className='chip';bk.style.margin='0 0 12px';bk.addEventListener('click',function(){setV(v.m?{s:v.s}:null)});L.appendChild(bk);
 var names2=Object.keys(names).sort(function(a,b){return a.localeCompare(b,'pt-BR')});

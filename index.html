@@ -7,7 +7,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 80% -10%,#1d3a82 0,transparent 60%),radial-gradient(900px 500px at -10% 20%,#7c2d12 0,transparent 55%),var(--bg);min-height:100vh}
 .wrap{max-width:980px;margin:0 auto;padding:0 20px}
-nav{display:flex;align-items:center;gap:10px;padding:18px 0}nav img{width:38px;height:38px;border-radius:10px}nav b{font-size:18px;letter-spacing:.2px}nav a{margin-left:auto;color:var(--mut);text-decoration:none;font-size:14px}
+nav{display:flex;align-items:center;gap:10px;padding:18px 0}nav img{width:38px;height:38px;border-radius:10px}nav b{font-size:18px;letter-spacing:.2px}nav a:first-of-type{margin-left:auto}nav a{color:var(--mut);text-decoration:none;font-size:14px}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:34px 0 40px}
 @media(max-width:820px){.hero{grid-template-columns:1fr;text-align:center}.hero .cta{justify-content:center}.phone{margin:0 auto}}
 .tag{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--acc2);font-size:13px;font-weight:700;background:rgba(249,115,22,.1)}
@@ -36,13 +36,19 @@ h1 span{background:linear-gradient(90deg,var(--acc),#fde68a);-webkit-background-
 .new{display:none;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.5);border-radius:16px;padding:12px 16px;margin:0 0 18px;color:#bbf7d0}
 footer{padding:30px 0 50px;color:var(--mut);font-size:13.5px;text-align:center;border-top:1px solid var(--line);margin-top:20px}
 a{color:var(--acc2)}
+.sec.ios{border:1px solid var(--line);border-radius:24px;background:var(--card);padding:26px 22px;margin:10px 0}
+.shot{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 4px}.shot div{flex:1 1 150px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.shot .ic{font-size:34px}.shot small{display:block;color:var(--mut);margin-top:4px}
+.warn{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.45);color:#fde68a;border-radius:14px;padding:10px 14px;margin:14px 0;display:none}
+body.isios .cta .main{background:var(--card);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+body.isios .cta #ios{background:linear-gradient(135deg,var(--acc),#ea580c);color:#fff;border:0;box-shadow:0 10px 30px rgba(234,88,12,.45);order:-1}
 </style></head><body><div class="wrap">
-<nav><img src="icon-192.png" alt=""><b>Setor AZ</b><a href="#instalar">Como instalar</a></nav>
+<nav><img src="icon-192.png" alt=""><b>Setor AZ</b><a href="#instalar">Android</a><a href="#iphone" style="margin-left:14px">iPhone</a></nav>
 <section class="hero"><div>
 <span class="tag" id="tag">Versão <span id="v">…</span></span>
 <h1>Carros e materiais do setor, <span>sempre em dia</span>.</h1>
 <p class="lead">O aplicativo para montadores, líderes e supervisores: carros por dia, materiais por setor, avisos de falta e envios em tempo real.</p>
-<div class="cta"><a class="btn main" id="dl" href="https://raw.githubusercontent.com/victorwlm176-cyber/setor-az/apk/MeuSetor.apk" download="MeuSetor.apk">⬇️ Baixar para Android</a><a class="btn ghost" href="app/index.html">📱 Abrir no navegador</a></div>
+<div class="cta"><a class="btn main" id="dl" href="https://raw.githubusercontent.com/victorwlm176-cyber/setor-az/apk/MeuSetor.apk" download="MeuSetor.apk">⬇️ Baixar para Android</a><a class="btn ghost" id="ios" href="#iphone">🍎 Instalar no iPhone</a></div>
 <div class="meta" id="meta">Carregando informações da última versão…</div>
 </div>
 <div class="phone"><div class="scr"><div class="top"><h3>Setor 343</h3><p>Carros por dia e materiais</p></div>
@@ -58,12 +64,20 @@ a{color:var(--acc2)}
 <div class="card"><div class="ic">✅</div><h3>Carros prontos</h3><p>O montador marca e o supervisor e o líder recebem na hora.</p></div>
 <div class="card"><div class="ic">👥</div><h3>Equipe do setor</h3><p>Montadores e líder aparecem para o supervisor depois do cadastro.</p></div>
 </div></section>
+<section class="sec" id="iphone"><div class="ios sec"><h2>🍎 Instalar no iPhone</h2><p>No iPhone o aplicativo é instalado pelo Safari, sem App Store e sem arquivo. Dura menos de um minuto.</p>
+<div class="warn" id="warn">⚠️ Abra esta página no <b>Safari</b> (não funciona pelo Chrome ou por dentro de outros aplicativos).</div>
+<ol class="steps"><li>Abra <b>este site no Safari</b> e toque em <b>Abrir o aplicativo</b> abaixo.</li>
+<li>Toque no botão <b>Compartilhar</b> <span style="font-size:20px">⬆️</span> (quadrado com seta, na barra do Safari).</li>
+<li>Role e toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
+<li>Pronto: o ícone <b>Setor AZ</b> aparece na tela inicial. <b>Atualizações são automáticas</b>: ao abrir o app com internet, ele já carrega a versão mais nova.</li></ol>
+<div class="cta" style="margin-top:16px"><a class="btn main" href="app/index.html">📱 Abrir o aplicativo</a></div>
+<p class="meta">Observação: no iPhone os avisos chegam com o app aberto; notificações em segundo plano não estão disponíveis.</p></div></section>
 <section class="sec" id="instalar"><h2>Como instalar no Android</h2><p>Leva menos de um minuto.</p>
 <ol class="steps"><li><b>Toque em “Baixar para Android”</b> e aguarde o arquivo MeuSetor.apk terminar de baixar.</li>
 <li><b>Abra o arquivo baixado.</b> Se o Android avisar sobre “app desconhecido”, toque em <i>Configurações</i> e permita a instalação pelo navegador.</li>
 <li><b>Toque em Instalar.</b> Seus dados continuam se você instalar por cima do aplicativo antigo.</li>
 <li><b>Próximas atualizações:</b> o próprio aplicativo avisa quando houver versão nova. É só tocar em <b>Atualizar</b>.</li></ol>
-<p style="margin-top:16px"><b>iPhone:</b> abra “Abrir no navegador” no Safari, toque em Compartilhar e em <b>Adicionar à Tela de Início</b>.</p></section>
+</section>
 <footer>Setor AZ · Marcopolo São Mateus · Atualizado automaticamente a cada nova versão</footer></div>
 <script>
 fetch('versao.json?'+Date.now()).then(function(r){return r.json()}).then(function(j){
@@ -72,4 +86,7 @@ fetch('versao.json?'+Date.now()).then(function(r){return r.json()}).then(functio
  document.getElementById('meta').textContent=m.join(' · ');
  if(j.notas){var n=document.getElementById('new');n.style.display='block';n.textContent='🆕 Novidades da versão '+j.version+': '+j.notas}
 }).catch(function(){document.getElementById('meta').textContent='Android 8 ou superior'});
+var ua=navigator.userAgent,isIos=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(isIos){document.body.classList.add('isios');var safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV/.test(ua);if(!safari)document.getElementById('warn').style.display='block';
+ document.getElementById('dl').textContent='⬇️ Android (APK)'}
 </script></body></html>
