@@ -56,6 +56,7 @@ class MainActivity : Activity() {
     }
 
     private val UPD_JSON = "https://raw.githubusercontent.com/victorwlm176-cyber/setor-az/main/versao.json"
+    private val SITE_URL = "https://victorwlm176-cyber.github.io/setor-az/"
     private val UPD_APK = "https://raw.githubusercontent.com/victorwlm176-cyber/setor-az/apk/MeuSetor.apk"
 
     private fun blocked() = WebResourceResponse(
@@ -205,6 +206,13 @@ class MainActivity : Activity() {
                     }
                 } catch (e: Exception) { }
             }.start()
+        }
+
+        @JavascriptInterface
+        fun openSite() {
+            runOnUiThread {
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SITE_URL))) } catch (e: Exception) { }
+            }
         }
 
         @JavascriptInterface
