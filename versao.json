@@ -1,7 +1,7 @@
 {
- "code": 295,
- "version": "12.8",
- "notas": "12.8: histórico em cartões por tipo; toque no carro abre os detalhes; toque no material abre o que ele leva",
+ "code": 296,
+ "version": "12.9",
+ "notas": "12.9: materiais montados em destaque (cartão azul, nome maior) no histórico",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
