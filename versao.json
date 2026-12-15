@@ -1,7 +1,7 @@
 {
- "code": 273,
- "version": "11.86",
- "notas": "Adicionar material agora lista as peças dos conjuntos salvos e adiciona o conjunto inteiro.",
+ "code": 274,
+ "version": "11.87",
+ "notas": "11.87: Adicionar material agora mostra o conjunto mesmo quando ele estava restrito a outro cliente",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
