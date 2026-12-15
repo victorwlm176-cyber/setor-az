@@ -1,7 +1,7 @@
 {
- "code": 297,
- "version": "13.0",
- "notas": "13.0: quadro por carro com nome em destaque, sem a palavra completo",
+ "code": 298,
+ "version": "13.1",
+ "notas": "13.1: cores por tipo de carro nos quadros (Torino verde, Escolar azul, Volare laranja, Titar roxo), fundo mais escuro",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
