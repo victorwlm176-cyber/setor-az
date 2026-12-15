@@ -45,6 +45,7 @@ var P=(c.producao||[]).filter(function(x){return !x.rem&&x.por==me&&isT(x)&&(+x.
 var sig=JSON.stringify(P.map(function(x){return[x.id,x.ts,(x.obs||'').length]}))+JSON.stringify(F.map(function(x){return[x.id,x.ok]}));
 if(!HV||!HV.isConnected){HV=document.createElement('div');pl.parentNode.insertBefore(HV,pl);pl.style.display='none';hsig=''}
 if(sig==hsig)return;hsig=sig;HV.textContent='';
+var rep=window.S343reportBtn&&window.S343reportBtn(function(){var cc=window.S343coll();var ok=function(x){return !x.rem&&x.por==me};return{p:(cc.producao||[]).filter(function(x){return ok(x)&&(+x.qtd||0)>0&&/^VV\d+$/.test(String(x.info||''))}),f:(cc.faltas||[]).filter(ok)}},{quem:'Montador: '+me+(window.S343getSetor&&window.S343getSetor()?' · Setor '+(window.S343getSetor().num||''):'')});if(rep)HV.appendChild(rep);
 var days={},ord=[];P.forEach(function(x){if(!days[x.dia]){days[x.dia]={p:[],f:[],ts:0};ord.push(x.dia)}days[x.dia].p.push(x);days[x.dia].ts=Math.max(days[x.dia].ts,x.ts||0)});
 F.forEach(function(x){if(!days[x.dia]){days[x.dia]={p:[],f:[],ts:0};ord.push(x.dia)}days[x.dia].f.push(x);days[x.dia].ts=Math.max(days[x.dia].ts,x.ts||0)});
 var TD=(window.S343todayDia?window.S343todayDia():'');if(!TD){var nw=new Date();TD=('0'+nw.getDate()).slice(-2)+'/'+('0'+(nw.getMonth()+1)).slice(-2)}ord.sort(function(a,b){var ta=a==TD?1:0,tb=b==TD?1:0;if(ta!=tb)return tb-ta;return days[b].ts-days[a].ts});
