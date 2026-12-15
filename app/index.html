@@ -14193,6 +14193,7 @@ window.__svV={s:idx,m:por};window.dispatchEvent(new Event('s343role'))}})();
 var BR=window.AndroidApp;if(!BR||!BR.checkUpdate||!BR.appInfo)return;
 var KD='s343updskip',last=0;
 function mine(){try{return JSON.parse(BR.appInfo()).code||0}catch(e){return 0}}
+function minev(){try{return JSON.parse(BR.appInfo()).v||''}catch(e){return ''}}
 function mk(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;return e}
 window.S343updResult=function(code,ver,notas){try{
  var old=document.getElementById('s343updbar');if(old)old.remove();
@@ -14201,6 +14202,7 @@ window.S343updResult=function(code,ver,notas){try{
  if(sk&&sk.c==code&&Date.now()-sk.t<86400000)return;
  var b=mk('div',null,'position:fixed;left:10px;right:10px;top:10px;z-index:9000;background:#1d4ed8;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:inherit');b.id='s343updbar';
  b.appendChild(mk('div','🔄 Nova versão '+(ver||'')+' disponível','font-weight:800;font-size:16px'));
+ b.appendChild(mk('div','Instalada neste celular: '+minev()+' · Nova: '+(ver||''),'font-size:12.5px;margin-top:4px;opacity:.9'));
  if(notas)b.appendChild(mk('div',notas,'font-size:13.5px;margin-top:4px;opacity:.95'));
  b.appendChild(mk('div','Toque em Atualizar, abra o arquivo baixado e confirme a instalação. Seus dados continuam.','font-size:12.5px;margin-top:6px;opacity:.9'));
  var r=mk('div',null,'display:flex;gap:8px;margin-top:10px');
