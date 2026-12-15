@@ -1,7 +1,7 @@
 {
- "code": 275,
- "version": "11.88",
- "notas": "11.88: o aviso mostra a versão instalada e a nova",
+ "code": 276,
+ "version": "11.89",
+ "notas": "11.89: o Macaco hidráulico volta a aparecer nos carros quando outro conjunto tem cliente definido",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
