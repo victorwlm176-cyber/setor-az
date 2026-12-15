@@ -1,7 +1,7 @@
 {
- "code": 293,
- "version": "12.6",
- "notas": "12.6: carro pronto depois da seleção do material passa a contar; só fica de fora se você desmarcar; avisos atualizam ao editar conjunto",
+ "code": 294,
+ "version": "12.7",
+ "notas": "12.7: removido o botão Copiar relatório de montagem",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
