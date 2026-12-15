@@ -1,7 +1,7 @@
 {
- "code": 300,
- "version": "13.3",
- "notas": "13.3: mesmas cores por tipo de carro em todo o app (Escolar ouro, Torino verde, Volare laranja, Titar roxo), supervisor e líder incluídos",
+ "code": 301,
+ "version": "13.4",
+ "notas": "13.4: mensagens dos montadores no supervisor e líder com os mesmos cartões do histórico do montador",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
