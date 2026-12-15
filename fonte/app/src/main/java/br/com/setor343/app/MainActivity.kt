@@ -209,6 +209,11 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun clearCache() {
+            runOnUiThread { try { web.clearCache(true) } catch (e: Exception) { } }
+        }
+
+        @JavascriptInterface
         fun openSite() {
             runOnUiThread {
                 try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SITE_URL))) } catch (e: Exception) { }

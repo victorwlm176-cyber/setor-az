@@ -1,7 +1,7 @@
 {
- "code": 277,
- "version": "11.90",
- "notas": "11.90: o Macaco hidráulico entra no registro de carros prontos",
+ "code": 278,
+ "version": "11.91",
+ "notas": "11.91: a cada versao nova o app limpa cache e residuos de dias passados",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }

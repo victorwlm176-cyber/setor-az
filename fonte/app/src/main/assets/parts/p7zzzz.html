@@ -106,3 +106,18 @@ window.S343pickPiece=function(g){var old=document.getElementById('s343pickov');i
    b.addEventListener('click',function(){addConj(e.c,g);msg.textContent='✓ “'+e.c.nome+'” adicionado com '+((e.c.pecas||[]).length)+' peça'+((e.c.pecas||[]).length==1?'':'s')+'.';setTimeout(function(){ov.remove()},900)});lst.appendChild(b)})}
  q.addEventListener('input',draw);draw();setTimeout(function(){try{q.focus()}catch(e){}},200)};
 })();
+/* ---------- Limpeza automatica a cada versao nova: apaga residuos de dias passados e cache; mantem materiais, conjuntos, carros e cadastros ---------- */
+(function(){
+function jr(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}}
+function past(dk){var m=/^(\d{1,2})\/(\d{1,2})$/.exec(String(dk||'').split('|')[0].trim());if(!m)return false;var n=new Date(),y=n.getFullYear(),d=new Date(y,+m[2]-1,+m[1]);if(d-n>150*864e5)d=new Date(y-1,+m[2]-1,+m[1]);var t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());return t0-d>=864e5&&t0-d<200*864e5}
+function limpa(){var r=0;['s343matdone','s343mdsel'].forEach(function(k){var o=jr(k),ch=false;Object.keys(o).forEach(function(c){if(past(c)){delete o[c];ch=true;r++}});if(ch){try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}});
+ try{if(window.caches&&caches.keys)caches.keys().then(function(l){l.forEach(function(n){caches.delete(n)})})}catch(e){}
+ return r}
+function run(){var cur='';try{cur=String(JSON.parse(window.AndroidApp.appInfo()).code||'')}catch(e){}if(!cur)return;
+ var old=localStorage.getItem('s343ver');if(old===cur)return;
+ if(old!==null)limpa();
+ try{localStorage.setItem('s343ver',cur)}catch(e){}
+ try{if(window.AndroidApp.clearCache)window.AndroidApp.clearCache()}catch(e){}
+}
+window.S343limpaAntigos=limpa;setTimeout(run,2500);
+})();
