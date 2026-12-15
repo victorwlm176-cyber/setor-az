@@ -1,7 +1,7 @@
 {
- "code": 280,
- "version": "11.93",
- "notas": "11.93: o Macaco hidráulico aparece no registro de carros prontos",
+ "code": 281,
+ "version": "11.94",
+ "notas": "11.94: registros mostram quantos carros faltam montar",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
