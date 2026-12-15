@@ -1,7 +1,7 @@
 {
- "code": 301,
- "version": "13.4",
- "notas": "13.4: mensagens dos montadores no supervisor e líder com os mesmos cartões do histórico do montador",
+ "code": 302,
+ "version": "13.5",
+ "notas": "13.5: horas dos carros dentro da caixa (quebram para baixo do VV em telas estreitas)",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
