@@ -1,7 +1,7 @@
 {
- "code": 286,
- "version": "11.99",
- "notas": "11.99: copiar relatório de montagem para WhatsApp",
+ "code": 287,
+ "version": "12.0",
+ "notas": "12.0: relatório de montagem simples (carros, materiais montados e observações)",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
