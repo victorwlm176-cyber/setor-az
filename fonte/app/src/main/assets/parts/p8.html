@@ -244,7 +244,7 @@ b1.disabled=true;add('producao',{dest:dst(),dia:d1.value,g:t1.value,qtd:n,obs:o1
 var c2=card('⚠️ Faltou material?');c2.style.cssText='background:rgba(245,158,11,.18);border:1.5px solid rgba(217,119,6,.6)';
 var FULL=true,tgf=el('button');tgf.type='button';tgf.title='Ligado: envia observação + detalhes. Desligado: só a observação.';tgf.setAttribute('aria-label','Enviar todos os detalhes');tgf.style.cssText='flex:0 0 auto;width:48px;height:28px;padding:0;border:0;border-radius:99px;position:relative;cursor:pointer;transition:background .15s';var tgk=el('span');tgk.style.cssText='position:absolute;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s';tgf.appendChild(tgk);var tgs=tgf,tgt=el('span');
 c2.appendChild(lab('Tipo de carro'));var t2=sel(TYPES);c2.appendChild(t2);
-c2.appendChild(lab('Material'));var m2=inp('Nome do material');c2.appendChild(m2);
+c2.appendChild(lab('Material'));var m2=inp('Nome do material');m2.setAttribute('data-sug-own','1');c2.appendChild(m2);
 c2.appendChild(lab('Código do material'));var k2=inp('Código');c2.appendChild(k2);
 var rs=el('div');c2.appendChild(rs);var sm=el('div');c2.appendChild(sm);
 var mem=el('div');mem.className='mut';mem.style.cssText='font-size:12.5px;margin:0 0 8px';c2.appendChild(mem);
