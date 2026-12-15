@@ -1,7 +1,7 @@
 {
- "code": 291,
- "version": "12.4",
- "notas": "12.4: peças dentro de cada material (setinha), botão do olho removido, relatório de montagem no fim",
+ "code": 292,
+ "version": "12.5",
+ "notas": "12.5: histórico com visual novo e simplificado (cartões, carros em grade, componentes com faltam/completo, setinha para as peças)",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
