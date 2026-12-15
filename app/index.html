@@ -3173,6 +3173,10 @@ function secSite(){var c=card('🌐 Site do aplicativo','Baixe e atualize o app 
 var a=mk('a',null,'display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--acc),#ea580c);border-radius:16px;padding:14px 16px;margin-top:6px;box-shadow:0 6px 18px rgba(234,88,12,.35);cursor:pointer');a.href=U;a.target='_blank';a.rel='noopener';
 a.appendChild(mk('span','🔗','font-size:26px'));var tx=mk('div',null,'flex:1;min-width:0');tx.appendChild(mk('div','Setor AZ · baixar o app','font-weight:800;font-size:16px'));tx.appendChild(mk('div','github.io/setor-az','font-size:13px;opacity:.9'));a.appendChild(tx);a.appendChild(mk('span','›','font-size:24px;opacity:.9'));
 a.addEventListener('click',function(ev){if(BR&&BR.openSite){ev.preventDefault();try{BR.openSite()}catch(e){}}});c.appendChild(a);return c}
+function secCache(){var c=card('🧹 Limpar cache','Libera arquivos temporários do app. Seus materiais, conjuntos, carros e cadastros não são apagados.');
+var b=mk('button','Limpar cache','width:100%;min-height:48px;margin-top:6px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:16px');b.type='button';var m=mk('div','','margin-top:8px;font-size:14px;font-weight:700;min-height:18px');
+b.addEventListener('click',function(){try{if(BR&&BR.clearCache)BR.clearCache()}catch(e){}try{if(window.caches&&caches.keys)caches.keys().then(function(l){l.forEach(function(n){caches.delete(n)})})}catch(e){}try{if(window.S343limpaAntigos)window.S343limpaAntigos()}catch(e){}m.style.color='#16a34a';m.textContent='✓ Cache limpo.'});
+c.appendChild(b);c.appendChild(m);return c}
 function secSis(){var c=card('🛠️ Sistema e atualização');var i=info(),box=mk('div');c.appendChild(box);
 function r(a,b){var d=mk('div',null,'display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14.5px');d.appendChild(mk('span',a,'opacity:.7'));d.appendChild(mk('b',b));box.appendChild(d)}
 r('Versão do app',i?i.v+' (código '+i.code+')':'—');r('Android',i?String(i.sdk):'—');
@@ -3192,7 +3196,7 @@ zb.__ask=0;say('Fazendo o backup antes de zerar…');B.backup(function(ok,msg,in
 function open(){if(ov)return;ov=mk('div',null,'position:fixed;left:0;right:0;top:0;bottom:0;z-index:100000;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch');ov.id='s343cfg';
 var top=mk('div',null,'position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--hd);color:#fff;z-index:2');top.appendChild(mk('b','⚙️ Ajustes','font-size:19px'));
 var x=mk('button','Fechar','background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:99px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer');x.type='button';x.addEventListener('click',close);top.appendChild(x);ov.appendChild(top);
-var body=mk('div',null,'padding:14px 14px 40px');[secConta,secPerm,secTema,secGestos,secGuias,secBackup,secSite,secSis].forEach(function(f){body.appendChild(f())});ov.appendChild(body);document.body.appendChild(ov)}
+var body=mk('div',null,'padding:14px 14px 40px');[secConta,secPerm,secTema,secGestos,secGuias,secBackup,secSite,secCache,secSis].forEach(function(f){body.appendChild(f())});ov.appendChild(body);document.body.appendChild(ov)}
 function close(){if(ov){ov.remove();ov=null}}
 gear.addEventListener('click',open);window.S343cfg={open:open,close:close};
 })();
