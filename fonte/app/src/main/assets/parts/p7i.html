@@ -231,7 +231,7 @@ else ov.appendChild(note('O botão libera quando '+(SL.length==1?'a imagem for l
 ap.addEventListener('click',function(){if(!ready)return;if(!stage){stage=1;draw();return}
 var wd={};days(all).forEach(function(d){wd[d]=wdOf(d)});
 try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),cars:all,days:days(all),wd:wd}))}catch(e){ov.appendChild(note('Não consegui salvar o novo sequenciamento.'));return}
-try{['s343feito','s343mdsel','s343autosent','s343feitoreg','s343ndis','s343nseen','s343avseen'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+try{['s343feito','s343mdsel','s343mdexc','s343autosent','s343feitoreg','s343ndis','s343nseen','s343avseen'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
 location.reload()});
 if(SEQA||EMP){var rs=chip(EMP?'↩️ Trazer de volta o sequenciamento original (03/12 · 204 carros)':'Voltar ao sequenciamento original',EMP,true);rs.addEventListener('click',function(){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()});ov.appendChild(rs)}}
 ob.addEventListener('click',function(){SL=mySL();data={};stage=0;ov.style.display='block';draw();ov.scrollTop=0});
