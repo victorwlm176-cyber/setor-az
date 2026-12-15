@@ -11,7 +11,7 @@ window.S343reg=getReg;
 window.S343allow=function(g){if(!isM())return true;var r=getReg();return !!r&&r.indexOf(g)>=0};
 window.S343applyReg=function(){if(!isM()||!window.S343P)return;var P=window.S343P,i=-1;for(var k=0;k<P.length;k++)if(nz(P[k].n)==nz(me().n))i=k;
 if(i<0){P.push({n:me().n,f:'Montador'});i=P.length-1}var p=P[i];if(!p.__o)p.__o=p.carros||null;var r=getReg();
-if(!r||!r.length){p.carros=null;return}var c={};r.forEach(function(g){c[g]=(p.__o&&p.__o[g])||(p.carros&&p.carros[g])||[]});p.carros=c};
+if(!r||!r.length){p.carros=null;p.__reg=0;return}var c={};r.forEach(function(g){c[g]=(p.__o&&p.__o[g])||(p.carros&&p.carros[g])||[]});p.carros=c;p.__reg=1};
 function open(){var cur=getReg()||[];var ov=document.createElement('div');ov.id='s343regov';ov.style.cssText='position:fixed;inset:0;z-index:9990;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;padding:18px';
 var cd=document.createElement('div');cd.style.cssText='background:var(--card,#fff);color:var(--ink,#111);border-radius:18px;padding:18px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.4)';
 var h=document.createElement('h2');h.textContent='Quais carros você monta?';h.style.margin='0 0 4px';cd.appendChild(h);

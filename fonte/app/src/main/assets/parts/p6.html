@@ -12,7 +12,7 @@ var st=[];var REF=[];var view=$('mview'),head=$('mhead');
 window.S343P=PEOPLE;
 function pidx(n){for(var i=0;i<PEOPLE.length;i++)if(nz(PEOPLE[i].n)==nz(n))return i;return -1}
 function isMont(){return window.S343U&&window.S343U.r=='Montador'}
-window.S343has=function(g){var i=pidx(window.S343U.n);return i>=0&&PEOPLE[i].carros&&PEOPLE[i].carros[g]&&PEOPLE[i].carros[g].length>0};
+window.S343has=function(g){var i=pidx(window.S343U.n);return i>=0&&PEOPLE[i].carros&&PEOPLE[i].carros[g]&&(PEOPLE[i].carros[g].length>0||!!PEOPLE[i].__reg)};
 function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
 function nOre(){return cars.filter(function(c){return c.dia==cur&&c.g=='esc'&&c.obs=='Escolar'}).length}
 function btn(t,sub,tag,cls){var b=el('button');b.type='button';b.className='car '+(cls||'');b.style.cssText='width:100%;cursor:pointer;font:inherit;color:inherit;text-align:left;display:block;margin-bottom:8px;padding:12px';var a=el('b',t);a.style.fontSize='17px';b.appendChild(a);if(tag){var g=el('span',tag);g.className='tag';b.appendChild(g)}if(sub){var x=el('div',sub);x.className='mut';x.style.cssText='font-size:13px;margin-top:2px';b.appendChild(x)}return b}

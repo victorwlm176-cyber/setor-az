@@ -1,7 +1,7 @@
 {
- "code": 271,
- "version": "11.84",
- "notas": "Sugestões de materiais ao digitar (nome do material, conjunto e peça), link do site nos Ajustes e correções.",
+ "code": 272,
+ "version": "11.85",
+ "notas": "Correção: o macaco hidráulico e os materiais do ORE 3 Escolar voltam a aparecer para quem monta Escolar.",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
