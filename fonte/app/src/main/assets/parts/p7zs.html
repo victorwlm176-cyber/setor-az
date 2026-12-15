@@ -47,18 +47,18 @@ if(!HV||!HV.isConnected){HV=document.createElement('div');pl.parentNode.insertBe
 if(sig==hsig)return;hsig=sig;HV.textContent='';
 var days={},ord=[];P.forEach(function(x){if(!days[x.dia]){days[x.dia]={p:[],f:[],ts:0};ord.push(x.dia)}days[x.dia].p.push(x);days[x.dia].ts=Math.max(days[x.dia].ts,x.ts||0)});
 F.forEach(function(x){if(!days[x.dia]){days[x.dia]={p:[],f:[],ts:0};ord.push(x.dia)}days[x.dia].f.push(x);days[x.dia].ts=Math.max(days[x.dia].ts,x.ts||0)});
-ord.sort(function(a,b){return days[b].ts-days[a].ts});
+var TD=(window.S343todayDia?window.S343todayDia():'');if(!TD){var nw=new Date();TD=('0'+nw.getDate()).slice(-2)+'/'+('0'+(nw.getMonth()+1)).slice(-2)}ord.sort(function(a,b){var ta=a==TD?1:0,tb=b==TD?1:0;if(ta!=tb)return tb-ta;return days[b].ts-days[a].ts});
 if(!ord.length){var e=document.createElement('div');e.textContent='Nenhum carro enviado hoje. Marque ✓ nos carros: eles aparecem aqui, já como o supervisor e o líder recebem.';e.style.cssText='padding:8px 4px;color:var(--mut,#667)';HV.appendChild(e);return}
 var seen={},tot=0;P.forEach(function(x){var v=String(x.info||'');if(seen[v+x.dia])return;seen[v+x.dia]=1;tot+=(+x.qtd||0)});
 var g=document.createElement('div');g.style.cssText='background:#0b5ab5;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-weight:800;font-size:16px';g.textContent='Hoje: '+tot+(tot==1?' carro enviado':' carros enviados')+' ao supervisor e líder';HV.appendChild(g);
 ord.forEach(function(dia,i){var D=days[dia],sv={},n=0;D.p.forEach(function(x){var v=String(x.info||'');if(sv[x.g+v])return;sv[x.g+v]=1;n+=(+x.qtd||0)});
-var wk='';try{wk=new Date(D.ts).toLocaleDateString('pt-BR',{weekday:'short'})}catch(e){}
+var wk='';try{var mdm=/^(\d{1,2})\/(\d{1,2})/.exec(String(dia));wk=(mdm?new Date(new Date().getFullYear(),+mdm[2]-1,+mdm[1]):new Date(D.ts)).toLocaleDateString('pt-BR',{weekday:'short'})}catch(e){}
 var h=document.createElement('div');h.style.cssText='margin:14px 2px 6px';var t=document.createElement('div');t.style.cssText='font-weight:800;font-size:17px';t.textContent='📅 '+dia+(wk?' · '+wk:'')+' — '+n+(n==1?' carro montado':' carros montados');h.appendChild(t);
 var ch=document.createElement('div');ch.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:6px';var bt={};D.p.forEach(function(x){var v=String(x.info||'');if(bt['s'+x.g+v])return;bt['s'+x.g+v]=1;bt[x.g]=(bt[x.g]||0)+(+x.qtd||0)});
 Object.keys(GNm).forEach(function(k){if(!bt[k])return;var b=document.createElement('span');b.textContent=GNm[k]+' · '+bt[k];b.style.cssText='background:'+GCm[k]+';color:#fff;border-radius:99px;padding:4px 11px;font-size:13px;font-weight:700';ch.appendChild(b)});
 if(D.f.length){var fb=document.createElement('span');fb.textContent='⚠️ '+D.f.length+(D.f.length==1?' falta':' faltas');fb.style.cssText='background:#b45309;color:#fff;border-radius:99px;padding:4px 11px;font-size:13px;font-weight:700';ch.appendChild(fb)}
 h.appendChild(ch);HV.appendChild(h);
-if(D.p.length)HV.appendChild(window.S343prodGroups(D.p,{open:i==0}));
+if(D.p.length)HV.appendChild(window.S343prodGroups(D.p,{open:i==0||dia==TD}));
 D.f.sort(function(a,b){return(b.ts||0)-(a.ts||0)}).forEach(function(x){var r=document.createElement('div');r.style.cssText='border-left:5px solid #b45309;background:#fff6e5;color:#14233c;border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:13.5px';
 var a=document.createElement('b');a.textContent='⚠️ Falta: '+(x.mat||(x.obs?'📝 Observação':'(sem nome)'))+(x.cod?' · cód. '+x.cod:'')+(x.qtd?' · faltam '+x.qtd:'');r.appendChild(a);
 var m=document.createElement('div');m.style.cssText='font-size:12.5px;color:#51607a;margin-top:2px';m.textContent=(GNm[x.g]||x.g)+' · avisado '+hmm(x.ts)+' · '+(x.ok?'✅ resolvido'+(x.rpor?' por '+String(x.rpor).replace(/\s*\((Líder|Supervisor|Montador)\)/g,'').trim():''):'aberta')+(x.obs?' · Obs.: '+x.obs:'');r.appendChild(m);HV.appendChild(r)})})}

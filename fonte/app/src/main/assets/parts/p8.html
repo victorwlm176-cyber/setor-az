@@ -108,7 +108,7 @@ var st=el('div');st.className='mut';st.style.cssText='font-size:12.5px;margin:0 
 var c1=card('✅ Carros prontos');c1.style.cssText='background:rgba(46,160,67,.14);border:1.5px solid rgba(46,160,67,.55)';
 function nowStr(){var n=new Date();return ('0'+n.getDate()).slice(-2)+'/'+('0'+(n.getMonth()+1)).slice(-2)}
 function calcToday(){var h=nowStr(),t=DAYS[DAYS.length-1];for(var i=0;i<DAYS.length;i++){if(mm(DAYS[i])>=mm(h)){t=DAYS[i];break}}return t}
-var TODAY=calcToday();
+var TODAY=calcToday();window.S343todayDia=function(){return TODAY};
 var d1=sel(DOPT(),TODAY);d1.value=TODAY;
 var hd=el('div','Hoje · '+TODAY+' '+(WD[TODAY]||''));hd.style.cssText='font-weight:700;font-size:15px;margin:2px 0 6px';c1.appendChild(hd);
 var swp=el('div');swp.style.cssText='display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;-webkit-overflow-scrolling:touch;align-items:flex-start';c1.appendChild(swp);
@@ -512,7 +512,7 @@ if(u.r!='Supervisor'&&u.r!='Líder')L.appendChild(pa);
 /* 2. CARROS PRONTOS */
 var pb=pnl('av-b','✅','Carros prontos','Progresso por dia e por montador.',prontosTot);
 var by={};PA.forEach(function(x){(by[x.dia]=by[x.dia]||{});by[x.dia][x.g]=(by[x.dia][x.g]||0)+(+x.qtd||0)});
-var ds=DAYS.filter(function(d){return by[d]});
+var ds=DAYS.filter(function(d){return by[d]});var TDY=window.S343todayDia?window.S343todayDia():'';ds.sort(function(a,b){return (a==TDY?0:1)-(b==TDY?0:1)});
 if(!ds.length){var e2=el('div','Nenhum carro registrado ainda.');e2.style.cssText='opacity:.7;font-size:14px';pb.appendChild(e2)}
 ds.forEach(function(d){var c=el('div');c.className='av-day';c.appendChild(el('div',d+' '+WD[d]));c.firstChild.className='d';
 ['esc','tor','tit','vol'].forEach(function(g){var n=by[d][g]||0,pl=cnt(d,g);if(!n&&!pl)return;var pc=pl?Math.min(100,Math.round(n*100/pl)):0;var r=el('div');r.className='av-row';var a=el('span','');var dot=el('span','● ');dot.style.color=TC[g];a.appendChild(dot);a.appendChild(document.createTextNode(GN[g]));var b=el('b',n+' de '+pl);if(pl&&n>=pl)b.style.color='#4ade80';r.appendChild(a);r.appendChild(b);c.appendChild(r);var bar=el('div');bar.className='av-bar';var f=el('div');f.style.cssText='width:'+pc+'%;background:'+TC[g];bar.appendChild(f);c.appendChild(bar)});swipeDel(c,PA.filter(function(q){return q.dia==d}).map(function(q){return q.id}),'Dia '+d);pb.appendChild(c)});

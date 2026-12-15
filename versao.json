@@ -1,7 +1,7 @@
 {
- "code": 283,
- "version": "11.96",
- "notas": "11.96: Em qual carro aplicar lista todos os carros do dia",
+ "code": 284,
+ "version": "11.97",
+ "notas": "11.97: o dia atual aparece sempre primeiro nos registros",
  "tamanho_mb": 44.6,
  "data": "15/12/2026"
 }
