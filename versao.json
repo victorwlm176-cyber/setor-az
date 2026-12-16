@@ -1,7 +1,7 @@
 {
- "code": 312,
- "version": "13.15",
- "notas": "13.15: guia Materiais refinada (contadores nos filtros, selo Conjunto/Material, detalhe completo, quantidade/pares unificados, duplicado pede confirmacao, rascunho avisado); rodape antigo removido.",
+ "code": 313,
+ "version": "13.16",
+ "notas": "13.16: Materiais - botao Inserir projeto (clipe) no Material principal do conjunto (passo 2).",
  "tamanho_mb": 44.7,
  "data": "16/12/2026"
 }
