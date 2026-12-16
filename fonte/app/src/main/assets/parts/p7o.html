@@ -65,7 +65,7 @@ rows.forEach(function(x){var r=mk('div',null,'padding:7px 0;border-top:1px solid
 function R(){syncSV();root.textContent='';var S=sup();
 Array.prototype.forEach.call(sec.children,function(c){if(c===root)return;if(S){if(c.style.display!='none'){c.__h=1;c.style.display='none'}}else if(c.__h){c.__h=0;if(!/Cadastro de materiais do setor/.test(c.textContent||''))c.style.display=''}});
 root.style.display=S?'':'none';if(!S)return;
-if(NAV.s<0){root.appendChild(mk('h2','Setores do Célio'));
+if(NAV.s<0){root.appendChild(mk('h2','Setores'));
 D.s.forEach(function(s,i){var nl=s.l.length,nw=s.l.some(function(l){return unread(l.n).length});root.appendChild(big(s.n+(s.num?' · '+s.num:''),nl+(nl==1?' liderança':' lideranças')+(nw?' · material novo':''),function(){NAV.s=i;R()},nw||(window.S343news&&window.S343news.sec(s.num))))});
 var kn=known(),oth={};(window.S343mats||[]).forEach(function(x){if(!kn[nz(x.por)])oth[x.por]=1});var on=Object.keys(oth);
 if(false&&on.length){var onw=on.some(function(n){return unread(n).length});root.appendChild(big('Outros líderes',on.length+(on.length==1?' líder':' líderes')+(onw?' · material novo':''),function(){NAV.s=-2;R()},onw))}

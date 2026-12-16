@@ -461,6 +461,11 @@ class MainActivity : Activity() {
     }
 
     private fun abrirPor(i: Intent?) {
+        if (i?.getBooleanExtra("home", false) == true) {
+            i.removeExtra("home")
+            web.postDelayed({ web.evaluateJavascript("window.S343openHome&&window.S343openHome()", null) }, 800)
+            return
+        }
         val por = i?.getStringExtra("por") ?: return
         i.removeExtra("por")
         val q = org.json.JSONObject.quote(por)
@@ -476,6 +481,14 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         visible = true
+        try {
+            val sp = getSharedPreferences("s343", MODE_PRIVATE)
+            if (sp.getInt("newcnt", 0) != 0) {
+                // Abriu o app: zera o contador e a notificacao volta a ficar discreta (mesmo ID).
+                sp.edit().putInt("newcnt", 0).remove("newpor").remove("newlast").apply()
+                startService(Intent(this, NotifService::class.java))
+            }
+        } catch (e: Exception) { }
     }
 
     override fun onPause() {

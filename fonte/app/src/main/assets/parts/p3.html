@@ -32,7 +32,7 @@ function $(i){return document.getElementById(i)}
 function el(t,h){var e=document.createElement(t);if(h!==undefined)e.textContent=h;return e}
 var tot={esc:0,tor:0,tit:0,vol:0};DAYS.forEach(function(d){for(var g in tot)tot[g]+=cnt(d,g)});
 var all=cars.length;
-var k=$('kpis');[[all,'carros na lista'],[tot.esc,'ORE 3 Escolar'],[tot.tor,'Torino'],[tot.tit,'Titar'],[tot.vol,'Volare']].forEach(function(x){var d=el('div');d.className='kpi';var b=el('b',x[0]);var s=el('span',x[1]);d.appendChild(b);d.appendChild(s);k.appendChild(d)});
+var k=$('kpis');k.style.display='none';[[all,'carros na lista'],[tot.esc,'ORE 3 Escolar'],[tot.tor,'Torino'],[tot.tit,'Titar'],[tot.vol,'Volare']].forEach(function(x){var d=el('div');d.className='kpi';var b=el('b',x[0]);var s=el('span',x[1]);d.appendChild(b);d.appendChild(s);k.appendChild(d)});
 var now=new Date();var hoje=('0'+now.getDate()).slice(-2)+'/'+('0'+(now.getMonth()+1)).slice(-2);
 var t=$('tdias');var h='<tr><th>Dia</th><th>Escolar</th><th>Torino</th><th>Titar</th><th>Volare</th><th>Total</th></tr>';
 DAYS.forEach(function(d){var e=cnt(d,'esc'),a=cnt(d,'tor'),b=cnt(d,'tit'),v=cnt(d,'vol');h+='<tr class="dia'+(d==hoje?' hoje':'')+'" data-d="'+d+'"><td><b>'+d+'</b> <span class="mut">'+WD[d]+(d==hoje?' · hoje':'')+'</span></td><td>'+e+(d=='08/12'&&!SEQ?'*':'')+'</td><td>'+a+'</td><td>'+b+'</td><td>'+v+'</td><td><b>'+(e+a+b+v)+'</b></td></tr>'});
@@ -47,7 +47,7 @@ function draw(){
 Array.prototype.forEach.call(fgEl.children,function(b){b.classList.toggle('on',b.getAttribute('data-g')==fg)});
 var sn=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};var q=$('fq').value.trim().toLowerCase();var dd=fd.value;
 var list=cars.filter(function(c){return(fg=='all'||c.g==fg)&&(dd=='all'||c.dia==dd)&&(!q||sn((c.vv+' '+String(c.vv).replace(/^VV0*/i,'')+' '+c.ov+' '+c.cli+' '+c.obs+' '+(c.modelo||'')+' '+(c.plat||'')+' '+(GN[c.g]||'')+' linha '+c.linha+' '+c.dia)).indexOf(sn(q))>=0)});
-$('cnt').textContent=list.length+' carro'+(list.length==1?'':'s');
+var nn=list.length+' carro'+(list.length==1?'':'s');var pr=[];if(fg!='all')pr.push(GN[fg]);if(dd!='all')pr.push(dd);if(q)pr.push('busca “'+q+'”');$('fth').textContent=(pr.length?pr.join(' · '):'Todos os carros')+' · '+nn;$('cnt').style.display='none';var fnE=$('fnote'),dn1=$('dnote'),dn2=$('dnote2');if(fnE)fnE.style.display=SEQ?'none':'';if(dn2)dn2.style.display=SEQ?'none':'';if(dn1&&!SEQ)dn1.textContent='Contagem feita lendo as 3 listas fotografadas (Escolar, Torino, Volare). Toque num dia para ver os carros.';
 var box=$('cars');box.textContent='';
 list.forEach(function(c){var d=el('div');d.className='car g-'+c.g;var b=el('b',c.vv);var r=el('div',c.dia+' · linha '+c.linha);r.className='r';var s=el('div',c.cli+' · OV '+c.ov+(c.obs?' · '+c.obs:''));s.className='c';d.appendChild(b);d.appendChild(r);d.appendChild(s);box.appendChild(d)});
 }

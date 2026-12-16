@@ -1,7 +1,7 @@
 {
- "code": 317,
- "version": "13.20",
- "notas": "13.20: Montagem com cabeçalho em trilha curta, contagem de carros de hoje, um só selo de pendente, sem selo já adicionado, projeto técnico com só botão ou lista, números sem casas quebradas",
+ "code": 320,
+ "version": "13.23",
+ "notas": "13.23: notificação única do aplicativo (mesmo ID), com bolinha verde e quantidade de avisos novos; toque abre em Avisos do setor; bolinhas por setor e montador que apagam ao ver. Inclui as melhorias da 13.21 (nome real do supervisor, Início sem repetir a barra, Carros/Dia a dia, ferramentas de auditoria) e Montagem 13.20",
  "tamanho_mb": 44.7,
  "data": "16/12/2026"
 }

@@ -47,6 +47,12 @@ if(msg)root.appendChild(mk('div','✓ '+msg,'padding:12px 14px;margin:0 0 10px;b
 lstBox=mk('div');root.appendChild(lstBox);paintList();
 var tl=mk('details',null,'margin:18px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px');tl.appendChild(mk('summary','Mais ferramentas','font-size:16px;font-weight:700;min-height:52px;display:flex;align-items:center;cursor:pointer;color:var(--mut)'));
 tl.appendChild(toolBtn('Importar lista de materiais','PDF, Word, Excel, texto, CSV, ZIP ou foto',openImp));
+function tl2(a,b,k,fn){tl.appendChild(toolBtn(a,b,function(){var T=window.S343tools;if(!T||!T[k]){paintHome();return}fn(T)}))}
+tl2('🔎 Auditar materiais','Procura nomes, códigos e bancadas para conferir','auditar',function(T){T.auditar()});
+tl2('🤖 Auditar e corrigir com IA','Sugere correções; você escolhe o que aplicar','auditarIA',function(T){T.auditarIA()});
+tl2('📚 Regras da IA','Ensine o sistema a corrigir sempre do mesmo jeito','regras',function(T){T.regras()});
+tl2('⬇️ Exportar lista (CSV)','Baixa os materiais em planilha','csv',function(T){T.csv()});
+tl2('↩️ Restaurar itens removidos','Traz de volta os últimos itens removidos','restaurar',function(T){var n=T.restaurar();flash(n?n+' item(ns) restaurado(s).':'Nenhum item para restaurar.');paintHome()});
 root.appendChild(tl)}
 function toolBtn(a,b,fn){var x=mk('button',null,'width:100%;text-align:left;min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:0 0 10px;padding:10px 14px');x.type='button';x.className='mx-btn';x.appendChild(mk('div',a,'font-size:16.5px;font-weight:800'));x.appendChild(mk('div',b,'font-size:13px;color:var(--mut);margin-top:2px;font-weight:500'));x.addEventListener('click',fn);return x}
 function paintList(){chipCounts();if(!lstBox)return;lstBox.textContent='';var L=items();
@@ -181,6 +187,7 @@ window.dispatchEvent(new Event('s343pre'));window.dispatchEvent(new Event('s343m
 if(F.edit)root.appendChild(bigBtn('Cancelar',function(){F=null;paintHome()},false,'width:100%;min-height:46px;margin-top:12px;font-size:15px;border-color:var(--line);color:var(--mut)'));else if(F.nome||F.cod||F.qtd||F.prat)root.appendChild(bigBtn('Descartar rascunho',function(){F=null;clearDraft();paintHome()},false,'width:100%;min-height:46px;margin-top:12px;font-size:15px;border-color:var(--line);color:var(--mut)'))}
 /* ---------------- ligacoes com o resto do app ---------------- */
 var origEdit=window.S343edit,origNew=window.S343newConj;
+window.S343matHome=function(){goMeus();paintHome()};
 window.S343edit=function(kind,x,fo){if(kind=='conj'){var c=jr(CK,[]).filter(function(z){return z.id==x})[0];goMeus();if(c){openConj(c);if(fo){F.step=3;paintConj()}}return}
 if(kind=='mat'&&x){goMeus();var m=jr(MK,[]).filter(function(z){return nz(z.nome)==nz(x.nome)&&nz(z.cod)==nz(x.cod)})[0];if(m)openMat(m);else if(origEdit)origEdit(kind,x,fo);return}
 if(origEdit)return origEdit(kind,x,fo)};

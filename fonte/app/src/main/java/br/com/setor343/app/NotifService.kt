@@ -28,24 +28,14 @@ class NotifService : Service() {
         nm.createNotificationChannel(NotificationChannel(CH_SV, "Recebendo avisos", NotificationManager.IMPORTANCE_MIN))
     }
 
-    private fun pi(): PendingIntent {
+    private fun pi(home: Boolean = false): PendingIntent {
         val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        if (home) i.putExtra("home", true)
         return PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    private fun piPor(id: Int, por: String): PendingIntent {
-        val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("por", por)
-        return PendingIntent.getActivity(this, 100 + id, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    }
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val n = Notification.Builder(this, CH_SV)
-            .setSmallIcon(android.R.drawable.stat_notify_sync)
-            .setContentTitle("Setor AZ")
-            .setContentText(if (getSharedPreferences("s343", MODE_PRIVATE).getBoolean("pckeep", false)) "Conectado ao computador" else "Recebendo avisos do setor")
-            .setContentIntent(pi())
-            .setOngoing(true)
-            .build()
+        val n = montaNotif()
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
@@ -100,6 +90,11 @@ class NotifService : Service() {
         // Cada aparelho so recebe avisos do(s) proprio(s) setor(es); sem setor cadastrado, nao notifica.
         val setores = (p.getString("setores", "") ?: "").split(",").filter { it.isNotEmpty() }
         if (setores.isEmpty()) return true
+        // App aberto: o usuario esta vendo os avisos; zera o contador e volta a notificacao discreta.
+        if (MainActivity.visible && p.getInt("newcnt", 0) != 0) {
+            p.edit().putInt("newcnt", 0).remove("newpor").remove("newlast").apply()
+            atualizaNotif()
+        }
         val fSetor = "&setor=in.(" + setores.joinToString(",") + ")"
         val last = p.getLong("last", -1L)
         if (last < 0) {
@@ -121,6 +116,10 @@ class NotifService : Service() {
         val me = p.getString("name", "") ?: ""
         val fmt = SimpleDateFormat("dd/MM HH:mm", Locale("pt", "BR"))
         var mx = last
+        var novos = 0
+        var ultTitulo = ""
+        var ultTexto = ""
+        val pors = LinkedHashSet<String>(p.getStringSet("newpor", emptySet()) ?: emptySet())
         for (i in 0 until a.length()) {
             val o = a.getJSONObject(i)
             val id = o.getLong("id")
@@ -141,23 +140,54 @@ class NotifService : Service() {
                 title = "Carros prontos · $por"
                 text = o.optString("qtd") + " " + g + " prontos · dia " + o.optString("dia") + " · " + quando
             }
-            notifyAviso(id.toInt(), title, text, por)
+            novos++
+            ultTitulo = title
+            ultTexto = text
+            if (por.isNotEmpty()) pors.add(por)
         }
-        p.edit().putLong("last", mx).apply()
+        val total = p.getInt("newcnt", 0) + novos
+        val ed = p.edit().putLong("last", mx)
+        if (novos > 0) ed.putInt("newcnt", total).putStringSet("newpor", pors).putString("newlast", "Último: $ultTitulo — $ultTexto")
+        ed.apply()
+        if (novos > 0) atualizaNotif(ultTitulo, ultTexto)
         return true
     }
 
-    private fun notifyAviso(id: Int, title: String, text: String, por: String) {
-        val n = Notification.Builder(this, CH_AV)
+    // A unica notificacao do app (a mesma do servico, ID fixo = 1): sem avisos novos fica discreta
+    // (canal silencioso); com avisos novos vira a janela verde com a quantidade, atualizada no lugar.
+    private fun montaNotif(ultTitulo: String = "", ultTexto: String = ""): Notification {
+        val p = getSharedPreferences("s343", MODE_PRIVATE)
+        val total = p.getInt("newcnt", 0)
+        if (total <= 0) {
+            return Notification.Builder(this, CH_SV)
+                .setSmallIcon(android.R.drawable.stat_notify_sync)
+                .setContentTitle("Setor AZ")
+                .setContentText(if (p.getBoolean("pckeep", false)) "Conectado ao computador" else "Recebendo avisos do setor")
+                .setContentIntent(pi())
+                .setOngoing(true)
+                .build()
+        }
+        val pors = p.getStringSet("newpor", emptySet()) ?: emptySet()
+        val titulo = if (total == 1) "1 aviso novo no setor" else "$total avisos novos no setor"
+        val ult = p.getString("newlast", "") ?: ""
+        val resumo = if (ultTitulo.isNotEmpty()) "Último: $ultTitulo — $ultTexto" else ult
+        val quem = if (pors.isEmpty()) "" else "De: " + pors.joinToString(", ") + "\n"
+        return Notification.Builder(this, CH_AV)
             .setSmallIcon(android.R.drawable.stat_notify_chat)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text))
-            .setAutoCancel(true)
-            .setContentIntent(piPor(id, por))
+            .setColor(0xFF22C55E.toInt())
+            .setContentTitle(titulo)
+            .setContentText(resumo)
+            .setStyle(Notification.BigTextStyle().bigText(quem + resumo))
+            .setNumber(total)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(pi(true))
+            .setOngoing(true)
             .build()
+    }
+
+    private fun atualizaNotif(ultTitulo: String = "", ultTexto: String = "") {
         try {
-            getSystemService(NotificationManager::class.java).notify(1000 + id, n)
+            getSystemService(NotificationManager::class.java).notify(NOTIF_ID, montaNotif(ultTitulo, ultTexto))
         } catch (e: Exception) { }
     }
 
@@ -170,5 +200,6 @@ class NotifService : Service() {
     companion object {
         const val CH_AV = "avisos"
         const val CH_SV = "servico"
+        const val NOTIF_ID = 1
     }
 }
