@@ -1,7 +1,7 @@
 {
- "code": 306,
- "version": "13.9",
- "notas": "13.9: aviso de atualização aparece só 1 vez por dia, com botão Já atualizei; saudação sem o cargo",
+ "code": 307,
+ "version": "13.10",
+ "notas": "13.10: histórico agrupa pelo dia do carro (não pela hora do envio); contador Hoje conta os carros do dia",
  "tamanho_mb": 44.6,
  "data": "16/12/2026"
 }
