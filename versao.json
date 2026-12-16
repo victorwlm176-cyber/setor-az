@@ -1,7 +1,7 @@
 {
- "code": 309,
- "version": "13.12",
- "notas": "13.12: guia Materiais redesenhada (busca grande, Novo conjunto/Novo material, formulario em passos, opcoes avancadas, mais ferramentas). Mesmas funcoes e formato de dados.",
+ "code": 310,
+ "version": "13.13",
+ "notas": "13.13: guia Materiais sem tela antiga: par/unidade, outros codigos e codigo por cliente agora na interface nova. Mesmos dados.",
  "tamanho_mb": 44.7,
  "data": "16/12/2026"
 }
