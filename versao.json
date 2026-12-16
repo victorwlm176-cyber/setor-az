@@ -1,7 +1,7 @@
 {
- "code": 303,
- "version": "13.6",
- "notas": "13.6: selo do topo do card mostra 'Material em falta' em vez de 'Completo' quando falta material",
+ "code": 304,
+ "version": "13.7",
+ "notas": "13.7: aviso de material em falta agora é só um ícone ⚠ amarelo no canto direito",
  "tamanho_mb": 44.6,
  "data": "16/12/2026"
 }
