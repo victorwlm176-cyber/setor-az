@@ -1,7 +1,7 @@
 {
- "code": 316,
- "version": "13.19",
- "notas": "13.19: Meu dia mais enxuto (cabeçalho único, tipo filtra e mostra total filtrado, contador de hoje uma vez, destino segue a escolha), Faltou material? com Enviar aviso e rótulo Enviar com detalhes/Só observação, anexar projeto sem apagar anexos, textos antigos de dúvida removidos. Corrige 13.18 que levava arquivos de backup",
+ "code": 317,
+ "version": "13.20",
+ "notas": "13.20: Montagem com cabeçalho em trilha curta, contagem de carros de hoje, um só selo de pendente, sem selo já adicionado, projeto técnico com só botão ou lista, números sem casas quebradas",
  "tamanho_mb": 44.7,
  "data": "16/12/2026"
 }
