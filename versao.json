@@ -1,7 +1,7 @@
 {
- "code": 305,
- "version": "13.8",
- "notas": "13.8: aviso de falta aceita até 10 projetos; rascunhos de todas as guias ficam guardados até enviar",
+ "code": 306,
+ "version": "13.9",
+ "notas": "13.9: aviso de atualização aparece só 1 vez por dia, com botão Já atualizei; saudação sem o cargo",
  "tamanho_mb": 44.6,
  "data": "16/12/2026"
 }

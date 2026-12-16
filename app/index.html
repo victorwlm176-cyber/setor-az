@@ -638,7 +638,7 @@ if(nb){nb.textContent=lead?'Avisos do setor':'Produção';if(lead)nav.insertBefo
 var tp=tl.querySelector('[data-t="prod"]'),tmo=tl.querySelector('[data-t="mont"]');
 if(tp){var bb=tp.querySelector('b'),sp=tp.querySelector('span');if(bb)bb.textContent=lead?'Avisos do setor':'Produção';if(sp)sp.textContent=lead?'Tudo o que os montadores enviaram':'Carros prontos e faltas';tp.classList.toggle('big',lead);if(lead)tl.insertBefore(tp,tl.firstChild);else tl.insertBefore(tp,tmo.nextSibling)}
 window.dispatchEvent(new Event('s343role'))}
-function enter(a){setS({n:a.n,r:a.r});applyRole(a.r,a.n);lock.style.display='none';$('sair').style.display='';var hi=$('hi');if(hi)hi.textContent=hi.textContent.replace(/,\s.*$/,', '+(a.r=='Supervisor'?'Célio':(a.d||a.n))+' · '+a.r);window.scrollTo(0,0)}
+function enter(a){setS({n:a.n,r:a.r});applyRole(a.r,a.n);lock.style.display='none';$('sair').style.display='';var hi=$('hi');if(hi)hi.textContent=hi.textContent.replace(/,\s.*$/,', '+(a.r=='Supervisor'?'Célio':(a.d||a.n)));window.scrollTo(0,0)}
 function vRole(){
 if(window.S343entry&&!window.S343dev()){hideAll();window.S343entry();return}
 hideAll();lt.textContent='Quem vai entrar?';ls.textContent='Escolha sua função para entrar.';lr.style.display='';
@@ -14264,15 +14264,18 @@ window.S343updResult=function(code,ver,notas){try{
  if(!(code>mine()))return;
  var sk=null;try{sk=JSON.parse(localStorage.getItem(KD)||'null')}catch(e){}
  if(sk&&sk.c==code&&Date.now()-sk.t<86400000)return;
+ var sh=null;try{sh=JSON.parse(localStorage.getItem('s343updshown')||'null')}catch(e){}
+ if(sh&&sh.c==code&&Date.now()-sh.t<86400000)return;try{localStorage.setItem('s343updshown',JSON.stringify({c:code,t:Date.now()}))}catch(e){}
  var b=mk('div',null,'position:fixed;left:10px;right:10px;top:10px;z-index:9000;background:#1d4ed8;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:inherit');b.id='s343updbar';
  b.appendChild(mk('div','🔄 Nova versão '+(ver||'')+' disponível','font-weight:800;font-size:16px'));
- b.appendChild(mk('div','Instalada neste celular: '+minev()+' · Nova: '+(ver||''),'font-size:12.5px;margin-top:4px;opacity:.9'));
+ b.appendChild(mk('div','Instalada neste celular: '+(minev()||('código '+mine()))+' · Nova: '+(ver||''),'font-size:12.5px;margin-top:4px;opacity:.9'));
  if(notas)b.appendChild(mk('div',notas,'font-size:13.5px;margin-top:4px;opacity:.95'));
  b.appendChild(mk('div','Toque em Atualizar, abra o arquivo baixado e confirme a instalação. Seus dados continuam.','font-size:12.5px;margin-top:6px;opacity:.9'));
  var r=mk('div',null,'display:flex;gap:8px;margin-top:10px');
  var a=mk('button','Atualizar','flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;color:#1d4ed8;font:inherit;font-weight:800;font-size:16px');a.type='button';a.onclick=function(){try{BR.openUpdate()}catch(e){}};
  var d=mk('button','Depois','min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.6);border-radius:12px;background:none;color:#fff;font:inherit;font-size:15px');d.type='button';d.onclick=function(){try{localStorage.setItem(KD,JSON.stringify({c:code,t:Date.now()}))}catch(e){}b.remove()};
- r.appendChild(a);r.appendChild(d);b.appendChild(r);document.body.appendChild(b)}catch(e){}};
+ var j=mk('button','Já atualizei','min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.6);border-radius:12px;background:none;color:#fff;font:inherit;font-size:14px');j.type='button';j.onclick=function(){try{localStorage.setItem(KD,JSON.stringify({c:code,t:9e15}))}catch(e){}b.remove()};
+ r.appendChild(a);r.appendChild(j);r.appendChild(d);b.appendChild(r);document.body.appendChild(b)}catch(e){}};
 function chk(){if(Date.now()-last<600000)return;last=Date.now();try{BR.checkUpdate()}catch(e){}}
 setTimeout(chk,4000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(chk,1500)});setInterval(chk,3600000);
 })();

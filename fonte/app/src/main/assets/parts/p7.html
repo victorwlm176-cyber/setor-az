@@ -19,7 +19,7 @@ if(nb){nb.textContent=lead?'Avisos do setor':'Produção';if(lead)nav.insertBefo
 var tp=tl.querySelector('[data-t="prod"]'),tmo=tl.querySelector('[data-t="mont"]');
 if(tp){var bb=tp.querySelector('b'),sp=tp.querySelector('span');if(bb)bb.textContent=lead?'Avisos do setor':'Produção';if(sp)sp.textContent=lead?'Tudo o que os montadores enviaram':'Carros prontos e faltas';tp.classList.toggle('big',lead);if(lead)tl.insertBefore(tp,tl.firstChild);else tl.insertBefore(tp,tmo.nextSibling)}
 window.dispatchEvent(new Event('s343role'))}
-function enter(a){setS({n:a.n,r:a.r});applyRole(a.r,a.n);lock.style.display='none';$('sair').style.display='';var hi=$('hi');if(hi)hi.textContent=hi.textContent.replace(/,\s.*$/,', '+(a.r=='Supervisor'?'Célio':(a.d||a.n))+' · '+a.r);window.scrollTo(0,0)}
+function enter(a){setS({n:a.n,r:a.r});applyRole(a.r,a.n);lock.style.display='none';$('sair').style.display='';var hi=$('hi');if(hi)hi.textContent=hi.textContent.replace(/,\s.*$/,', '+(a.r=='Supervisor'?'Célio':(a.d||a.n)));window.scrollTo(0,0)}
 function vRole(){
 if(window.S343entry&&!window.S343dev()){hideAll();window.S343entry();return}
 hideAll();lt.textContent='Quem vai entrar?';ls.textContent='Escolha sua função para entrar.';lr.style.display='';
