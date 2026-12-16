@@ -104,7 +104,7 @@ var b=a.filter(function(x){if((x.net||(x.sent==1&&/^s\d+$/.test(String(x.id||'')
 var have={};b.forEach(function(x){have[key(x)]=1});
 s.forEach(function(x){if(/^montador$/i.test(String(x.por||'').trim()))return;var k=key(x);if(have[k]||prq[k])return;if(EDT[k]&&Date.now()-EDT[k]<180000)return;have[k]=1;changed=true;var own=nz(x.por)==nz(u);b.push({id:'s'+x.id,nome:x.nome,cod:x.cod||'',qtd:x.qtd||'',prat:x.prat||'',por:x.por,ts:x.ts||0,net:own?0:1,sent:own?1:0})});
 if(changed){jw(b);if(RF)RF()}})['catch'](function(){busy=false})}
-window.addEventListener('s343pre',function(){if(RF)RF()});window.addEventListener('s343conj',function(){if(RF)RF()});setInterval(sync,9000);setTimeout(sync,2500);window.addEventListener('s343role',function(){setTimeout(sync,600)});window.addEventListener('s343setor',function(){setTimeout(sync,600)});
+window.addEventListener('s343pre',function(){if(RF)RF()});window.addEventListener('s343conj',function(){if(RF)RF()});setInterval(sync,9000);setTimeout(sync,2500);window.addEventListener('online',function(){setTimeout(sync,300)});window.addEventListener('s343role',function(){setTimeout(sync,600)});window.addEventListener('s343setor',function(){setTimeout(sync,600)});
 var q='',open=true;
 function user(){return(window.S343U&&window.S343U.n)||''}
 function sset(){return window.S343getSetor?window.S343getSetor():null}

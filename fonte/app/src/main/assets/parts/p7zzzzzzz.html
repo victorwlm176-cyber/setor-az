@@ -1,0 +1,10 @@
+/* Produção: um único "Organizar por Nome/Data" no topo da guia (vale para todos os grupos de carro). */
+(function(){
+var sec=document.getElementById('meu');if(!sec)return;
+function jrk(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}}
+var box=document.createElement('div');box.id='s343ord';box.style.cssText='display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:6px 2px 2px;font-size:12.5px;color:#8a94a3';
+function paint(){box.textContent='';var m=jrk('s343sortm'),cur=m['*']||'nome';var l=document.createElement('span');l.textContent='Organizar por:';box.appendChild(l);
+[['nome','Nome'],['data','Data']].forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[1];b.style.cssText='font:inherit;font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);cursor:pointer;background:'+(cur==o[0]?'var(--acc)':'transparent')+';color:'+(cur==o[0]?'#fff':'inherit');b.addEventListener('click',function(){var x=jrk('s343sortm');x['*']=o[0];try{localStorage.setItem('s343sortm',JSON.stringify(x))}catch(e){}paint();window.dispatchEvent(new Event('s343mat'))});box.appendChild(b)})}
+function place(){if(box.parentNode===sec)return;var ref=document.getElementById('mdias');if(ref&&ref.parentNode===sec)sec.insertBefore(box,ref.nextSibling);else sec.insertBefore(box,sec.firstChild)}
+paint();place();setInterval(place,2000);
+})();
