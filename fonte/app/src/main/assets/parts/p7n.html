@@ -440,10 +440,10 @@ var t=mk('div',null,'flex:1;min-width:0');t.appendChild(mk('div',x.nome||'Projet
 r.appendChild(mk('div',on?'☑':'☐','flex:none;font-size:26px;color:'+(on?'#2563eb':'inherit')));
 r.addEventListener('click',function(){var i=idx(x);if(i>=0){SELN.splice(i,1);msg.textContent=''}else{if(SELN.length>=max){msg.textContent='Limite de '+max+' projetos. Desmarque um para escolher outro.';return}SELN.push({id:x.id,nome:x.nome||'Projeto'});msg.textContent=''}paint()});lst.appendChild(r)})}
 o.appendChild(b);o.addEventListener('click',function(e){if(e.target==o)o.remove()});document.body.appendChild(o);paint();load().then(paint)}
-window.S343attachN=function(get,set,max){max=max||4;var w=mk('div',null,'margin:8px 0');
+window.S343attachN=function(get,set,max,lbl){max=max||4;lbl=lbl||'Projetos neste conjunto';var w=mk('div',null,'margin:8px 0');
 function paint(){w.textContent='';var l=(get()||[]).filter(function(v){return v&&v.id}).slice(0,max);
 w.appendChild(btn(l.length?'📎 Escolher projetos ('+l.length+'/'+max+')':'📎 Inserir projeto',function(){pickerN(l,max,function(n){set(n);paint()})},false,'width:100%;padding:12px 14px;font-size:14px;font-weight:700'));
-if(l.length){var bx=mk('div',null,'margin-top:8px;padding:8px;border-radius:14px;border:1.5px dashed var(--line);display:flex;flex-direction:column;gap:6px');bx.appendChild(mk('div','Projetos neste conjunto · '+l.length+' de '+max,'font-size:12.5px;font-weight:700;opacity:.75'));
+if(l.length){var bx=mk('div',null,'margin-top:8px;padding:8px;border-radius:14px;border:1.5px dashed var(--line);display:flex;flex-direction:column;gap:6px');bx.appendChild(mk('div',lbl+' · '+l.length+' de '+max,'font-size:12.5px;font-weight:700;opacity:.75'));
 l.forEach(function(v,i){var r=mk('div',null,'display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;background:var(--card);border:1px solid var(--line)');
 var im=mk('img',null,'width:48px;height:48px;object-fit:cover;border-radius:9px;cursor:pointer;background:rgba(128,128,128,.15);flex:none');lazyImg(im,v.id);im.addEventListener('click',function(){overlay(v.id)});r.appendChild(im);
 r.appendChild(mk('span',window.S343pname(v)||'Projeto','font-size:13.5px;font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere'));

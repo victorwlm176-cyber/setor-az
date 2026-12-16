@@ -1,0 +1,35 @@
+/* ---------- Rascunhos: o que o usuario esta digitando fica guardado ao trocar de guia, bloquear a tela ou fechar o app ---------- */
+(function(){
+var KEY='s343draftv1',MAXAGE=7*864e5,seen=new WeakMap(),timer=null;
+function ld(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o=='object'?o:{}}catch(e){return{}}}
+function sv(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function ok(f){if(!f||!f.tagName)return false;var t=f.tagName;if(t!='INPUT'&&t!='TEXTAREA'&&t!='SELECT')return false;
+var ty=(f.type||'').toLowerCase();if(/^(password|file|hidden|button|submit|reset|image|checkbox|radio|range|color)$/.test(ty))return false;
+if(f.hasAttribute('data-nodraft')||f.readOnly)return false;return !!f.closest('section')}
+function sg(f){var s=f.getAttribute('data-draft')||f.id||f.name||f.placeholder||f.getAttribute('aria-label')||'';
+if(!s){var p=f.previousElementSibling;s=((p&&p.textContent)||'').trim().slice(0,40)}return f.tagName+':'+s}
+function kf(f){var sec=f.closest('section'),sid=sec.id||'?',sig=sg(f),n=0,all=sec.querySelectorAll(f.tagName.toLowerCase());
+for(var i=0;i<all.length;i++){if(all[i]===f)break;if(ok(all[i])&&sg(all[i])==sig)n++}return sid+'|'+sig+'|'+n}
+function put(f){var k=kf(f),o=ld(),v=f.value,m=seen.get(f);
+if(f.tagName=='SELECT'){if(m&&v===m.init){delete o[k]}else o[k]={v:v,t:Date.now()}}
+else{if(v==='')delete o[k];else o[k]={v:v,t:Date.now()}}sv(o)}
+function reg(f){if(seen.has(f))return;var m={init:f.value,touched:false,done:false};seen.set(f,m);tryRestore(f,m)}
+function tryRestore(f,m){if(m.done||m.touched)return;var o=ld(),d=o[kf(f)];if(!d)return;
+if(Date.now()-(d.t||0)>MAXAGE)return;
+if(f.tagName=='SELECT'){if(f.value!==m.init)return;f.value=d.v;if(f.value!==d.v)return}
+else{if(f.value!=='')return;f.value=d.v}
+m.done=true;m.rest=true;try{f.dispatchEvent(new Event(f.tagName=='SELECT'?'change':'input',{bubbles:true}))}catch(e){}}
+function scan(){var fs=document.querySelectorAll('section input,section textarea,section select');
+for(var i=0;i<fs.length;i++){var f=fs[i];if(!ok(f))continue;var m=seen.get(f);if(!m)reg(f);else tryRestore(f,m)}}
+function sync(){var fs=document.querySelectorAll('section input,section textarea,section select');
+for(var i=0;i<fs.length;i++){var f=fs[i],m=seen.get(f);if(!m||!ok(f))continue;if(m.touched||m.rest){if(document.activeElement===f)continue;put(f)}}}
+function onEv(e){var f=e.target;if(!ok(f))return;var m=seen.get(f);if(!m){m={init:f.value,touched:false,done:false};seen.set(f,m)}
+if(e.isTrusted===false&&!m.touched)return;m.touched=true;put(f)}
+document.addEventListener('input',onEv,true);document.addEventListener('change',onEv,true);
+function later(){clearTimeout(timer);timer=setTimeout(scan,120)}
+try{new MutationObserver(later).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(e){}
+setInterval(function(){scan();sync()},1500);
+document.addEventListener('visibilitychange',function(){if(document.hidden)sync()});window.addEventListener('pagehide',sync);
+window.S343draftClear=function(){try{localStorage.removeItem(KEY)}catch(e){}};
+setTimeout(scan,600);
+})();

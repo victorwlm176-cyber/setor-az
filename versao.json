@@ -1,7 +1,7 @@
 {
- "code": 304,
- "version": "13.7",
- "notas": "13.7: aviso de material em falta agora é só um ícone ⚠ amarelo no canto direito",
+ "code": 305,
+ "version": "13.8",
+ "notas": "13.8: aviso de falta aceita até 10 projetos; rascunhos de todas as guias ficam guardados até enviar",
  "tamanho_mb": 44.6,
  "data": "16/12/2026"
 }
