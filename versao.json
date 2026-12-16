@@ -1,7 +1,7 @@
 {
- "code": 314,
- "version": "13.17",
- "notas": "13.17: Organizar por unico no topo da Producao; falta de material acionavel so em Avisos (Confirmar entrega), resumo nos demais; conjunto do servidor entra sozinho na Producao; reenvio ao voltar a internet; ajustes de rascunho/duplicado.",
+ "code": 315,
+ "version": "13.18",
+ "notas": "13.18: Líder (histórico só dias anteriores, total único por montador), Supervisor (um cartão por setor, carros só do dia com seletor de dia, sem nome fixo), cartão de prontos agrupados sem repetição, bolinha de novidade na barra inferior",
  "tamanho_mb": 44.7,
  "data": "16/12/2026"
 }

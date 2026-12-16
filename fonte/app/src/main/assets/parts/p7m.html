@@ -28,7 +28,7 @@ var day=null,dayVis=false;
 function endDay(){if(day)day.style.display=(!L2||dayVis)?'':'none'}
 hr.items.forEach(function(n){if(n===hint||n===rb||n.nodeType!=1)return;
 if(n.tagName=='H3'){endDay();day=n;dayVis=false;return}
-if(n.classList.contains('car')){bind(n);var hide=L2&&rm.indexOf(key(n))>=0;n.style.display=hide?'none':'';if(!hide)dayVis=true}});
+if(n.classList.contains('car')){bind(n);var hide=L2&&rm.indexOf(key(n))>=0;n.style.display=hide?'none':'';if(!hide)dayVis=true}else dayVis=true});
 endDay()}
 }finally{busy=false}}
 if(box){new MutationObserver(function(){setTimeout(apply,0)}).observe(box,{childList:true,subtree:true})}
