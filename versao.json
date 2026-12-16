@@ -1,7 +1,7 @@
 {
- "code": 308,
- "version": "13.11",
- "notas": "13.11: mensagens por setor (coluna setor nos avisos, leitura e notificação filtradas por setor, sem teto global de 2.500)",
- "tamanho_mb": 44.6,
+ "code": 309,
+ "version": "13.12",
+ "notas": "13.12: guia Materiais redesenhada (busca grande, Novo conjunto/Novo material, formulario em passos, opcoes avancadas, mais ferramentas). Mesmas funcoes e formato de dados.",
+ "tamanho_mb": 44.7,
  "data": "16/12/2026"
 }
