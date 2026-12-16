@@ -280,6 +280,14 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun setSetores(csv: String) {
+            val p = getSharedPreferences("s343", MODE_PRIVATE)
+            val novo = csv.split(",").map { it.trim().replace(Regex("[^A-Za-z0-9._-]"), "") }.filter { it.isNotEmpty() }.distinct().sorted().joinToString(",")
+            val velho = p.getString("setores", "") ?: ""
+            if (novo != velho) p.edit().putString("setores", novo).remove("last").apply()
+        }
+
+        @JavascriptInterface
         fun saveFile(name: String, b64: String): String {
             return try {
                 val bytes = Base64.decode(b64, Base64.DEFAULT)

@@ -97,9 +97,13 @@ class NotifService : Service() {
             }
             return false
         }
+        // Cada aparelho so recebe avisos do(s) proprio(s) setor(es); sem setor cadastrado, nao notifica.
+        val setores = (p.getString("setores", "") ?: "").split(",").filter { it.isNotEmpty() }
+        if (setores.isEmpty()) return true
+        val fSetor = "&setor=in.(" + setores.joinToString(",") + ")"
         val last = p.getLong("last", -1L)
         if (last < 0) {
-            val r = Supa.call("GET", "/rest/v1/avisos?select=id&order=id.desc&limit=1", "")
+            val r = Supa.call("GET", "/rest/v1/avisos?select=id$fSetor&order=id.desc&limit=1", "")
             if (r.first != 200) return true
             val a = JSONArray(r.second)
             val base = if (a.length() > 0) a.getJSONObject(0).getLong("id") else 0L
@@ -108,7 +112,7 @@ class NotifService : Service() {
         }
         val r = Supa.call(
             "GET",
-            "/rest/v1/avisos?select=id,tipo,por,dia,g,qtd,mat,cod,ts&id=gt.$last&order=id.asc&limit=50",
+            "/rest/v1/avisos?select=id,tipo,por,dia,g,qtd,mat,cod,ts&id=gt.$last$fSetor&order=id.asc&limit=50",
             ""
         )
         if (r.first != 200) return true

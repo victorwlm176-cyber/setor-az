@@ -1,7 +1,7 @@
 {
- "code": 307,
- "version": "13.10",
- "notas": "13.10: histórico agrupa pelo dia do carro (não pela hora do envio); contador Hoje conta os carros do dia",
+ "code": 308,
+ "version": "13.11",
+ "notas": "13.11: mensagens por setor (coluna setor nos avisos, leitura e notificação filtradas por setor, sem teto global de 2.500)",
  "tamanho_mb": 44.6,
  "data": "16/12/2026"
 }
