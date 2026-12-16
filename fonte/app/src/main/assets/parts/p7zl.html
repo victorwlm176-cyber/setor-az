@@ -76,7 +76,7 @@ function paint(){var on=cf[key]===undefined?def:cf[key];b.style.background=on?'v
 var DG=['delBtn','delDbl','delHold','delSwipe'];PT[key]=paint;b.addEventListener('click',function(){var nv=!(cf[key]===undefined?def:cf[key]);cf[key]=nv;if(nv&&DG.indexOf(key)>=0)DG.forEach(function(o){if(o!=key){cf[o]=false;if(PT[o])PT[o]()}});W('s343cfg',cf);theme();paint()});paint();d.appendChild(b);return d}
 c.appendChild(tog('Rolagem e animações suaves','Ao tocar numa guia da barra de baixo, o conteúdo desliza suavemente (como no arrastar). Desligada por padrão. A rolagem com o dedo é do Android e não muda.','suave',false));
 c.appendChild(tog('Arrastar a tela para trocar de guia','Deslize o dedo para a esquerda ou a direita para ir à próxima guia ou voltar, com passagem suave. Não age em listas que rolam para o lado, nas notificações nem em campos de texto.','troca',false));
-c.appendChild(tog('Editar com dois toques','Em Meus materiais, dois toques rápidos sobre um material ou conjunto abrem a edição. Ligado por padrão.','edDbl',true));
+c.appendChild(tog('Editar com dois toques','Na guia Materiais, dois toques rápidos sobre um item abrem a edição. Ligado por padrão.','edDbl',true));
 c.appendChild(mk('h3','🗑️ Como apagar itens','font-size:15px;margin:14px 0 2px'));c.appendChild(mk('div','Vale para qualquer item que tenha o botão Remover ou Excluir (materiais, conjuntos, projetos enviados, pedidos etc.). Itens que já usam dois toques para editar continuam editando.','font-size:12.5px;opacity:.7'));
 c.appendChild(tog('Botão Remover/Excluir','Mostra o botão em cada item. Só um modo de apagar fica ativo: ao ligar este, os outros desligam.','delBtn',true));
 c.appendChild(tog('Apagar com dois toques','Dê dois toques rápidos sobre o item.','delDbl',false));
