@@ -1,7 +1,7 @@
 {
- "code": 322,
- "version": "13.25",
- "notas": "13.25: o Início volta a mostrar os atalhos (Materiais, Projetos etc.) que não cabem na barra de baixo; só esconde o que já aparece na barra.",
+ "code": 323,
+ "version": "13.26",
+ "notas": "13.26: o Início mostra os atalhos de todas as guias.",
  "tamanho_mb": 44.7,
  "data": "17/12/2026"
 }
