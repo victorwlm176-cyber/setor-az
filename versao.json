@@ -1,7 +1,7 @@
 {
- "code": 321,
- "version": "13.24",
- "notas": "13.24: aviso de falta completo; troca de função sem fechar o app; toque na notificação abre Avisos mesmo com a página lenta; notificação diz o setor e só zera ao abrir os Avisos; nome Meu Setor em tudo; números do supervisor por setor; tipos de carro perguntados uma vez; IA e Receber do computador no site; desfazer importação sem recarregar; carros pendentes preparados para sincronizar (aguardam liberação no servidor).",
+ "code": 322,
+ "version": "13.25",
+ "notas": "13.25: o Início volta a mostrar os atalhos (Materiais, Projetos etc.) que não cabem na barra de baixo; só esconde o que já aparece na barra.",
  "tamanho_mb": 44.7,
  "data": "17/12/2026"
 }
