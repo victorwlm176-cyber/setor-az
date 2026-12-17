@@ -2,8 +2,11 @@
 /* Toque numa notificação do Android: o Supervisor cai no setor de quem enviou e depois no nome dele. */
 function nk(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
 /* Toque na notificação única: abre o Avisos do setor, na janela inicial (lista de setores do Supervisor / painel do Líder). */
-window.S343openHome=function(tries){tries=tries||0;var u=window.S343U||{};if(!u.r){if(tries<20)setTimeout(function(){window.S343openHome(tries+1)},500);return}
-if(u.r!='Supervisor'&&u.r!='Líder')return;window.__svV=null;try{var nav=document.getElementById('nav');var b=nav&&nav.querySelector('button[data-t="prod"]');if(b)b.click()}catch(e){}try{window.dispatchEvent(new Event('s343role'))}catch(e){}};
+window.S343openHome=function(tries,tok){tries=tries||0;if(tok&&window.__ohDone==tok)return;var u=window.S343U||{};if(!u.r){if(tries<20)setTimeout(function(){window.S343openHome(tries+1,tok)},500);return}
+if(u.r!='Supervisor'&&u.r!='Líder')return;if(tok)window.__ohDone=tok;window.__svV=null;try{var nav=document.getElementById('nav');var b=nav&&nav.querySelector('button[data-t="prod"]');if(b)b.click()}catch(e){}try{window.dispatchEvent(new Event('s343role'))}catch(e){}};
+/* Avisa o aplicativo quando a guia Avisos do setor está aberta e visível: só então a notificação única zera. */
+(function(){var last=null;function rep(){var u=window.S343U||{};var s=document.getElementById('prod');var on=!!(s&&s.classList.contains('on')&&!document.hidden&&(u.r=='Supervisor'||u.r=='Líder'));if(on===last)return;last=on;try{if(window.AndroidApp&&window.AndroidApp.avisosAbertos)window.AndroidApp.avisosAbertos(on)}catch(e){}}
+setInterval(rep,700);document.addEventListener('visibilitychange',function(){last=null;rep()});window.addEventListener('s343role',function(){last=null;setTimeout(rep,200)})})();
 window.S343openFrom=function(por,tries){tries=tries||0;var u=window.S343U||{};if(!u.r){if(tries<20)setTimeout(function(){window.S343openFrom(por,tries+1)},500);return}
 try{var nav=document.getElementById('nav');var b=nav&&(u.r=='Supervisor'?nav.querySelector('button[data-t="prod"]'):nav.querySelector('button[data-t="prod"]'));if(b)b.click()}catch(e){}
 if(u.r!='Supervisor')return;

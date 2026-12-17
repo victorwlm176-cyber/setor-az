@@ -21,6 +21,10 @@ object Supa {
             path.startsWith("/rest/v1/materiais_setor?") ||
             path == "/rest/v1/conjuntos_setor" ||
             path.startsWith("/rest/v1/conjuntos_setor?") ||
+            path == "/rest/v1/carros_setor" ||
+            path.startsWith("/rest/v1/carros_setor?") ||
+            path == "/rest/v1/rpc/carro_salvar" ||
+            path == "/rest/v1/rpc/carro_remover" ||
             path == "/rest/v1/rpc/conj_salvar" ||
             path == "/rest/v1/rpc/conj_remover" ||
             path == "/rest/v1/pc_envios" ||
@@ -50,6 +54,12 @@ object Supa {
             path == "/rest/v1/rpc/upd_aviso" ||
             path == "/rest/v1/rpc/setor_listar" ||
             path == "/rest/v1/rpc/setor_salvar" ||
+            path == "/rest/v1/rpc/ia_analisar" ||
+            path == "/rest/v1/rpc/ia_confirmar" ||
+            path == "/rest/v1/rpc/ia_decidir" ||
+            path == "/rest/v1/rpc/ia_regra_ativar" ||
+            path == "/rest/v1/rpc/ia_regra_salvar" ||
+            path == "/rest/v1/rpc/ia_sync" ||
             path == "/rest/v1/rpc/set_ok"
     }
 

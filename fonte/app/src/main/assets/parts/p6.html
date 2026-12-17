@@ -71,7 +71,7 @@ var by={};Object.keys(o).forEach(function(k){var m=k.match(/^(\w+)\|\*$/);if(!m)
 var l=Object.keys(by).map(function(k){return by[k]}).filter(function(e){return !onlyG||e.gs.indexOf(onlyG)>=0});
 l.sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),'pt-BR',{sensitivity:'base'})||String(a.cod).localeCompare(String(b.cod))});
 if(!l.length)return null;
-var c=el('div');c.style.margin='12px 0 4px';var h=el('h3','Materiais salvos ('+l.length+') · A–Z');h.style.margin='0 2px 6px';c.appendChild(h);
+var c=el('div');c.style.margin='12px 0 4px';var h=el('h3','Materiais ('+l.length+') · A–Z');h.style.margin='0 2px 6px';c.appendChild(h);
 l.forEach(function(e){var r=el('div');r.className='card';r.style.cssText='padding:10px 12px;margin:0 0 6px;position:relative';r.appendChild(editIcon(function(){window.S343edit&&window.S343edit('mat',{cod:e.cod,nome:e.nome,qtd:e.qtd})}));var t=el('b',e.nome||'(sem nome)');t.style.fontSize='14.5px';r.appendChild(t);
 var cn=e.gs.map(function(g){return CN[g]||g}).sort(function(a,b){return a.localeCompare(b,'pt-BR')});
 var s2=el('div','Código '+(e.cod||'—')+(e.qtd?' · '+e.qtd+' por carro':'')+' · Carros: '+cn.join(', '));s2.className='mut';s2.style.cssText='font-size:12.5px;margin-top:2px';r.appendChild(s2);c.appendChild(r)});return c}

@@ -1,7 +1,7 @@
 {
- "code": 320,
- "version": "13.23",
- "notas": "13.23: notificação única do aplicativo (mesmo ID), com bolinha verde e quantidade de avisos novos; toque abre em Avisos do setor; bolinhas por setor e montador que apagam ao ver. Inclui as melhorias da 13.21 (nome real do supervisor, Início sem repetir a barra, Carros/Dia a dia, ferramentas de auditoria) e Montagem 13.20",
+ "code": 321,
+ "version": "13.24",
+ "notas": "13.24: aviso de falta completo; troca de função sem fechar o app; toque na notificação abre Avisos mesmo com a página lenta; notificação diz o setor e só zera ao abrir os Avisos; nome Meu Setor em tudo; números do supervisor por setor; tipos de carro perguntados uma vez; IA e Receber do computador no site; desfazer importação sem recarregar; carros pendentes preparados para sincronizar (aguardam liberação no servidor).",
  "tamanho_mb": 44.7,
- "data": "16/12/2026"
+ "data": "17/12/2026"
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Setor AZ · Enviar do computador</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu Setor · Enviar do computador</title>
 <style>
 body{margin:0;background:#0f172a;color:#e5e7eb;font:16px/1.4 system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:24px 16px}
@@ -17,7 +17,7 @@ button:disabled{opacity:.5;cursor:default}button.s{background:#334155;color:#e5e
 .st{padding:10px 12px;border-radius:12px;margin:10px 0;font-size:14px;background:#334155}.st.g{background:#14532d}.st.y{background:#713f12}
 .ask{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.ask.on{display:flex}.ask .b{background:#1e293b;border:1px solid #60a5fa;border-radius:16px;padding:20px;max-width:420px;width:100%}.row2{display:flex;gap:10px}.row2 button{margin-top:14px}button.no{background:#475569;color:#fff}
 </style></head><body><main>
-<h1>💻 Setor AZ · Receptor deste computador</h1><p class="m">Deixe esta página aberta. O app do celular pede conexão, você aceita aqui, e só então os arquivos podem ser enviados.</p>
+<h1>💻 Meu Setor · Receptor deste computador</h1><p class="m">Deixe esta página aberta. O app do celular pede conexão, você aceita aqui, e só então os arquivos podem ser enviados.</p>
 <div class="card"><b>1. Identificação deste computador</b>
 <label>ID do computador (digite este código no app, em "Adicionar novo PC")</label><div style="background:#fff;border-radius:14px;padding:14px;text-align:center;margin:8px 0"><div id="qr" style="display:inline-block;line-height:0"></div><div style="color:#0f172a;font-weight:700;margin-top:8px;font-size:14px">📷 No app: toque em “Conectar” e aponte a câmera para este quadrado: conecta sozinho, sem tirar foto e sem digitar.</div></div><div class="id" id="aid"></div>
 <label for="host">Nome do computador (resultado do comando <code>hostname</code> no CMD)</label><input id="host" type="text" placeholder="ex.: DESKTOP-AB12CD">
@@ -2339,7 +2339,7 @@ function tick(){rpc('pc_ping',{p_agente:AG,p_host:$('host').value.trim(),p_ip:$(
  else if(PEND.length)setSt('🟡 Pedido de conexão recebido. Responda na janela.','y');
  else setSt('⚪ Aguardando pedido do app. Este computador está visível para o app (ID acima).');
  var d=$('disc');if(d)d.onclick=function(e){e.preventDefault();rpc('pc_encerrar',{p_id:ATIVO.id}).then(tick)};
- var a=$('ask');if(PEND.length&&!ATIVO){var p=PEND[0];$('askt').innerHTML='O app Setor AZ de <b>'+esc(p.app)+'</b> (setor '+esc(p.setor)+') quer se conectar a este computador.';a.dataset.id=p.id;a.classList.add('on')}else a.classList.remove('on');
+ var a=$('ask');if(PEND.length&&!ATIVO){var p=PEND[0];$('askt').innerHTML='O app Meu Setor de <b>'+esc(p.app)+'</b> (setor '+esc(p.setor)+') quer se conectar a este computador.';a.dataset.id=p.id;a.classList.add('on')}else a.classList.remove('on');
  draw();txs()},function(){OKNET=false;setSt('🔴 Sem conexão com o servidor. Confira a internet.');draw()})}
 $('yes').onclick=function(){var id=+$('ask').dataset.id;rpc('pc_responder',{p_id:id,p_estado:'aceito'}).then(tick)};
 $('no').onclick=function(){var id=+$('ask').dataset.id;rpc('pc_responder',{p_id:id,p_estado:'recusado'}).then(tick)};

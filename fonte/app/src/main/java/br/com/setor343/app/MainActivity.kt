@@ -44,6 +44,7 @@ class MainActivity : Activity() {
 
     companion object {
         @Volatile var visible = false
+        @Volatile var avisosAbertos = false
     }
 
     private val page: ByteArray by lazy {
@@ -97,6 +98,21 @@ class MainActivity : Activity() {
     }
 
     inner class AppBridge {
+        // A pagina avisa quando a guia "Avisos do setor" esta aberta e visivel: so entao os avisos novos contam como vistos.
+        @JavascriptInterface
+        fun avisosAbertos(open: Boolean) {
+            try {
+                avisosAbertos = open
+                if (open) {
+                    val sp = getSharedPreferences("s343", MODE_PRIVATE)
+                    if (sp.getInt("newcnt", 0) != 0) {
+                        sp.edit().putInt("newcnt", 0).remove("newpor").remove("newset").remove("newlast").apply()
+                        startService(Intent(this@MainActivity, NotifService::class.java))
+                    }
+                }
+            } catch (e: Exception) { }
+        }
+
         @JavascriptInterface
         fun pcKeep(on: Boolean) {
             try {
@@ -436,6 +452,11 @@ class MainActivity : Activity() {
             }
         }
         web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                dispararHome()
+            }
+
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val u = request.url
                 val sc = u.scheme ?: ""
@@ -460,10 +481,22 @@ class MainActivity : Activity() {
         abrirPor(intent)
     }
 
+    @Volatile private var pendHome = 0L
+
+    private fun dispararHome() {
+        val tok = pendHome
+        if (tok == 0L) return
+        web.evaluateJavascript("window.S343openHome&&window.S343openHome(0," + tok + ")", null)
+    }
+
     private fun abrirPor(i: Intent?) {
         if (i?.getBooleanExtra("home", false) == true) {
             i.removeExtra("home")
-            web.postDelayed({ web.evaluateJavascript("window.S343openHome&&window.S343openHome()", null) }, 800)
+            // Pedido persistente: reenviado quando a pagina termina de carregar e em tentativas espacadas;
+            // a pagina so executa uma vez por pedido (token) e so quando o usuario ja entrou.
+            pendHome = System.currentTimeMillis()
+            dispararHome()
+            for (d in longArrayOf(800, 2500, 6000, 12000, 20000)) web.postDelayed({ dispararHome() }, d)
             return
         }
         val por = i?.getStringExtra("por") ?: return
@@ -481,18 +514,11 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         visible = true
-        try {
-            val sp = getSharedPreferences("s343", MODE_PRIVATE)
-            if (sp.getInt("newcnt", 0) != 0) {
-                // Abriu o app: zera o contador e a notificacao volta a ficar discreta (mesmo ID).
-                sp.edit().putInt("newcnt", 0).remove("newpor").remove("newlast").apply()
-                startService(Intent(this, NotifService::class.java))
-            }
-        } catch (e: Exception) { }
     }
 
     override fun onPause() {
         visible = false
+        avisosAbertos = false
         super.onPause()
     }
 

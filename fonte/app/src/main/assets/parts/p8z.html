@@ -1,0 +1,32 @@
+(function(){
+/* Carros pendentes (inseridos à mão) sincronizados por setor. Sem a tabela no servidor, tudo continua só neste aparelho e tenta de novo depois. */
+var MK='s343carsx',SK='s343carssync';
+function jr(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function jw(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function setores(){var u=window.S343U||{},l=[];try{if(u.r=='Supervisor'){(window.S343getSV&&window.S343getSV()||[]).forEach(function(s){var n=String(s.num||'').trim();if(n&&l.indexOf(n)<0)l.push(n)})}else{var s=window.S343getSetor&&window.S343getSetor();var n=String(s&&s.num||'').trim();if(n)l.push(n)}}catch(e){}return l}
+function net(m,p,b){return window.S343net?window.S343net(m,p,b==null?'':JSON.stringify(b)):Promise.reject()}
+function okS(r){return r&&(r.s==200||r.s==201||r.s==204)}
+var busy=false,off=false,nextOk=0;
+function toast(n){var id='s343carsnew',e=document.getElementById(id);if(e)e.remove();if(!n)return;e=document.createElement('div');e.id=id;e.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;z-index:470;background:#1c5fbf;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px';var s=document.createElement('span');s.style.flex='1';s.textContent='🚗 '+n+(n==1?' carro novo':' carros novos')+' de colegas do setor.';var b=document.createElement('button');b.type='button';b.textContent='Ver agora';b.style.cssText='font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;border:0;background:#fff;color:#1c5fbf';b.addEventListener('click',function(){location.reload()});var x=document.createElement('button');x.type='button';x.textContent='✕';x.style.cssText='font:inherit;border:0;background:none;color:#fff;padding:6px';x.addEventListener('click',function(){e.remove()});e.appendChild(s);e.appendChild(b);e.appendChild(x);document.body.appendChild(e)}
+function tick(){
+ var u=window.S343U;if(busy||!u||!u.n||!window.S343net||Date.now()<nextOk)return;var S=setores();if(!S.length)return;busy=true;
+ var me=u.n,own=S[0],loc=jr(MK,[]),sy=jr(SK,{}); /* sy[vv]={setor,ts} = já está no servidor */
+ var jobs=[];
+ if(u.r!='Supervisor'){
+  loc.forEach(function(m){if(m&&m.vv&&!sy[m.vv])jobs.push(net('POST','/rest/v1/rpc/carro_salvar',{p_setor:own,p_vv:m.vv,p_dia:m.dia,p_g:m.g,p_linha:m.linha||'',p_ov:m.ov||'',p_cli:m.cli||'',p_por:me,p_ts:m.ts||Date.now()}).then(function(r){if(okS(r)){sy[m.vv]={setor:own,ts:m.ts||0}}else if(r&&(r.s==404||r.s==400||r.s==401||r.s==403))off=true},function(){}))});
+  Object.keys(sy).forEach(function(vv){if(!loc.some(function(m){return m&&m.vv==vv}))jobs.push(net('POST','/rest/v1/rpc/carro_remover',{p_setor:sy[vv].setor||own,p_vv:vv,p_rem:Date.now()}).then(function(r){if(okS(r))delete sy[vv]},function(){}))});
+ }
+ Promise.all(jobs).then(function(){
+  return Promise.all(S.map(function(s){return net('GET','/rest/v1/carros_setor?select=*&setor=eq.'+encodeURIComponent(s)+'&limit=2000','').then(function(r){var a;try{a=JSON.parse(r.t)}catch(e){return null}return Array.isArray(a)?{s:s,a:a}:null},function(){return null})}))
+ }).then(function(z){
+  if(!z.some(function(x){return x}))nextOk=Date.now()+600000; /* tabela ainda não existe no servidor: tenta de novo em 10 min */
+  var cur=jr(MK,[]),add=0,ch=false;
+  z.forEach(function(x){if(!x)return;x.a.forEach(function(r){var i=-1;for(var k=0;k<cur.length;k++)if(cur[k]&&cur[k].vv==r.vv)i=k;
+   if(r.rem){if(i>=0&&sy[r.vv]){cur.splice(i,1);delete sy[r.vv];ch=true}return}
+   if(i<0){cur.push({vv:r.vv,dia:r.dia,g:r.g,linha:r.linha||'',ov:r.ov||'',cli:r.cli||'',ts:r.ts,por:r.por||''});sy[r.vv]={setor:r.setor,ts:r.ts};add++;ch=true}else if(!sy[r.vv]){sy[r.vv]={setor:r.setor,ts:r.ts}}})});
+  jw(SK,sy);if(ch)jw(MK,cur);if(add)toast(add)
+ }).then(function(){busy=false},function(){busy=false})}
+setInterval(tick,20000);setTimeout(tick,6000);
+window.addEventListener('s343role',function(){setTimeout(tick,1500)});
+window.S343carsSync=tick;
+})();

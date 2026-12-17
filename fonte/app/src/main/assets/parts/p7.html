@@ -18,7 +18,6 @@ var nav=$('nav'),tl=$('tiles'),nb=nav.querySelector('button[data-t="prod"]'),nm0
 if(nb){nb.textContent=lead?'Avisos do setor':'Produção';if(lead)nav.insertBefore(nb,nm0);else nav.insertBefore(nb,nmo.nextSibling)}
 var tp=tl.querySelector('[data-t="prod"]'),tmo=tl.querySelector('[data-t="mont"]');
 if(tp){var bb=tp.querySelector('b'),sp=tp.querySelector('span');if(bb)bb.textContent=lead?'Avisos do setor':'Produção';if(sp)sp.textContent=lead?'Tudo o que os montadores enviaram':'Carros prontos e faltas';tp.classList.toggle('big',lead);if(lead)tl.insertBefore(tp,tl.firstChild);else tl.insertBefore(tp,tmo.nextSibling)}
-if(r=='Supervisor'){var tm=tl.querySelector('[data-t="mat"]'),nmm=nav.querySelector('button[data-t="mat"]');if(tm){var b1=tm.querySelector('b'),s1=tm.querySelector('span');if(b1)b1.textContent='Setores';if(s1)s1.textContent='Líderes e montadores por setor'}if(nmm)nmm.textContent='Setores'}else if(r=='Líder'){Array.prototype.forEach.call(document.querySelectorAll('[data-t="mat"]'),function(e){e.classList.add('hide');if(e.classList.contains('tile'))e.classList.add('s343dup')})}
 window.dispatchEvent(new Event('s343role'))}
 function enter(a){setS({n:a.n,r:a.r});applyRole(a.r,a.n);lock.style.display='none';$('sair').style.display='';var hi=$('hi');if(hi)hi.textContent=hi.textContent.replace(/,\s.*$/,', '+(a.d||a.n));window.scrollTo(0,0)}
 function vRole(){

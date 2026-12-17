@@ -2,7 +2,7 @@
 (function(){
 var BASE='https://dwqhhhrsfnjnpbzlzabk.supabase.co';
 var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR3cWhoaHJzZm5qbnBiemx6YWJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTU4NjMsImV4cCI6MjExMTk5MTg2M30.t3F7yt97GbkI8_3cZTF-d8Zl71vVu8aSpaMytGgOjYg';
-var OK=/^\/rest\/v1\/(avisos|projetos|materiais|materiais_setor|conjuntos_setor|pc_envios)(\?.*)?$|^\/rest\/v1\/rpc\/(conj_salvar|conj_remover|conta_criar|conta_entrar|conta_redefinir|conta_trocar_senha|set_imp_pc|del_pc|del_projeto|ren_projeto|edit_projeto|reg_membro|list_lideres|edit_material_id|del_material_id|upd_material_setor|list_membros|pc_status|pc_pedir|pc_sessao|pc_encerrar|set_rem_ms|set_rem|upd_aviso|set_ok)$/;
+var OK=/^\/rest\/v1\/(avisos|projetos|materiais|materiais_setor|conjuntos_setor|carros_setor|pc_envios)(\?.*)?$|^\/rest\/v1\/rpc\/(carro_salvar|carro_remover|conj_salvar|conj_remover|conta_criar|conta_entrar|conta_redefinir|conta_trocar_senha|set_imp_pc|del_pc|del_projeto|ren_projeto|edit_projeto|reg_membro|list_lideres|edit_material_id|del_material_id|upd_material_setor|list_membros|pc_status|pc_pedir|pc_sessao|pc_encerrar|pc_texto_enviar|setor_listar|setor_salvar|ia_analisar|ia_confirmar|ia_decidir|ia_regra_ativar|ia_regra_salvar|ia_sync|set_rem_ms|set_rem|upd_aviso|set_ok)$/;
 function allowed(p){return !(p.indexOf('..')>=0||p.indexOf('\\')>=0||p.indexOf('#')>=0)&&OK.test(p)}
 function done(id,s,t){try{window.__netDone(id,s,t)}catch(e){}}
 /* ---- OCR (Tesseract.js, carregado so quando precisa) ---- */

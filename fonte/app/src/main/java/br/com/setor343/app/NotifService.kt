@@ -90,11 +90,6 @@ class NotifService : Service() {
         // Cada aparelho so recebe avisos do(s) proprio(s) setor(es); sem setor cadastrado, nao notifica.
         val setores = (p.getString("setores", "") ?: "").split(",").filter { it.isNotEmpty() }
         if (setores.isEmpty()) return true
-        // App aberto: o usuario esta vendo os avisos; zera o contador e volta a notificacao discreta.
-        if (MainActivity.visible && p.getInt("newcnt", 0) != 0) {
-            p.edit().putInt("newcnt", 0).remove("newpor").remove("newlast").apply()
-            atualizaNotif()
-        }
         val fSetor = "&setor=in.(" + setores.joinToString(",") + ")"
         val last = p.getLong("last", -1L)
         if (last < 0) {
@@ -107,7 +102,7 @@ class NotifService : Service() {
         }
         val r = Supa.call(
             "GET",
-            "/rest/v1/avisos?select=id,tipo,por,dia,g,qtd,mat,cod,ts&id=gt.$last$fSetor&order=id.asc&limit=50",
+            "/rest/v1/avisos?select=id,tipo,por,dia,g,qtd,mat,cod,ts,setor&id=gt.$last$fSetor&order=id.asc&limit=50",
             ""
         )
         if (r.first != 200) return true
@@ -120,11 +115,13 @@ class NotifService : Service() {
         var ultTitulo = ""
         var ultTexto = ""
         val pors = LinkedHashSet<String>(p.getStringSet("newpor", emptySet()) ?: emptySet())
+        val sets = LinkedHashSet<String>(p.getStringSet("newset", emptySet()) ?: emptySet())
         for (i in 0 until a.length()) {
             val o = a.getJSONObject(i)
             val id = o.getLong("id")
             if (id > mx) mx = id
-            if (MainActivity.visible) continue
+            // So conta como visto se o usuario esta com a guia Avisos do setor aberta agora.
+            if (MainActivity.visible && MainActivity.avisosAbertos) continue
             val por = o.optString("por")
             if (por == me) continue
             val g = gname(o.optString("g"))
@@ -144,31 +141,35 @@ class NotifService : Service() {
             ultTitulo = title
             ultTexto = text
             if (por.isNotEmpty()) pors.add(por)
+            val st = o.optString("setor")
+            if (st.isNotEmpty()) sets.add(st)
         }
         val total = p.getInt("newcnt", 0) + novos
         val ed = p.edit().putLong("last", mx)
-        if (novos > 0) ed.putInt("newcnt", total).putStringSet("newpor", pors).putString("newlast", "Último: $ultTitulo — $ultTexto")
+        if (novos > 0) ed.putInt("newcnt", total).putStringSet("newpor", pors).putStringSet("newset", sets).putString("newlast", "Último: $ultTitulo — $ultTexto")
         ed.apply()
-        if (novos > 0) atualizaNotif(ultTitulo, ultTexto)
+        if (novos > 0) atualizaNotif(ultTitulo, ultTexto, true)
         return true
     }
 
     // A unica notificacao do app (a mesma do servico, ID fixo = 1): sem avisos novos fica discreta
     // (canal silencioso); com avisos novos vira a janela verde com a quantidade, atualizada no lugar.
-    private fun montaNotif(ultTitulo: String = "", ultTexto: String = ""): Notification {
+    private fun montaNotif(ultTitulo: String = "", ultTexto: String = "", alertar: Boolean = false): Notification {
         val p = getSharedPreferences("s343", MODE_PRIVATE)
         val total = p.getInt("newcnt", 0)
         if (total <= 0) {
             return Notification.Builder(this, CH_SV)
                 .setSmallIcon(android.R.drawable.stat_notify_sync)
-                .setContentTitle("Setor AZ")
+                .setContentTitle("Meu Setor")
                 .setContentText(if (p.getBoolean("pckeep", false)) "Conectado ao computador" else "Recebendo avisos do setor")
                 .setContentIntent(pi())
                 .setOngoing(true)
                 .build()
         }
         val pors = p.getStringSet("newpor", emptySet()) ?: emptySet()
-        val titulo = if (total == 1) "1 aviso novo no setor" else "$total avisos novos no setor"
+        val sets = p.getStringSet("newset", emptySet()) ?: emptySet()
+        val onde = if (sets.isEmpty()) "" else if (sets.size == 1) " · Setor " + sets.first() else " · Setores " + sets.joinToString(", ")
+        val titulo = (if (total == 1) "1 aviso novo" else "$total avisos novos") + onde
         val ult = p.getString("newlast", "") ?: ""
         val resumo = if (ultTitulo.isNotEmpty()) "Último: $ultTitulo — $ultTexto" else ult
         val quem = if (pors.isEmpty()) "" else "De: " + pors.joinToString(", ") + "\n"
@@ -179,15 +180,16 @@ class NotifService : Service() {
             .setContentText(resumo)
             .setStyle(Notification.BigTextStyle().bigText(quem + resumo))
             .setNumber(total)
-            .setOnlyAlertOnce(true)
+            // Alerta de novo quando a quantidade sobe (mesma notificacao, sem empilhar); reconstruir sem aviso novo fica quieto.
+            .setOnlyAlertOnce(!alertar)
             .setContentIntent(pi(true))
             .setOngoing(true)
             .build()
     }
 
-    private fun atualizaNotif(ultTitulo: String = "", ultTexto: String = "") {
+    private fun atualizaNotif(ultTitulo: String = "", ultTexto: String = "", alertar: Boolean = false) {
         try {
-            getSystemService(NotificationManager::class.java).notify(NOTIF_ID, montaNotif(ultTitulo, ultTexto))
+            getSystemService(NotificationManager::class.java).notify(NOTIF_ID, montaNotif(ultTitulo, ultTexto, alertar))
         } catch (e: Exception) { }
     }
 
