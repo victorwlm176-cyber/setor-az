@@ -1,7 +1,7 @@
 {
- "code": 329,
- "version": "13.32",
- "notas": "13.32: Materiais — '+ Adicionar outro lado/código' visível no passo 2 e no cartão da peça; todos os códigos com sua quantidade em Materiais, Produção e Montagem",
+ "code": 330,
+ "version": "13.33",
+ "notas": "13.33: botão '+ Adicionar mais' (nome genérico) no passo 2 e nas peças",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }
