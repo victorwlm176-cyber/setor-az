@@ -30,7 +30,7 @@ var st=mk('div','','font-size:13px;margin:6px 2px','mut');
 function render2(){}
 function render(){box.textContent='';
 box.appendChild(mk('div','ⓘ  O conjunto aparece em Montagem e em Meu dia, nos carros escolhidos.','background:#e6efff;border:1px solid #9db8e8;color:#14233c;border-radius:12px;padding:11px 12px;font-size:14px;margin:0 0 12px'));
-D.forEach(function(c,ci){c.tipo=c.tipo||'un';c.qtd=c.qtd||(c.tipo=='par'?'2':'1');var par=c.tipo=='par';
+D.forEach(function(c,ci){c.qtd=c.qtd||(c.tipo=='par'?'2':'1');c.tipo='un';var par=false;
 var wrapC=mk('div',null,'margin:0 0 12px');
 function sec(t){var s=mk('div',null,'background:#fff;color:#14233c;border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(20,35,60,.12)');if(t)s.appendChild(mk('div',t,'font-weight:800;font-size:16px;margin:0 0 10px'));return s}
 function carSel(c){var w=mk('div',null,'margin:6px 0');try{return carSel0(c,w)}catch(e){w.appendChild(mk('div','Lista de carros indisponível.','font-size:13px;color:#51607a'));return w}}
@@ -52,10 +52,8 @@ function pillBtn(t,fn){var b=mk('button',t,'border:1px dashed #6b8fd6;background
 var s1=sec('① Quais carros levam este material');var tr=mk('div',null,'display:flex;flex-wrap:wrap;gap:8px');
 TIPOS.forEach(function(t){var on=(c.gs||[]).indexOf(t[0])>=0;var b=btn((on?'✓ ':'')+t[1],function(){c.gs=c.gs||[];var i=c.gs.indexOf(t[0]);if(i>=0)c.gs.splice(i,1);else c.gs.push(t[0]);sd();render()},on,'padding:8px 14px;font-size:14px;font-weight:600;border-radius:20px');tr.appendChild(b)});s1.appendChild(tr);wrapC.appendChild(s1);
 var s2=sec('② Conjunto');
-var seg=mk('div',null,'display:flex;background:#eef1f6;border:1px solid #d5dcea;border-radius:12px;padding:3px;gap:3px');
-var np=par?Math.max(1,Math.round((parseInt(c.qtd)||2)/2)):0;
-[['un','Unidade única (1x)'],['par',par?('❐ '+np+(np==1?' Par':' Pares')):'❐ Par / Agrupado (2x)']].forEach(function(o){var on=c.tipo==o[0];var b=mk('button',o[1],'flex:1;border:0;border-radius:10px;padding:11px 6px;font-size:14.5px;font-weight:700;background:'+(on?'#2563eb':'transparent')+';color:'+(on?'#fff':'#14233c'));b.type='button';b.addEventListener('click',function(){if(o[0]=='un'){c.tipo='un';c.qtd='1'}else{var n=par?np+1:1;if(n>20)n=1;c.tipo='par';c.qtd=String(n*2)}sd();render()});seg.appendChild(b)});s2.appendChild(seg);
-var hint=mk('div',par?('Leva '+np+(np==1?' par':' pares')+' por carro'):'Leva 1 unidade por carro','display:table;margin:14px auto 18px;background:#e6efff;color:#1d4ed8;border:1px solid #9db8e8;border-radius:12px;padding:2px 12px;font-size:12.5px;position:relative');s2.appendChild(hint);
+
+var hint=mk('div','Leva '+(parseFloat(c.qtd)||1)+' por carro','display:table;margin:14px auto 18px;background:#e6efff;color:#1d4ed8;border:1px solid #9db8e8;border-radius:12px;padding:2px 12px;font-size:12.5px;position:relative');s2.appendChild(hint);
 s2.appendChild(fld('Nome do conjunto',c.nome,function(v){c.nome=v;sd()},'tx','📁'));
 var r2=mk('div',null,'display:flex;gap:10px');r2.appendChild(fld(c.lados?'Código · lado esquerdo':'Código (opcional)',c.cod||'',function(v){c.cod=v;sd()},'tx'));
 var qw=mk('div',null,'position:relative;flex:1 1 0;min-width:0;margin:6px 0 12px');qw.appendChild(mk('span','Qtd. por carro','position:absolute;top:-9px;left:12px;background:#fff;padding:0 4px;font-size:12.5px;color:#51607a;z-index:1'));

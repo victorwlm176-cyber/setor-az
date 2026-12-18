@@ -1,7 +1,7 @@
 {
- "code": 327,
- "version": "13.30",
- "notas": "13.30: o que o montador edita é a verdade — exceções antigas por cliente/código extra que contradizem o novo código/quantidade são mostradas e removidas com confirmação; Produção não mescla peças de mesmo código; conferência do que foi salvo (local e servidor).",
+ "code": 328,
+ "version": "13.31",
+ "notas": "13.31: Materiais — 'Vem em pares' removido; quantidade por carro numérica (1,2,3,4…) sem limite; registros antigos em pares abrem com a quantidade equivalente",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }
