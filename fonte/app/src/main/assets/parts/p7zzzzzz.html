@@ -161,7 +161,7 @@ if(F.edit)root.appendChild(bigBtn('Cancelar',function(){F=null;paintHome()},fals
 function commit(quiet){var nome=F.nome.trim();var P=F.pecas.filter(function(p){return String(p.nome||'').trim()||String(p.cod||'').trim()});
 if(!F.gs.length){err.textContent='Escolha pelo menos um carro (passo 1).';return null}
 if(!nome){err.textContent='Escreva o nome do conjunto (passo 2).';return null}
-if(!P.length){err.textContent='Adicione pelo menos uma peça.';return null}
+if(!P.length&&!F._okVazio){F._okVazio=true;err.textContent='Este conjunto vai ficar sem peças (só o material principal). Toque em Salvar de novo para confirmar, ou adicione as peças.';return null}
 var by=user(),all=jr(CK,[]),i=-1;all.forEach(function(x,j){if(x.id==F.id)i=j});if(i<0)all.forEach(function(x,j){if(nz(x.nome)==nz(nome)&&nz(x.por)==nz(by))i=j});
 if(i>=0&&all[i].id!=F.id&&!F._okRep){F._okRep=true;err.textContent='Já existe um conjunto chamado “'+nome+'”. Toque em Salvar de novo para substituir.';return null}
 /* o que o montador vê e edita é a verdade: exceções por cliente (pc) e códigos extras (ex) antigos, que ele não tocou, não podem contradizer o código/qtd/nome que ele mudou */

@@ -1,7 +1,7 @@
 {
- "code": 331,
- "version": "13.34",
- "notas": "13.34: gravação segura — libera só caches de rede quando a memória enche, envio direto ao servidor, rascunho com aviso, mensagens de erro claras",
+ "code": 332,
+ "version": "13.35",
+ "notas": "13.35: conjunto sem peças não mostra mais materiais soltos do carro dentro dele; conjunto pode ficar sem peças (com confirmação)",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }
