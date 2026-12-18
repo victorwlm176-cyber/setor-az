@@ -1,7 +1,7 @@
 {
- "code": 334,
- "version": "13.37",
- "notas": "13.37: ⚠ do cartão de Produção só aparece com falta real; cartão completo mostra ✓ Completo",
+ "code": 335,
+ "version": "13.38",
+ "notas": "13.38: código do material principal com o maior destaque (Materiais, Produção, Montagem, histórico)",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }
