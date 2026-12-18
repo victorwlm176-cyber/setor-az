@@ -507,7 +507,7 @@ gr.appendChild(c)});L.appendChild(gr);
 var pa=pnl('av-a','⚠️','Materiais em falta','O que os montadores pediram, por pessoa.',open.length);
 if(!FA.length){var e1=el('div','Nenhuma falta avisada.');e1.style.cssText='opacity:.7;font-size:14px';pa.appendChild(e1)}
 function itemF(x){var it=el('div');it.className='av-it';it.style.cssText='border:1px solid #f1d6a0;background:#fff4df;color:#14233c;border-radius:14px;padding:12px 14px;margin:0 0 10px;border-left:6px solid '+(TC[x.g]||'#d97706');if(x.ok)it.style.opacity='.65';
-var t=el('div');t.style.cssText='font-weight:800;font-size:16px;line-height:1.3;color:#14233c;overflow-wrap:anywhere';t.textContent=x.mat?('⚠️ Falta de material — '+x.mat+(x.cod?' · cód. '+x.cod:'')+(x.qtd?' · faltam '+x.qtd:'')):('📝 Observação — '+(x.obs||'(sem texto)'));it.appendChild(t);
+var t=el('div');t.style.cssText='font-weight:800;font-size:14px;line-height:1.3;color:#14233c;overflow-wrap:anywhere';t.textContent=x.mat?('⚠️ Falta de material — '+x.mat+(x.cod?' · cód. '+x.cod:'')+(x.qtd?' · faltam '+x.qtd:'')):('📝 Observação — '+(x.obs||'(sem texto)'));it.appendChild(t);
 var m=[GN[x.g]||'','avisado '+hm(x.ts),x.ok?'✅ entrega confirmada'+(x.rpor?' por '+x.rpor:''):'aberta'];if(x.mat&&x.obs)m.push('Obs.: '+x.obs);var mm=el('div',m.filter(Boolean).join(' · '));mm.style.cssText='font-size:13px;color:#51607a;margin-top:4px;overflow-wrap:anywhere';it.appendChild(mm);
 if(finf(x)){var ii=el('div',finf(x));ii.style.cssText='font-size:13px;color:#51607a';it.appendChild(ii)}
 var pb=fpb(x,'margin-top:6px;font-size:13px;padding:6px 12px');if(pb)it.appendChild(pb)

@@ -1,7 +1,7 @@
 {
- "code": 335,
- "version": "13.38",
- "notas": "13.38: código do material principal com o maior destaque (Materiais, Produção, Montagem, histórico)",
+ "code": 336,
+ "version": "13.39",
+ "notas": "13.39: fontes menores e mais compactas nos cartões de material",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }
