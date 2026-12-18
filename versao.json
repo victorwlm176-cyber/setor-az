@@ -1,7 +1,7 @@
 {
- "code": 332,
- "version": "13.35",
- "notas": "13.35: conjunto sem peças não mostra mais materiais soltos do carro dentro dele; conjunto pode ficar sem peças (com confirmação)",
+ "code": 333,
+ "version": "13.36",
+ "notas": "13.36: Montagem mostra só a quantidade registrada de cada peça (sem coluna PARA N carros)",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }

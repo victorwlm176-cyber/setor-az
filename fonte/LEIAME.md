@@ -1,4 +1,4 @@
-# Código-fonte do aplicativo Meu Setor (Android, versão 13.35)
+# Código-fonte do aplicativo Meu Setor (Android, versão 13.36)
 
 - `app/src/main/assets/parts/`: páginas HTML/JS do aplicativo (juntadas em ordem alfabética).
 - `app/src/main/java/`: código Kotlin (WebView e pontes).

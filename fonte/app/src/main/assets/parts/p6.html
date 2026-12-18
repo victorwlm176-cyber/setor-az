@@ -119,13 +119,13 @@ head.textContent=p.n+' › '+CN[g]+' › '+m.nome;
 view.appendChild(back());
 var h3=el('h3','Projeto técnico');h3.style.margin='10px 2px 6px';view.appendChild(h3);
 var pbx=el('div');view.appendChild(pbx);fillProj(pbx,'M:'+(m.cod||m.nome));
-var k=m.__s?cars.filter(function(c){return c.dia==cur&&c.g==g}).length:nOre();view.appendChild(note('Hoje ('+cur+'): '+k+(k==1?' carro':' carros')+' → '+k+' conjunto'+(k==1?'':'s')));
+var k=m.__s?cars.filter(function(c){return c.dia==cur&&c.g==g}).length:nOre();
 var box=el('div');box.className='scroll';var tb=document.createElement('table');
-var hr=document.createElement('tr');hr.innerHTML='<th class="l">Código</th><th class="l">Peça</th><th>Por carro</th><th>Para '+k+'</th>';tb.appendChild(hr);
-m.pecas.forEach(function(r){var q=r[4]=='m'?'1,1 m':fn(r[3]);var tt=r[4]=='m'?(k*r[3]).toFixed(1).replace('.',',')+' m':fn(k*r[3]);
-var tr=document.createElement('tr');tr.style.cursor='pointer';tr.innerHTML='<td class="l code">'+r[1]+'</td><td class="l" style="white-space:normal">'+r[2]+'</td><td>'+q+'</td><td>'+tt+'</td>';
+var hr=document.createElement('tr');hr.innerHTML='<th class="l">Código</th><th class="l">Peça</th><th>Qtd.</th>';tb.appendChild(hr);
+m.pecas.forEach(function(r){var q=r[4]=='m'?'1,1 m':fn(r[3]);
+var tr=document.createElement('tr');tr.style.cursor='pointer';tr.innerHTML='<td class="l code">'+r[1]+'</td><td class="l" style="white-space:normal">'+r[2]+'</td><td>'+q+'</td>';
 tr.addEventListener('click',function(){var nx=tr.nextSibling;if(nx&&nx.getAttribute&&nx.getAttribute('data-d')=='1'){nx.remove();return}
-var dr=document.createElement('tr');dr.setAttribute('data-d','1');var td=document.createElement('td');td.colSpan=4;td.style.cssText='white-space:normal;text-align:left;background:var(--bg)';
+var dr=document.createElement('tr');dr.setAttribute('data-d','1');var td=document.createElement('td');td.colSpan=3;td.style.cssText='white-space:normal;text-align:left;background:var(--bg)';
 var bt=el('b','Projeto técnico · '+r[1]+' · '+r[2]);td.appendChild(bt);var bx=el('div');bx.style.marginTop='6px';td.appendChild(bx);dr.appendChild(td);tr.parentNode.insertBefore(dr,tr.nextSibling);fillProj(bx,'P:'+r[1])});
 tb.appendChild(tr)});
 box.appendChild(tb);view.appendChild(box);
