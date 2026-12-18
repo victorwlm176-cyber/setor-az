@@ -1,7 +1,7 @@
 {
- "code": 325,
- "version": "13.28",
- "notas": "13.28: sincronização dos conjuntos — a versão mais nova do servidor entra no celular mesmo quando o autor é o próprio usuário; edição local ainda não enviada não é apagada.",
+ "code": 326,
+ "version": "13.29",
+ "notas": "13.29: sincronização geral — versão mais nova do servidor substitui a cópia local (conjuntos, materiais do setor, catálogo e carros pendentes) mesmo quando o autor é o próprio usuário; edição local ainda não enviada nunca é apagada e nunca envia cópia mais velha por cima.",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }

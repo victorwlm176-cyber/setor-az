@@ -20,14 +20,21 @@ chain.then(function(){busy=false})}
 var sig='';
 function pull(){var u=who(),sp=setor();if(!u.n||!sp||!ok())return;
 net('GET','/rest/v1/materiais_setor?select=id,por,nome,cod,qtd,prat,ts&setor=eq.'+encodeURIComponent(sp)+'&rem=eq.0&order=id.desc&limit=1000','').then(function(r){if(r.s!=200)return;var a;try{a=JSON.parse(r.t)}catch(e){return}if(!Array.isArray(a))return;
-var s=sp+':'+a.length+':'+(a[0]&&a[0].id);if(s==sig)return;sig=s;
+var s=sp+':'+a.length+':'+a.map(function(x){return x.id+'|'+x.qtd+'|'+x.prat}).join(',');if(s==sig)return;sig=s;
 var others=a.filter(function(x){return x.por&&x.por!=u.n});var cur={};others.forEach(function(x){cur[nz(x.cod)+'|'+nz(x.nome)+'|'+nz(x.por)]=1});
 var cat=jr(CK,[]),ch=false;
 /* remove os que o colega apagou */
 var before=cat.length;cat=cat.filter(function(c){if(!c.net)return true;return !!cur[nz(c.cod)+'|'+nz(c.nome)+'|'+nz(c.por)]});if(cat.length!=before)ch=true;
 var carm=jr(KM,{}),cc=false;Object.keys(carm).forEach(function(k){if(!/\|\*$/.test(k))return;var l=carm[k]||[],nl=l.filter(function(m){return !m.por||m.por==u.n||cur[nz(m.cod)+'|'+nz(m.nome)+'|'+nz(m.por)]||!jr(NK,{})[nz(m.cod)+'|'+nz(m.nome)+'|'+nz(m.por)]});if(nl.length!=l.length){carm[k]=nl;cc=true}});
 if(cc)jw(KM,carm);
-others.forEach(function(x){if(cat.some(function(c){return nz(c.cod)==nz(x.cod)&&nz(c.nome)==nz(x.nome)}))return;cat.push({nome:x.nome,cod:x.cod||'',qtd:x.qtd||'',prat:x.prat||'',g:'',ts:x.ts||Date.now(),por:x.por,net:1});ch=true});
+var sentP=jr(SK,{}),sentCh=false;
+a.forEach(function(x){if(!x.nome)return;var own=!!x.por&&x.por==u.n;var f=null;cat.forEach(function(c){if(!f&&nz(c.cod)==nz(x.cod)&&nz(c.nome)==nz(x.nome))f=c});
+ if(f){var bk=sp+'|'+u.n+'|'+nz(f.cod)+'|'+nz(f.nome);var pend=!f.net&&(!f.por||f.por==u.n)&&(!sentP[bk]||(f.prat&&!sentP[bk+'|p|'+nz(f.prat)]));
+  /* servidor mais novo/diferente substitui a cópia local, exceto edição local ainda não enviada */
+  if(!pend&&(x.ts||0)>=(f.ts||0)&&(String(f.qtd||'')!=String(x.qtd||'')||String(f.prat||'')!=String(x.prat||''))){f.qtd=x.qtd||'';f.prat=x.prat||'';f.ts=x.ts||f.ts;ch=true;if(!f.net&&own){sentP[bk+'|p|'+nz(f.prat)]=1;sentCh=true}}return}
+ if(own)return; /* materiais próprios que só existem no servidor entram pela lista do setor (p7u), não por este catálogo */
+ cat.push({nome:x.nome,cod:x.cod||'',qtd:x.qtd||'',prat:x.prat||'',g:'',ts:x.ts||Date.now(),por:x.por,net:1});ch=true});
+if(sentCh)jw(SK,sentP);
 jw(NK,cur);
 if(ch){jw(CK,cat)}
 var ch2=false;try{ch2=window.S343syncCat&&window.S343syncCat()}catch(e){}
