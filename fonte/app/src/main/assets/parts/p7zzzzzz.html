@@ -91,6 +91,10 @@ d.appendChild(actions(m,function(){openMat(m)},function(){remSrv(m);jw(MK,jr(MK,
 function head(title,step,total,onBack){var h=mk('div',null,'display:flex;align-items:center;gap:10px;margin:4px 0 14px');var b=mk('button','← Voltar','min-height:48px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--ink)');b.type='button';b.className='mx-btn';b.addEventListener('click',onBack);h.appendChild(b);var t=mk('div',null,'flex:1');t.appendChild(mk('div',title,'font-size:22px;font-weight:800;color:var(--ink)'));if(total)t.appendChild(mk('div','Passo '+step+' de '+total,'font-size:13.5px;color:var(--mut)'));h.appendChild(t);root.appendChild(h);
 }
 function cl(x){return JSON.parse(JSON.stringify(x))}
+var tr=function(v){return String(v==null?'':v).trim()},js=function(v){return JSON.stringify(v==null?null:v)};
+var pcN=function(pc){var r=[];Object.keys(pc||{}).sort().forEach(function(k){var q=pc[k]||{};if(tr(q.cod)||(q.ex&&q.ex.length))r.push([k,tr(q.cod),tr(q.qtd),(q.ex||[]).map(function(e){return[tr(e.cod),tr(e.qtd)]})])});return r};var exN=function(ex){return (ex||[]).filter(function(e){return tr(e.cod)}).map(function(e){return[tr(e.cod),tr(e.qtd)]})};var hasExc=function(o){return !!(o&&(exN(o.ex).length||(o.same===false&&pcN(o.pc).length)))};
+var descExc=function(o){var d=[];(o.ex||[]).forEach(function(e){if(!tr(e.cod))return;d.push('outro código '+(e.cod||'—')+' × '+(e.qtd||'1'))});if(o.same===false&&o.pc)Object.keys(o.pc).forEach(function(k){var q=o.pc[k]||{};if(!(tr(q.cod)||(q.ex&&q.ex.length)))return;d.push(String(k).split('|')[0]+' = cód. '+(q.cod||'—')+' × '+(q.qtd||'1')+((q.ex&&q.ex.length)?' (+'+q.ex.length+' extra)':''))});return d.join('; ')};
+
 function lineGroups(o){var G={},L=[];(window.S343cars?window.S343cars():[]).forEach(function(x){if(o.gs&&o.gs.length&&o.gs.indexOf(x.g)<0)return;var k=nz(x.cli);if(!G[k]){G[k]={k:k,n:x.cli||'(sem nome)',q:0,ovs:[]};L.push(G[k])}if(x.ov&&G[k].ovs.indexOf(String(x.ov))<0)G[k].ovs.push(String(x.ov));G[k].q++});if(o.sel&&o.sel.length)L=L.filter(function(g){return o.sel.some(function(s){return s==g.k||String(s).split('|')[0]==g.k})});L.sort(function(a,b){return String(a.n).localeCompare(String(b.n),'pt-BR',{sensitivity:'base'})});return L}
 function adoptPc(pc,k){if(pc[k]){Object.keys(pc).forEach(function(q){if(q.indexOf(k+'|')==0)delete pc[q]});return pc[k]}var f=null;Object.keys(pc).forEach(function(q){if(q.indexOf(k+'|')==0){if(!f&&(pc[q].cod||(pc[q].ex&&pc[q].ex.length)))f=cl(pc[q]);delete pc[q]}});return f}
 function smallIn(ph,val,fn,mode,css){var i=inputBig(ph,val,fn,mode);S(i,'min-height:46px;font-size:16px;'+(css||''));return i}
@@ -159,12 +163,26 @@ if(!nome){err.textContent='Escreva o nome do conjunto (passo 2).';return null}
 if(!P.length){err.textContent='Adicione pelo menos uma peça.';return null}
 var by=user(),all=jr(CK,[]),i=-1;all.forEach(function(x,j){if(x.id==F.id)i=j});if(i<0)all.forEach(function(x,j){if(nz(x.nome)==nz(nome)&&nz(x.por)==nz(by))i=j});
 if(i>=0&&all[i].id!=F.id&&!F._okRep){F._okRep=true;err.textContent='Já existe um conjunto chamado “'+nome+'”. Toque em Salvar de novo para substituir.';return null}
+/* o que o montador vê e edita é a verdade: exceções por cliente (pc) e códigos extras (ex) antigos, que ele não tocou, não podem contradizer o código/qtd/nome que ele mudou */
+var confl=[];
+P.forEach(function(p){var o=p._o;if(!o)return;var ch=tr(p.cod)!=tr(o.cod)||tr(p.qtd||'1')!=tr(o.qtd||'1')||tr(p.nome)!=tr(o.nome);var untouched=js(pcN(p.pc))==js(pcN(o.pc))&&js(exN(p.ex))==js(exN(o.ex))&&(p.same!==false)==(o.same!==false);if(ch&&untouched&&hasExc(p))confl.push({p:p,n:p.nome||'(sem nome)',d:descExc(p)})});
+var cb=F.base;if(cb){var chc=tr(F.cod)!=tr(cb.cod)||tr(F.qtd)!=tr(cb.qtd);var unc=js(pcN(F.pc))==js(pcN(cb.pc))&&js(exN(F.ex))==js(exN(cb.ex))&&(F.same!==false)==(cb.same!==false);if(chc&&unc&&hasExc(F))confl.push({p:F,n:'o conjunto “'+nome+'”',d:descExc(F)})}
+if(confl.length&&!F._okExc){F._okExc=true;err.textContent='Você mudou o código/quantidade, mas '+confl.map(function(c){return '“'+c.n+'” ainda tem exceção antiga ('+c.d+')'}).join(' | ')+'. Toque em Salvar de novo para REMOVER essa exceção (vale o que você digitou), ou abra “Mais opções (em uso)” da peça para editá-la.';return null}
+if(confl.length)confl.forEach(function(c){c.p.pc={};c.p.ex=[];c.p.same=true});
 var b=F.base||{};var pecas=P.map(function(p){var o=p._o||{};return{nome:String(p.nome||'').trim()||'(sem nome)',cod:String(p.cod||'').trim(),qtd:String(p.qtd||'1').trim()||'1',ex:cl(p.ex||[]),lados:p.lados!==undefined?!!p.lados:!!o.lados,same:p.same!==false,pc:cl(p.pc||{}),proj:(function(){var v=p.proj!==undefined?p.proj:o.proj;return(v&&v.id)?v:null})()}});
 var o={id:i>=0?all[i].id:F.id,nome:nome,cod:String(F.cod||'').trim(),qtd:String(F.qtd||'').trim(),tipo:F.tipo||b.tipo||'un',cli:F.sel.length?'':String(b.cli||'').trim(),sel:(F.sel||[]).slice(),ex:cl(F.ex||[]),lados:!!F.lados,same:F.same!==false,pc:cl(F.pc||{}),por:by,gs:F.gs.slice(),pecas:pecas,proj:(F.projs&&F.projs[0])||null,projs:(F.projs||[]).slice(0,4),ts:Date.now()};
 if(i>=0)all[i]=o;else all.push(o);if(!jw(CK,all)){err.textContent='Não consegui salvar. Tente de novo.';return null}
 if(!F.edit&&i<0&&!F.noProd&&window.S343prodAdd)o.gs.forEach(function(g){window.S343prodAdd.add(g,o.id)});
 window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
-if(!quiet){var nm=nome;F=null;clearDraft();flash('Conjunto “'+nm+'” salvo.');paintHome()}return o}}
+if(!quiet){var nm=nome;F=null;clearDraft();flash('Conjunto “'+nm+'” salvo.');paintHome();verifySaved(o)}return o}}
+/* confere o que foi salvo: relê a cópia local e depois o servidor; se divergir, avisa */
+function sigP(c){return JSON.stringify((c.pecas||[]).map(function(p){return[tr(p.nome),tr(p.cod),tr(p.qtd||'1'),p.same!==false,Object.keys(p.pc||{}).sort().map(function(k){var q=p.pc[k]||{};return[k,tr(q.cod),tr(q.qtd)]}),(p.ex||[]).map(function(e){return[tr(e.cod),tr(e.qtd)]})]}).sort())}
+function verifySaved(o){var want=sigP(o),loc=jr(CK,[]).filter(function(x){return x.id==o.id})[0];
+ if(!loc||sigP(loc)!=want){flash('⚠️ Atenção: o conjunto “'+o.nome+'” não ficou salvo igual neste aparelho. Abra e confira.');return}
+ var sp=window.S343getSetor&&window.S343getSetor(),num=sp&&sp.num?String(sp.num).trim():'';if(!num||!window.S343net||!window.S343conjSync)return;
+ setTimeout(function(){try{window.S343conjSync()}catch(e){}},300);
+ setTimeout(function(){window.S343net('GET','/rest/v1/conjuntos_setor?select=cid,dados,ts,rem&setor=eq.'+encodeURIComponent(num)+'&cid=eq.'+encodeURIComponent(String(o.id)),'').then(function(r){if(!r||r.s!=200)return;var a;try{a=JSON.parse(r.t)}catch(e){return}if(!Array.isArray(a)||!a[0])return;var d=a[0].dados||{};if(sigP({pecas:d.pecas||[]})!=want){flash('⚠️ Atenção: o servidor devolveu o conjunto “'+o.nome+'” diferente do que você salvou. Vou tentar enviar de novo; confira na Produção.');try{var L=jr(CK,[]);L.forEach(function(x){if(x.id==o.id)x.ts=Math.max(Date.now(),(a[0].ts||0)+1)});jw(CK,L);window.S343conjSync()}catch(e){}}})},6000)}
+
 function openImp(){detachImp();view='imp';root.textContent='';head('Importar lista',0,0,function(){paintHome()});var ph=mk('div','Preparando…','padding:14px;color:var(--mut)');root.appendChild(ph);var tries=0;(function w(){var n=document.getElementById('s343imp');if(n){ph.remove();root.appendChild(n);return}if(++tries<12&&view=='imp')setTimeout(w,500);else ph.textContent='Importação indisponível agora.'})()}
 /* ---------------- formulario de material ---------------- */
 function openMat(m){var d=null;if(!m)d=loadDraft('mat');

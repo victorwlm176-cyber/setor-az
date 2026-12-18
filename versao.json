@@ -1,7 +1,7 @@
 {
- "code": 326,
- "version": "13.29",
- "notas": "13.29: sincronização geral — versão mais nova do servidor substitui a cópia local (conjuntos, materiais do setor, catálogo e carros pendentes) mesmo quando o autor é o próprio usuário; edição local ainda não enviada nunca é apagada e nunca envia cópia mais velha por cima.",
+ "code": 327,
+ "version": "13.30",
+ "notas": "13.30: o que o montador edita é a verdade — exceções antigas por cliente/código extra que contradizem o novo código/quantidade são mostradas e removidas com confirmação; Produção não mescla peças de mesmo código; conferência do que foi salvo (local e servidor).",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }
