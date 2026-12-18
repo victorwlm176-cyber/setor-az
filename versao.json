@@ -1,7 +1,7 @@
 {
- "code": 324,
- "version": "13.27",
- "notas": "13.27: a Montagem mostra sozinha os conjuntos cadastrados em Materiais, por tipo de carro, sem depender do nome do autor; botão com a quantidade real.",
+ "code": 325,
+ "version": "13.28",
+ "notas": "13.28: sincronização dos conjuntos — a versão mais nova do servidor entra no celular mesmo quando o autor é o próprio usuário; edição local ainda não enviada não é apagada.",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }

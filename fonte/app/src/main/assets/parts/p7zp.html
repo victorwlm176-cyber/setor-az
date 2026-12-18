@@ -7,19 +7,29 @@ function jw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function user(){return (window.S343U&&window.S343U.n)||''}
 function setor(){var s=window.S343getSetor?window.S343getSetor():null;return s&&s.num?String(s.num).trim():''}
 function netOk(){return !!(window.AndroidApp&&window.AndroidApp.net&&window.S343net)}
+function pend(c,sent,u){return !!(c&&c.id&&c.nome&&!c.net&&nz(c.por)==nz(u)&&sent[c.id]!==(c.ts||0)+'|v2')}
 function sync(){var sp=setor(),u=user();if(!sp||!u||busy||!netOk())return;busy=true;
- var L=jr(CK,[]),sent=jr(SK,{}),ch=Promise.resolve();
- L.forEach(function(c){if(!c||!c.id||!c.nome||c.net)return;if(nz(c.por)!=nz(u))return;if(sent[c.id]===(c.ts||0)+'|v2')return;
-  ch=ch.then(function(){return window.S343net('POST','/rest/v1/rpc/conj_salvar',JSON.stringify({p_setor:sp,p_cid:String(c.id),p_por:String(c.por||u).slice(0,80),p_nome:String(c.nome).slice(0,200),p_dados:{gs:c.gs||[],pecas:c.pecas||[],cod:c.cod||'',qtd:c.qtd||'',tipo:c.tipo||'un',cli:c.cli||'',sel:c.sel||[],proj:c.proj||null,projs:c.projs||[],ex:c.ex||[],lados:!!c.lados,same:c.same!==false,pc:c.pc||{}},p_ts:c.ts||0})).then(function(r){if(r&&r.s>=200&&r.s<300){var s2=jr(SK,{});s2[c.id]=(c.ts||0)+'|v2';jw(SK,s2)}})})});
- var ids={};L.forEach(function(c){if(c&&c.id)ids[c.id]=1});
- Object.keys(sent).forEach(function(id){if(!ids[id])ch=ch.then(function(){return window.S343net('POST','/rest/v1/rpc/conj_remover',JSON.stringify({p_setor:sp,p_cid:id,p_rem:Date.now()})).then(function(r){if(r&&r.s>=200&&r.s<300){var s2=jr(SK,{});delete s2[id];jw(SK,s2)}})})});
- ch.then(function(){return window.S343net('GET','/rest/v1/conjuntos_setor?select=cid,por,nome,dados,ts,rem&setor=eq.'+encodeURIComponent(sp)+'&limit=1000','')}).then(function(r){busy=false;if(!r||r.s!=200)return;window.S343conjReady=true;var rows;try{rows=JSON.parse(r.t)}catch(e){return}if(!Array.isArray(rows))return;
+ var ch=Promise.resolve();
+ /* 1) remoções feitas aqui */
+ var L0=jr(CK,[]),sent0=jr(SK,{}),ids={};L0.forEach(function(c){if(c&&c.id)ids[c.id]=1});
+ Object.keys(sent0).forEach(function(id){if(!ids[id])ch=ch.then(function(){return window.S343net('POST','/rest/v1/rpc/conj_remover',JSON.stringify({p_setor:sp,p_cid:id,p_rem:Date.now()})).then(function(r){if(r&&r.s>=200&&r.s<300){var s2=jr(SK,{});delete s2[id];jw(SK,s2)}})})});
+ /* 2) lê o servidor, mescla (servidor mais novo vence, exceto edição local ainda não enviada) e 3) envia as edições locais pendentes */
+ var rows=null;
+ ch.then(function(){return window.S343net('GET','/rest/v1/conjuntos_setor?select=cid,por,nome,dados,ts,rem&setor=eq.'+encodeURIComponent(sp)+'&limit=1000','')}).then(function(r){if(!r||r.s!=200)throw 0;window.S343conjReady=true;try{rows=JSON.parse(r.t)}catch(e){throw 0}if(!Array.isArray(rows))throw 0;
   var cur=jr(CK,[]),changed=false,by={};cur.forEach(function(c,i){if(c&&c.id)by[c.id]=i});var sent2=jr(SK,{});
   rows.forEach(function(x){var i=by[x.cid];
-   if(x.rem>0){if(i!==undefined){cur[i]=null;changed=true}if(sent2[x.cid]!==undefined){delete sent2[x.cid];jw(SK,sent2)}return}
+   if(x.rem>0){if(i!==undefined&&!pend(cur[i],sent2,u)){cur[i]=null;changed=true}if(sent2[x.cid]!==undefined&&i===undefined){delete sent2[x.cid];jw(SK,sent2)}return}
    var d=x.dados||{};
    if(i===undefined){cur.push({id:x.cid,nome:x.nome,por:x.por,gs:d.gs||[],pecas:d.pecas||[],cod:d.cod||'',qtd:d.qtd||'',tipo:d.tipo||'un',cli:d.cli||'',sel:d.sel||[],proj:d.proj||null,projs:d.projs||(d.proj?[d.proj]:[]),ex:d.ex||[],lados:!!d.lados,same:d.same!==false,pc:d.pc||{},ts:x.ts||0,net:nz(x.por)==nz(u)?0:1});if(nz(x.por)==nz(u)){sent2[x.cid]=(x.ts||0)+'|v2';jw(SK,sent2)}by[x.cid]=cur.length-1;changed=true;try{if(window.S343prodAdd)(d.gs||[]).forEach(function(g){window.S343prodAdd.add(g,x.cid)})}catch(e){}}
-   else{var c=cur[i];if(c&&(x.ts||0)>(c.ts||0)&&nz(c.por)!=nz(u)){c.nome=x.nome;c.por=x.por;c.gs=d.gs||[];c.pecas=d.pecas||[];c.cod=d.cod||'';c.qtd=d.qtd||'';c.tipo=d.tipo||'un';c.cli=d.cli||'';c.sel=d.sel||[];c.ex=d.ex||[];c.lados=!!d.lados;c.same=d.same!==false;c.pc=d.pc||{};c.proj=d.proj||c.proj||null;c.projs=d.projs||c.projs||(c.proj?[c.proj]:[]);c.ts=x.ts||0;c.net=1;changed=true}}});
-  if(changed){cur=cur.filter(Boolean);cur.forEach(function(c){try{window.S343normConj&&window.S343normConj(c)}catch(e){}});jw(CK,cur);window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'))}})['catch'](function(){busy=false})}
+   else{var c=cur[i];if(c&&(x.ts||0)>(c.ts||0)&&!pend(c,sent2,u)){var mine=nz(x.por)==nz(u);c.nome=x.nome;c.por=x.por;c.gs=d.gs||[];c.pecas=d.pecas||[];c.cod=d.cod||'';c.qtd=d.qtd||'';c.tipo=d.tipo||'un';c.cli=d.cli||'';c.sel=d.sel||[];c.ex=d.ex||[];c.lados=!!d.lados;c.same=d.same!==false;c.pc=d.pc||{};c.proj=d.proj||c.proj||null;c.projs=d.projs||c.projs||(c.proj?[c.proj]:[]);c.ts=x.ts||0;c.net=mine?0:1;if(mine){sent2[x.cid]=(x.ts||0)+'|v2';jw(SK,sent2)}changed=true;try{if(window.S343prodAdd)(c.gs||[]).forEach(function(g){window.S343prodAdd.add(g,c.id)})}catch(e){}}}});
+  if(changed){cur=cur.filter(Boolean);cur.forEach(function(c){try{window.S343normConj&&window.S343normConj(c)}catch(e){}});jw(CK,cur);window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'))}
+  /* 3) envio das edições locais pendentes (nunca uma cópia mais velha por cima de uma versão mais nova: se o servidor está à frente, a edição local ganha um carimbo novo) */
+  var srvTs={};rows.forEach(function(x){srvTs[x.cid]=x.ts||0});
+  var L=jr(CK,[]),sent=jr(SK,{}),bump=false,jobs=Promise.resolve();
+  L.forEach(function(c){if(!pend(c,sent,u))return;if(srvTs[c.id]!==undefined&&srvTs[c.id]>(c.ts||0)){c.ts=Math.max(Date.now(),srvTs[c.id]+1);bump=true}});
+  if(bump)jw(CK,L);
+  L.forEach(function(c){if(!pend(c,sent,u))return;
+   jobs=jobs.then(function(){return window.S343net('POST','/rest/v1/rpc/conj_salvar',JSON.stringify({p_setor:sp,p_cid:String(c.id),p_por:String(c.por||u).slice(0,80),p_nome:String(c.nome).slice(0,200),p_dados:{gs:c.gs||[],pecas:c.pecas||[],cod:c.cod||'',qtd:c.qtd||'',tipo:c.tipo||'un',cli:c.cli||'',sel:c.sel||[],proj:c.proj||null,projs:c.projs||[],ex:c.ex||[],lados:!!c.lados,same:c.same!==false,pc:c.pc||{}},p_ts:c.ts||0})).then(function(r){if(r&&r.s>=200&&r.s<300){var s2=jr(SK,{});s2[c.id]=(c.ts||0)+'|v2';jw(SK,s2)}})});});
+  return jobs}).then(function(){busy=false},function(){busy=false})}
 window.S343conjSync=sync;window.addEventListener('s343conj',function(){setTimeout(sync,400)});window.addEventListener('s343role',function(){setTimeout(sync,800)});window.addEventListener('s343setor',function(){setTimeout(sync,800)});
 setInterval(sync,9000);setTimeout(sync,3000);window.addEventListener('online',function(){setTimeout(sync,300)})})();
