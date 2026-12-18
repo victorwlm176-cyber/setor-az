@@ -1,7 +1,7 @@
 {
- "code": 323,
- "version": "13.26",
- "notas": "13.26: o Início mostra os atalhos de todas as guias.",
+ "code": 324,
+ "version": "13.27",
+ "notas": "13.27: a Montagem mostra sozinha os conjuntos cadastrados em Materiais, por tipo de carro, sem depender do nome do autor; botão com a quantidade real.",
  "tamanho_mb": 44.7,
- "data": "17/12/2026"
+ "data": "18/12/2026"
 }

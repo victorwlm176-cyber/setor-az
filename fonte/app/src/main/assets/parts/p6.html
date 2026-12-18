@@ -80,7 +80,9 @@ function mkSub(e){var r=e.__r.slice().sort(function(x,y){return String(x.n).loca
 function mergeConj(){var l=[];try{l=JSON.parse(localStorage.getItem('s343conj')||'[]')||[]}catch(e){}
 var ovr=window.S343macOv&&window.S343macOv();var vi=pidx('Victor');if(vi>=0&&PEOPLE[vi].carros&&PEOPLE[vi].carros.esc){var ea=PEOPLE[vi].carros.esc,hasM=ea.indexOf(MAC)>=0;if(ovr&&hasM)ea.splice(ea.indexOf(MAC),1);else if(!ovr&&!hasM)ea.unshift(MAC)}
 PEOPLE.forEach(function(p){if(!p.carros)return;Object.keys(p.carros).forEach(function(g){p.carros[g]=p.carros[g].filter(function(m){return !m.__s})})});
-l.forEach(function(c){if(!c||!c.nome||!c.gs)return;var i=pidx(c.por);if(i<0)return;var p=PEOPLE[i];
+var UU=window.S343U||{};var meI=-1;if(isMont()&&UU.n){meI=pidx(UU.n);if(meI<0){PEOPLE.push({n:UU.n,f:'Montador',carros:{esc:[],tor:[],tit:[],vol:[]}});meI=PEOPLE.length-1}else if(!PEOPLE[meI].carros)PEOPLE[meI].carros={esc:[],tor:[],tit:[],vol:[]}}
+function pfirst(n){var a=nz(n).trim().split(/\s+/);return a[0]||''}
+l.forEach(function(c){if(!c||!c.nome||!c.gs)return;var i;if(isMont())i=meI;else{i=pidx(c.por);if(i<0){var f=pfirst(c.por);for(var q=0;q<PEOPLE.length;q++)if(f&&pfirst(PEOPLE[q].n)==f){i=q;break}}}if(i<0)return;var p=PEOPLE[i];
 c.gs.forEach(function(g){p.carros=p.carros||{};var a=p.carros[g]=p.carros[g]||[];
 var rows=(c.pecas||[]).map(function(x){var q=parseFloat(String(x.qtd||'1').replace(',','.'));return{n:x.nome||'',c:x.cod||'',q:isNaN(q)?1:q}});
 var ex=null;a.forEach(function(y){if(y.__s&&nz(y.nome)==nz(c.nome))ex=y});
