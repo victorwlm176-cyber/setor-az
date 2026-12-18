@@ -1,7 +1,7 @@
 {
- "code": 328,
- "version": "13.31",
- "notas": "13.31: Materiais — 'Vem em pares' removido; quantidade por carro numérica (1,2,3,4…) sem limite; registros antigos em pares abrem com a quantidade equivalente",
+ "code": 329,
+ "version": "13.32",
+ "notas": "13.32: Materiais — '+ Adicionar outro lado/código' visível no passo 2 e no cartão da peça; todos os códigos com sua quantidade em Materiais, Produção e Montagem",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }
