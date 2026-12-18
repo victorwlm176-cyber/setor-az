@@ -1,7 +1,7 @@
 {
- "code": 330,
- "version": "13.33",
- "notas": "13.33: botão '+ Adicionar mais' (nome genérico) no passo 2 e nas peças",
+ "code": 331,
+ "version": "13.34",
+ "notas": "13.34: gravação segura — libera só caches de rede quando a memória enche, envio direto ao servidor, rascunho com aviso, mensagens de erro claras",
  "tamanho_mb": 44.7,
  "data": "18/12/2026"
 }

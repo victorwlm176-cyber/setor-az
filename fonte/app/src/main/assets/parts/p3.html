@@ -1,4 +1,10 @@
 <script>
+/* 13.34 — gravação segura: se o localStorage encher, libera só caches de rede descartáveis (s343c:*) e tenta de novo; nunca toca em dados do montador */
+(function(){try{var P=Storage.prototype,orig=P.setItem;
+function isQ(e){return !!e&&(e.name=='QuotaExceededError'||e.name=='NS_ERROR_DOM_QUOTA_REACHED'||e.code==22||e.code==1014||/quota|exceeded/i.test(String(e.message||'')))}
+window.S343isQuota=isQ;
+window.S343freeSpace=function(){var ks=[],n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('s343c:')==0)ks.push(k)}ks.forEach(function(k){try{localStorage.removeItem(k);n++}catch(e){}})}catch(e){}return n};
+P.setItem=function(k,v){try{return orig.call(this,k,v)}catch(e){if(this!==window.localStorage||!isQ(e))throw e;window.__s343freed=(window.__s343freed||0)+window.S343freeSpace();return orig.call(this,k,v)}}}catch(e){}})();
 (function(){
 var P=function(s){return s.split(' ')};
 var CLI={A:['Atlântico Transportes','771684'],J:['Viação Jundiaiense (motor traseiro)','770393'],T:['Transur (Torino novo)','771068'],V:['VR Mobilidade','770325'],U:['Autobus Transportes Urbanos','771488'],S:['Município de Salvador','771863'],F:['Auto Viação Fortaleza','772161'],R:['Sertran Transportes','772221']};

@@ -5,7 +5,8 @@ var CK='s343conj',MK='s343presetor',DK='s343mxdraft';
 var GN={esc:'ORE 3 Escolar',tor:'Torino',tit:'Titar',vol:'Volare'},GC={esc:'#d4a017',tor:'#22c55e',tit:'#7c3aed',vol:'#f59e0b'},MC='#94a3b8';
 function nz(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function jr(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
-function jw(k,v){try{if(k==CK&&Array.isArray(v)&&window.S343normConj)v.forEach(function(c){window.S343normConj(c)});localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+var lastErr=null;function jw(k,v){try{if(k==CK&&Array.isArray(v)&&window.S343normConj)v.forEach(function(c){window.S343normConj(c)});localStorage.setItem(k,JSON.stringify(v));lastErr=null;return true}catch(e){lastErr=e;return false}}
+function failMsg(){var q=lastErr&&window.S343isQuota&&window.S343isQuota(lastErr);return q?'Falta espaço de memória no aparelho. Já limpei os dados temporários e mesmo assim não coube. Libere memória do celular (apague fotos ou arquivos) e toque em Salvar de novo. O que você escreveu continua aqui, nada foi perdido.':'O aparelho não deixou gravar agora (erro do armazenamento do celular). O que você escreveu continua aqui, nada foi perdido. Toque em Salvar de novo.'}
 function user(){return(window.S343U&&window.S343U.n)||''}
 function isMont(){return !!(window.S343U&&window.S343U.r=='Montador')}
 function S(e,c){String(c).split(';').forEach(function(d){var i=d.indexOf(':');if(i>0)e.style.setProperty(d.slice(0,i).trim(),d.slice(i+1).trim(),'important')});return e}
@@ -21,9 +22,10 @@ var view='home',q='',flt='all',openId=null,msg='';
 var holder=mk('div');holder.style.display='none';sec.appendChild(holder);
 function detachImp(){var n=document.getElementById('s343imp');if(n&&root.contains(n))holder.appendChild(n)}
 var F=null;/* rascunho de formulario */
-function saveDraft(){if(F&&!F.edit){try{localStorage.setItem(DK,JSON.stringify(F))}catch(e){}}}
+function draftWarn(on){var w=document.getElementById('mxDraftWarn');if(!on){if(w)w.remove();return}if(w)return;w=document.createElement('div');w.id='mxDraftWarn';w.setAttribute('role','alert');w.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:99999;background:#fff3cd;color:#7a4b00;border:2px solid #e0a800;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)';w.textContent='⚠️ O aparelho está sem espaço: este rascunho NÃO está sendo gravado. Não feche o aplicativo; toque em Salvar para guardar o que você escreveu.';document.body.appendChild(w)}
+function saveDraft(){if(F&&!F.edit){try{localStorage.setItem(DK,JSON.stringify(F));draftWarn(false)}catch(e){draftWarn(true)}}}
 function loadDraft(k){var d=jr(DK,null);return d&&d.kind==k?d:null}
-function clearDraft(){try{localStorage.removeItem(DK)}catch(e){}}
+function clearDraft(){draftWarn(false);try{localStorage.removeItem(DK)}catch(e){}}
 function inputBig(ph,val,fn,mode){var i=document.createElement('input');i.type='text';i.placeholder=ph;i.value=val||'';i.setAttribute('data-nodraft','1');if(mode)i.inputMode=mode;i.autocomplete='off';S(i,'width:100%;box-sizing:border-box;min-height:54px;padding:0 16px;font-size:18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);margin:0');i.addEventListener('input',function(){fn(i.value)});return i}
 function label(t){return mk('div',t,'font-size:13.5px;font-weight:700;color:var(--mut);margin:16px 2px 6px;letter-spacing:.02em')}
 function bigBtn(t,fn,primary,css){var b=mk('button',t,'min-height:56px;padding:0 18px;border-radius:16px;font-size:17px;font-weight:800;'+(primary?'background:#2563eb;color:#fff;border:0;':'background:var(--card);color:#2563eb;border:2px solid #2563eb;')+(css||''));b.type='button';b.className='mx-btn';b.addEventListener('click',fn);return b}
@@ -170,12 +172,18 @@ if(confl.length&&!F._okExc){F._okExc=true;err.textContent='Você mudou o código
 if(confl.length)confl.forEach(function(c){c.p.pc={};c.p.ex=[];c.p.same=true});
 var b=F.base||{};var pecas=P.map(function(p){var o=p._o||{};return{nome:String(p.nome||'').trim()||'(sem nome)',cod:String(p.cod||'').trim(),qtd:String(p.qtd||'1').trim()||'1',ex:cl((p.ex||[]).filter(function(e){return tr(e.cod)})),lados:p.lados!==undefined?!!p.lados:!!o.lados,same:p.same!==false,pc:cl(p.pc||{}),proj:(function(){var v=p.proj!==undefined?p.proj:o.proj;return(v&&v.id)?v:null})()}});
 var o={id:i>=0?all[i].id:F.id,nome:nome,cod:String(F.cod||'').trim(),qtd:String(F.qtd||'').trim(),tipo:'un',cli:F.sel.length?'':String(b.cli||'').trim(),sel:(F.sel||[]).slice(),ex:cl((F.ex||[]).filter(function(e){return tr(e.cod)})),lados:!!F.lados,same:F.same!==false,pc:cl(F.pc||{}),por:by,gs:F.gs.slice(),pecas:pecas,proj:(F.projs&&F.projs[0])||null,projs:(F.projs||[]).slice(0,4),ts:Date.now()};
-if(i>=0)all[i]=o;else all.push(o);if(!jw(CK,all)){err.textContent='Não consegui salvar. Tente de novo.';return null}
+if(i>=0)all[i]=o;else all.push(o);if(!jw(CK,all)){err.textContent=failMsg();directSend(o,err);return null}
 if(!F.edit&&i<0&&!F.noProd&&window.S343prodAdd)o.gs.forEach(function(g){window.S343prodAdd.add(g,o.id)});
 window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
 if(!quiet){var nm=nome;F=null;clearDraft();flash('Conjunto “'+nm+'” salvo.');paintHome();verifySaved(o)}return o}}
 /* confere o que foi salvo: relê a cópia local e depois o servidor; se divergir, avisa */
 function sigP(c){return JSON.stringify((c.pecas||[]).map(function(p){return[tr(p.nome),tr(p.cod),tr(p.qtd||'1'),p.same!==false,Object.keys(p.pc||{}).sort().map(function(k){var q=p.pc[k]||{};return[k,tr(q.cod),tr(q.qtd)]}),(p.ex||[]).map(function(e){return[tr(e.cod),tr(e.qtd)]})]}).sort())}
+function directSend(o,err){var sp=window.S343getSetor&&window.S343getSetor(),num=sp&&sp.num?String(sp.num).trim():'';if(!num||!window.S343net){err.textContent+=' (Sem setor ou sem conexão para enviar direto ao servidor.)';return}
+ if(navigator.onLine===false){err.textContent+=' Também estou sem internet para enviar direto ao servidor.';return}
+ err.textContent+=' Enviando direto ao servidor…';
+ window.S343net('POST','/rest/v1/rpc/conj_salvar',JSON.stringify({p_setor:num,p_cid:String(o.id),p_por:String(o.por||user()).slice(0,80),p_nome:String(o.nome).slice(0,200),p_dados:{gs:o.gs||[],pecas:o.pecas||[],cod:o.cod||'',qtd:o.qtd||'',tipo:o.tipo||'un',cli:o.cli||'',sel:o.sel||[],proj:o.proj||null,projs:o.projs||[],ex:o.ex||[],lados:!!o.lados,same:o.same!==false,pc:o.pc||{}},p_ts:o.ts||0})).then(function(r){
+  if(r&&r.s>=200&&r.s<300)err.textContent='✓ O servidor confirmou e guardou o conjunto “'+o.nome+'”. Neste aparelho ele só aparece quando houver espaço (libere memória do celular). Seus dados continuam abertos aqui.';
+  else err.textContent=failMsg()+' Também não consegui enviar ao servidor'+(r&&r.s?' (resposta '+r.s+')':' (sem resposta)')+'.'},function(){err.textContent=failMsg()+' Também não consegui enviar ao servidor (sem conexão).'})}
 function verifySaved(o){var want=sigP(o),loc=jr(CK,[]).filter(function(x){return x.id==o.id})[0];
  if(!loc||sigP(loc)!=want){flash('⚠️ Atenção: o conjunto “'+o.nome+'” não ficou salvo igual neste aparelho. Abra e confira.');return}
  var sp=window.S343getSetor&&window.S343getSetor(),num=sp&&sp.num?String(sp.num).trim():'';if(!num||!window.S343net||!window.S343conjSync)return;
@@ -199,7 +207,7 @@ if(dup&&!F._okRep){F._okRep=true;err.textContent='Já existe “'+(dup.nome||'')
 if(dup){L=L.filter(function(z){return z.id!=dup.id});if(!oid)oid=dup.id}
 var n={id:oid||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),nome:nome,cod:F.cod.trim(),qtd:F.qtd.trim(),prat:normP(F.prat),por:user(),proj:F.proj||null,ts:Date.now()};
 if(F.old){if(nz(F.old.nome)!=nz(n.nome)||nz(F.old.cod)!=nz(n.cod))remSrv(F.old);var i=-1;L.forEach(function(y,j){if(y.id==oid)i=j});if(i>=0)L[i]=n;else L.unshift(n)}else L.unshift(n);
-if(!jw(MK,L)){err.textContent='Não consegui salvar. Tente de novo.';return}
+if(!jw(MK,L)){err.textContent=failMsg();return}
 window.dispatchEvent(new Event('s343pre'));window.dispatchEvent(new Event('s343mat'));F=null;clearDraft();flash('Material “'+nome+'” salvo.');paintHome()},true,'width:100%;min-height:64px;font-size:20px;margin-top:6px'));
 if(F.edit)root.appendChild(bigBtn('Cancelar',function(){F=null;paintHome()},false,'width:100%;min-height:46px;margin-top:12px;font-size:15px;border-color:var(--line);color:var(--mut)'));else if(F.nome||F.cod||F.qtd||F.prat)root.appendChild(bigBtn('Descartar rascunho',function(){F=null;clearDraft();paintHome()},false,'width:100%;min-height:46px;margin-top:12px;font-size:15px;border-color:var(--line);color:var(--mut)'))}
 /* ---------------- ligacoes com o resto do app ---------------- */
