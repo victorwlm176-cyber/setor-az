@@ -148,7 +148,7 @@ class NotifService : Service() {
         val ed = p.edit().putLong("last", mx)
         if (novos > 0) ed.putInt("newcnt", total).putStringSet("newpor", pors).putStringSet("newset", sets).putString("newlast", "Último: $ultTitulo — $ultTexto")
         ed.apply()
-        if (novos > 0) atualizaNotif(ultTitulo, ultTexto, true)
+        if (novos > 0) atualizaNotif(ultTitulo, ultTexto, total == novos) // so toca/vibra na primeira novidade; as demais atualizam em silencio
         return true
     }
 
@@ -166,20 +166,11 @@ class NotifService : Service() {
                 .setOngoing(true)
                 .build()
         }
-        val pors = p.getStringSet("newpor", emptySet()) ?: emptySet()
-        val sets = p.getStringSet("newset", emptySet()) ?: emptySet()
-        val onde = if (sets.isEmpty()) "" else if (sets.size == 1) " · Setor " + sets.first() else " · Setores " + sets.joinToString(", ")
-        val titulo = (if (total == 1) "1 aviso novo" else "$total avisos novos") + onde
-        val ult = p.getString("newlast", "") ?: ""
-        val resumo = if (ultTitulo.isNotEmpty()) "Último: $ultTitulo — $ultTexto" else ult
-        val quem = if (pors.isEmpty()) "" else "De: " + pors.joinToString(", ") + "\n"
         return Notification.Builder(this, CH_AV)
             .setSmallIcon(android.R.drawable.stat_notify_chat)
             .setColor(0xFF22C55E.toInt())
-            .setContentTitle(titulo)
-            .setContentText(resumo)
-            .setStyle(Notification.BigTextStyle().bigText(quem + resumo))
-            .setNumber(total)
+            .setContentTitle("Meu Setor · novidade nos setores")
+            .setContentText("Toque para ver quais setores têm novidade")
             // Alerta de novo quando a quantidade sobe (mesma notificacao, sem empilhar); reconstruir sem aviso novo fica quieto.
             .setOnlyAlertOnce(!alertar)
             .setContentIntent(pi(true))
