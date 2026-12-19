@@ -304,7 +304,9 @@ class MainActivity : Activity() {
             } catch (e: Exception) { false }
             val inst = Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()
             return JSONObject().put("v", pi.versionName ?: "").put("code", code).put("sdk", Build.VERSION.SDK_INT)
-                .put("notif", notif).put("bat", bat).put("inst", inst).toString()
+                .put("notif", notif).put("bat", bat).put("inst", inst)
+                .put("cam", checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                .put("card", notif && getSharedPreferences("s343", MODE_PRIVATE).getBoolean("cardon", false)).toString()
         }
 
         @JavascriptInterface
@@ -343,6 +345,16 @@ class MainActivity : Activity() {
             if (oldName != name || oldRole != role) ed.remove("last")
             ed.apply()
             runOnUiThread { applyNotif() }
+        }
+
+        @JavascriptInterface
+        fun askCam() {
+            runOnUiThread {
+                try {
+                    if (checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(arrayOf(android.Manifest.permission.CAMERA), 14)
+                } catch (e: Exception) { }
+            }
         }
 
         @JavascriptInterface
@@ -594,7 +606,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        web.postDelayed({ askCardIfNeeded() }, 900)
+        web.postDelayed({ askCardIfNeeded(); if (notifOk()) applyNotif() }, 900)
         visible = true
     }
 

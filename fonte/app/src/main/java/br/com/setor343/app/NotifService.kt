@@ -28,7 +28,11 @@ class NotifService : Service() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_AV, "Avisos do setor", NotificationManager.IMPORTANCE_HIGH))
-        nm.createNotificationChannel(NotificationChannel(CH_SV, "Recebendo avisos", NotificationManager.IMPORTANCE_MIN))
+        // Cartao fixo: importancia padrao SEM som/vibracao, para ficar na area principal das notificacoes (nao em "Silenciosas") e sem janela flutuante.
+        try { nm.deleteNotificationChannel("servico") } catch (e: Exception) { }
+        nm.createNotificationChannel(NotificationChannel(CH_SV, "Cartão fixo do Meu Setor", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            setSound(null, null); enableVibration(false); setShowBadge(false)
+        })
     }
 
     private fun pi(home: Boolean = false): PendingIntent {
@@ -304,7 +308,7 @@ class NotifService : Service() {
 
     companion object {
         const val CH_AV = "avisos"
-        const val CH_SV = "servico"
+        const val CH_SV = "cartao_fixo"
         const val NOTIF_ID = 1
     }
 }
