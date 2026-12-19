@@ -421,6 +421,11 @@ if(!fo.length){var z=el('div','Nenhuma falta de material em aberto.');z.classNam
 fo.forEach(function(x){w.appendChild(itemF(x))});
 if(fd.length){var z2=el('div','✓ '+fd.length+' resolvida'+(fd.length==1?'':'s'));z2.className='mut';z2.style.cssText='font-size:12.5px;margin-top:6px';w.appendChild(z2)}
 return w}
+/* montadores do setor que têm peças neste tipo de carro: quem já enviou algo do tipo (qualquer dia) ou tem conjunto cadastrado do tipo */
+var EXP={};function expOf(g){if(EXP[g])return EXP[g];var o=[];function add(q){q=String(q||'').trim();if(!q||/^(montador|l[ií]der|supervisor)$/i.test(q))return;var h=lista.filter(function(z){return nk(z)==nk(q)||nk(z).split(' ')[0]==nk(q)})[0];if(!h)return;if(!o.some(function(y){return nk(y)==nk(h)}))o.push(h)}
+PA.forEach(function(x){if(x.g==g)add(x.por)});FA.forEach(function(x){if(x.g==g)add(x.por)});
+try{(JSON.parse(localStorage.getItem('s343conj')||'[]')||[]).forEach(function(c){if(c&&c.por&&(c.gs||[]).indexOf(g)>=0)add(c.por)})}catch(e){}
+return EXP[g]=o}
 var dl=DAYS.filter(function(d){return cars.some(function(c){return c.dia==d})});var selD=window.__svDay&&dl.indexOf(window.__svDay)>=0?window.__svDay:(dl.indexOf(tdy)>=0?tdy:dl[0]);
 if(dl.length>1){var ds=el('div');ds.style.cssText='display:flex;gap:8px;overflow-x:auto;margin:0 0 10px';dl.forEach(function(d){var on=d==selD;var b=el('button',d+(WD[d]?' '+WD[d]:''));b.type='button';b.style.cssText='flex:none;font:inherit;font-size:14px;font-weight:700;padding:7px 14px;border-radius:99px;border:1.5px solid '+(on?'#2563eb':'var(--line)')+';background:'+(on?'#2563eb':'var(--card)')+';color:'+(on?'#fff':'var(--ink)');b.addEventListener('click',function(){window.__svDay=d;rl()});ds.appendChild(b)});L.appendChild(ds)}
 [selD].forEach(function(d){var lc=cars.filter(function(c){return c.dia==d});if(!lc.length)return;
@@ -428,7 +433,14 @@ var dh=el('div',d+' '+(WD[d]||'')+' · '+lc.length+' carro'+(lc.length==1?'':'s'
 lc.forEach(function(c){var nm=GN[c.g]+' · '+c.cli;var dn=doneBy[c.vv]||[];
 var cw=el('div');cw.className='sv-car';cw.style.borderLeftColor=TC[c.g]||'#888';
 var hd2=el('div');hd2.className='sv-ch';hd2.style.cursor='default';var tx=el('div');tx.className='x';tx.appendChild(el('b',nm));var sb=el('small','Linha '+c.linha+' · OV '+c.ov+' · '+c.vv+(c.obs&&c.obs!='Escolar'?' · '+c.obs:''));tx.appendChild(sb);hd2.appendChild(tx);
-var bd=el('span',dn.length?'✓':'—');bd.className='sv-bd'+(dn.length?' ok':'');hd2.appendChild(bd);cw.appendChild(hd2);if(dn.length){hd2.style.cursor='pointer';var who2=el('div','✓ Concluído por '+dn.map(function(x){return x.por||'(sem nome)'}).filter(function(v,i,a){return a.indexOf(v)==i}).join(', '));who2.style.cssText='display:none;font-size:13px;margin:4px 2px 2px;color:#146c2e;font-weight:600';cw.appendChild(who2);hd2.addEventListener('click',function(){who2.style.display=who2.style.display=='none'?'':'none'})}L.appendChild(cw)})});
+var dnN=[];dn.forEach(function(x){var q=x.por||'(sem nome)';if(!dnN.some(function(y){return nk(y)==nk(q)}))dnN.push(q)});
+var exN=dnN.slice();expOf(c.g).forEach(function(q){if(!exN.some(function(y){return nk(y)==nk(q)}))exN.push(q)});
+var pendN=exN.filter(function(q){return!dnN.some(function(y){return nk(y)==nk(q)})});
+var full=dnN.length>0&&!pendN.length;
+var bd=el('span',full?'✓ Concluído':(dnN.length?'Em andamento':'—'));bd.className='sv-bd'+(full?' ok':'');if(dnN.length&&!full){bd.style.cssText='background:#fef3c7;color:#92400e;border-color:#f59e0b'}hd2.appendChild(bd);cw.appendChild(hd2);
+if(exN.length){var pl=el('div');pl.style.cssText='font-size:12.5px;margin:2px 2px 4px;line-height:1.5';
+ exN.forEach(function(q,ix){var ok=dnN.some(function(y){return nk(y)==nk(q)});if(ix)pl.appendChild(document.createTextNode(' · '));var sp=el('span','Peças de '+q+': '+(ok?'prontas':'pendentes'));sp.style.cssText='font-weight:600;color:'+(ok?'#146c2e':'#92400e');pl.appendChild(sp)});
+ cw.appendChild(pl)}L.appendChild(cw)})});
 return}
 var n=v.m;try{var sm=seenMap();sm[n]=Math.max(lastOf(n),sm[n]||0);localStorage.setItem('s343svseen',JSON.stringify(sm))}catch(e){}
 var h3=el('h2','👤 '+n);h3.style.margin='0 0 4px';L.appendChild(h3);var ls=el('div','Setor '+sc.n+' · Líder '+sc.lider);ls.className='mut';ls.style.cssText='font-size:13px;margin:0 0 12px';L.appendChild(ls);

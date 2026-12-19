@@ -1,7 +1,7 @@
 {
- "code": 340,
- "version": "13.43",
- "notas": "13.43: aviso de nova versão para todos os papéis (APK e PWA), checagem a cada 5 min, aviso persistente, botão Verificar atualização em Ajustes",
+ "code": 341,
+ "version": "13.44",
+ "notas": "13.44: Supervisor/Líder — sem 'Concluído por'; carro só conclui quando todos os montadores com peças terminaram; peças por montador",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }
