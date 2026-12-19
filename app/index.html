@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=350;window.S343_PWA_VER="13.53";</script>
+<script>window.S343_PWA_CODE=351;window.S343_PWA_VER="13.54";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -3127,21 +3127,22 @@ c.appendChild(btn('✏️ Editar meus dados de entrada (setor)',function(){close
 if(w.papel=='Montador')c.appendChild(btn('🚌 Editar os tipos de carro que eu monto',function(){close();setTimeout(function(){if(window.S343regOpen)window.S343regOpen()},120)}));
 c.appendChild(btn('🚪 Sair desta conta',function(){close();document.getElementById('sair').click()}));
 return c}
-function secPerm(){var c=card('🔒 Permissões do celular','Libere o que o app precisa. Os botões abrem a tela do Android quando for necessário.');var box=mk('div');c.appendChild(box);
-function row(t,ok,det){var d=mk('div',null,'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)');var l=mk('div');l.appendChild(mk('b',t,'font-size:14.5px'));l.appendChild(mk('div',det,'font-size:12.5px;opacity:.7'));d.appendChild(l);d.appendChild(mk('span',ok?'✅ Liberado':'⚠️ Pendente','font-size:13px;font-weight:700;white-space:nowrap;color:'+(ok?'#16a34a':'#d97706')));return d}
-function paint(){box.textContent='';var i=info();if(!i){box.appendChild(mk('div',BR?'Não consegui ler o estado das permissões agora. Use os botões abaixo (abrem a tela do Android).':'Você está no site/navegador, sem a ponte do aplicativo. As permissões do aplicativo instalado ficam no APK; aqui vale a permissão de notificação do navegador.','font-size:13.5px'));
-if(BR){box.appendChild(btn('🔔 Ajustes de notificação do app',function(){try{BR.openSettings('notif')}catch(e){}}));if(BR.askCard&&RL()=='Supervisor')box.appendChild(btn('📌 Ativar cartão fixo de avisos',function(){try{BR.askCard()}catch(e){}},1));if(BR.askCam)box.appendChild(btn('📷 Permitir câmera e fotos',function(){try{BR.askCam()}catch(e){}}));box.appendChild(btn('⚙️ Abrir todas as permissões do app',function(){try{BR.openSettings('app')}catch(e){}}))}else{try{if(typeof Notification!=='undefined')box.appendChild(btn('🔔 Permitir notificações do navegador ('+Notification.permission+')',function(){try{Notification.requestPermission().then(function(){setTimeout(paint,500)})}catch(e){}},1))}catch(e){}}return}
-box.appendChild(row('Notificações',i.notif,'Avisos de faltas e materiais, mesmo com o app fechado.'));
-box.appendChild(row('Sem restrição de bateria',i.bat,'Evita que o Android feche o app e atrase os avisos.'));
-box.appendChild(row('Instalar atualizações',i.inst,'Necessário para instalar um novo APK deste app.'));
-if(RL()=='Supervisor')box.appendChild(row('Cartão fixo de avisos',i.card,'Janela fixa no alto das notificações com os quadros dos setores. Só aparece depois que as notificações são permitidas.'));
-box.appendChild(row('Fotos e câmera',i.cam,'Tirar foto de projetos e escanear (QR/OCR).'));
-box.appendChild(row('Arquivos e fotos da galeria',true,'Usa o seletor do Android: não exige permissão extra.'));
-if(BR.askCard&&RL()=='Supervisor'&&(!i.card||!i.notif))box.appendChild(btn('📌 Ativar cartão fixo de avisos',function(){try{BR.askCard()}catch(e){}setTimeout(paint,2500)},1));if(BR.askCam&&!i.cam)box.appendChild(btn('📷 Permitir câmera e fotos',function(){try{BR.askCam()}catch(e){}setTimeout(paint,2500)},1));if(!i.notif)box.appendChild(btn('🔔 Permitir notificações',function(){try{BR.askNotif()}catch(e){}setTimeout(paint,1500)},1));
-box.appendChild(btn('🔔 Ajustes de notificação do app',function(){BR.openSettings('notif')}));
-if(!i.bat)box.appendChild(btn('🔋 Liberar uso de bateria',function(){BR.openSettings('battery')}));
-if(!i.inst)box.appendChild(btn('📦 Permitir instalar atualizações',function(){BR.openSettings('install')}));
-box.appendChild(btn('⚙️ Abrir todas as permissões do app',function(){BR.openSettings('app')}))}
+function secPerm(){var c=card('🔒 Permissões do celular','Toque na chave azul: ela abre direto a configuração do celular quando for preciso.');var box=mk('div');c.appendChild(box);
+function sw(on,fn,lab){var b=mk('button',null,'flex:0 0 auto;position:relative;width:50px;height:28px;border-radius:99px;border:0;padding:0;cursor:pointer;background:'+(on?'#1d6fd8':'#c5ccd6')+';transition:background .15s');b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-checked',on?'true':'false');b.setAttribute('aria-label',lab);var k=mk('span',null,'position:absolute;top:3px;left:'+(on?'25px':'3px')+';width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .15s');b.appendChild(k);b.addEventListener('click',function(e){e.stopPropagation();fn()});return b}
+function row(t,ok,det,act){var d=mk('div',null,'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)');var l=mk('div',null,'flex:1;min-width:0');l.appendChild(mk('b',t,'font-size:14.5px'));l.appendChild(mk('div',det,'font-size:12.5px;opacity:.7'));d.appendChild(l);d.appendChild(sw(!!ok,act,t));return d}
+function st(k){try{BR.openSettings(k)}catch(e){}}
+function ask(fn,chk,k){try{fn()}catch(e){}setTimeout(function(){var q=info();if(q&&!q[chk])st(k);paint()},2500)}
+function paint(){box.textContent='';var i=info();
+if(!i){if(!BR){box.appendChild(mk('div','Você está no site/navegador, sem a ponte do aplicativo. As permissões do aplicativo instalado ficam no APK; aqui vale a permissão de notificação do navegador.','font-size:13.5px'));try{if(typeof Notification!=='undefined')box.appendChild(row('Notificações do navegador',Notification.permission=='granted','Avisos pelo navegador.',function(){try{Notification.requestPermission().then(function(){setTimeout(paint,500)})}catch(e){}}))}catch(e){}return}
+box.appendChild(mk('div','Não consegui ler o estado agora. Toque nas chaves para abrir a tela do Android.','font-size:13.5px'));
+box.appendChild(row('Notificações',false,'Avisos de faltas e materiais, mesmo com o app fechado.',function(){st('notif')}));
+box.appendChild(row('Fotos e câmera',false,'Tirar foto de projetos e escanear (QR/OCR).',function(){st('app')}));return}
+box.appendChild(row('Notificações',i.notif,'Avisos de faltas e materiais, mesmo com o app fechado.',function(){if(i.notif)st('notif');else ask(function(){BR.askNotif()},'notif','notif')}));
+if(RL()=='Supervisor')box.appendChild(row('Cartão fixo de avisos',i.card,'Janela fixa no alto das notificações com os quadros dos setores. Só aparece depois que as notificações são permitidas.',function(){if(i.card&&i.notif)st('notif');else{try{BR.askCard()}catch(e){}setTimeout(paint,2500)}}));
+box.appendChild(row('Sem restrição de bateria',i.bat,'Evita que o Android feche o app e atrase os avisos.',function(){st('battery')}));
+box.appendChild(row('Instalar atualizações',i.inst,'Necessário para instalar um novo APK deste app.',function(){st('install')}));
+box.appendChild(row('Fotos e câmera',i.cam,'Tirar foto de projetos e escanear (QR/OCR).',function(){if(i.cam)st('app');else ask(function(){BR.askCam()},'cam','app')}));
+box.appendChild(row('Arquivos e fotos da galeria',true,'Usa o seletor do Android: não exige permissão extra.',function(){st('app')}))}
 paint();window.addEventListener('focus',paint);document.addEventListener('visibilitychange',function(){if(!document.hidden)paint()});c.__p=paint;return c}
 function secTema(){var c=card('🎨 Aparência','Cor do tema, modo claro/escuro e tamanho do texto.');var cf=J('s343cfg',{});
 function save(){W('s343cfg',cf);theme();draw()}
