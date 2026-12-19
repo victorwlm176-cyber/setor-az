@@ -1,7 +1,7 @@
 {
- "code": 336,
- "version": "13.39",
- "notas": "13.39: fontes menores e mais compactas nos cartões de material",
+ "code": 337,
+ "version": "13.40",
+ "notas": "13.40: tela de atualizar carros sem lista de carros; 'Atualizado' em verde por tipo e botão Reiniciar o aplicativo",
  "tamanho_mb": 44.7,
- "data": "18/12/2026"
+ "data": "19/12/2026"
 }

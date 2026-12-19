@@ -1202,7 +1202,7 @@ var _lay=lay;lay=function(){rc.style.left=F[0]*100+'%';rc.style.top=F[1]*100+'%'
 var b2=el('div');b2.style.cssText='display:flex;gap:8px;padding:10px 12px';b2.appendChild(bt('Cancelar',function(){cv.remove()}));
 b2.appendChild(bt('✔ Aplicar corte',function(){var w=R[2]-R[0],h=R[3]-R[1],n=[R[0]+F[0]*w,R[1]+F[1]*h,R[0]+F[2]*w,R[1]+F[3]*h];R=n;cv.remove();show()},1));cv.appendChild(b2);pv.appendChild(cv);ci.onload=lay;lay()}
 loadI(f).then(function(img){setTimeout(function(){base=scaled(img,1000,2200);var e=enhance(base);ENc=putG(e.g,e.w,e.h);autoFR=autoFrame(e.g,e.w,e.h);R=autoFR.slice();show()},30)},function(){msg.textContent='Não consegui abrir essa imagem.'})}
-function draw(){ov.textContent='';
+var UPD={};function draw(){ov.textContent='';UPD={};
 var top=el('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px';top.appendChild(el('h2','Novo sequenciamento'));
 var cl=chip('Fechar',false,false);cl.style.margin='0';cl.addEventListener('click',function(){ov.style.display='none'});top.appendChild(cl);ov.appendChild(top);
 var n=el('div','Envie '+(SL.length==3?'as 3 imagens: Escolar, Torino e Volare':SL.length==1?'a imagem de '+SL[0][1]:'as '+SL.length+' imagens: '+SL.map(function(x){return x[1]}).join(' e '))+'. O app lê os carros e atualiza tudo (dias, contagens, materiais). As imagens não são guardadas: só as informações lidas.');n.className='note';ov.appendChild(n);
@@ -1210,6 +1210,7 @@ if(EMP){var ea=el('div','⚠️ O aplicativo foi zerado e está sem carros. Toqu
 if(SEQA){var a=el('div','Sequenciamento atual: enviado em '+new Date(SEQA.ts).toLocaleString('pt-BR')+' · '+SEQA.cars.length+' carros.');a.className='mut';a.style.cssText='font-size:12.5px;margin:0 0 8px';ov.appendChild(a)}
 SL.forEach(function(s){var d=data[s[0]],c=el('div');c.className='card';c.appendChild(el('h3','🚌 '+s[1]));
 var st=note(d?(d.err?('⚠️ '+d.err):('✓ '+d.cars.length+' carro'+(d.cars.length==1?'':'s')+' lido'+(d.cars.length==1?'':'s')+(d.cars.length?' · '+days(d.cars)[0]+' a '+days(d.cars).slice(-1)[0]:''))):'Aguardando a imagem.');c.appendChild(st);
+var upd=!d&&!!SEQA&&(SEQA.cars||[]).some(function(z){return z.g==s[0]});if(upd){st.textContent='Atualizado';st.style.cssText='color:#146c2e;font-weight:800;font-size:15px;background:#e7f6ec;border-radius:10px;padding:6px 12px;display:inline-block'}UPD[s[0]]=upd||!!d;
 STE[s[0]]=st;var f2=fileIn(false),f3=fileIn(true);f2.multiple=true;c.appendChild(f2);c.appendChild(f3);
 var b1=chip(d?'📷 Trocar a foto':'📷 Enviar foto',!d,false);[b1].forEach(function(b){b.style.cssText='padding:8px 14px;margin:0 6px 0 0;font-weight:700;font-size:13px'});
 b1.addEventListener('click',function(){if(busy)return;sheet(s[1],function(){f2.click()},function(){f3.click()})});
@@ -1224,8 +1225,7 @@ c.appendChild(b1);
 var b3=chip('➕ Carro novo',false,false);b3.style.cssText='padding:8px 14px;margin:0;font-weight:700;font-size:13px';c.appendChild(b3);
 var MK='s343carsx';function manL(){try{return JSON.parse(localStorage.getItem(MK)||'[]')||[]}catch(e){return[]}}
 var mine=manL().filter(function(m){return m.g==s[0]});
-if(mine.length){var ml=el('div');ml.style.cssText='margin-top:10px;font-size:13px';var mh=el('div','Carros inseridos à mão ('+mine.length+')');mh.className='mut';mh.style.cssText='font-size:12.5px;margin-bottom:4px';ml.appendChild(mh);
-mine.forEach(function(m){var r=el('div');r.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)';r.appendChild(el('span',m.dia+' · '+m.vv+(m.linha?' · linha '+m.linha:'')+(m.ov?' · OV '+m.ov:'')+(m.cli?' · '+m.cli:'')));var x=el('button','✕');x.type='button';x.style.cssText='padding:4px 10px;font-size:14px;cursor:pointer';x.addEventListener('click',function(){var l=manL().filter(function(z){return z.vv!=m.vv});localStorage.setItem(MK,JSON.stringify(l));location.reload()});r.appendChild(x);ml.appendChild(r)});c.appendChild(ml)}
+
 var fm=el('div');fm.style.cssText='display:none;margin-top:10px;padding:10px;border-radius:12px;border:1px solid var(--line)';
 function fld(ph,mode){var i=document.createElement('input');i.placeholder=ph;i.style.cssText='width:100%;box-sizing:border-box;padding:10px;margin:0 0 8px;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)';if(mode)i.inputMode=mode;fm.appendChild(i);return i}
 fm.appendChild(el('b','Carro novo na linha de produção ('+s[1]+')'));fm.firstChild.style.cssText='display:block;margin-bottom:8px';
@@ -1239,11 +1239,10 @@ var dia=('0'+dm[1]).slice(-2)+'/'+('0'+dm[2]).slice(-2);var l=manL();if(l.some(f
 if(cars&&cars.some&&cars.some(function(z){return z.vv==vv})){msg.textContent='Esse carro já está na lista.';return}
 l.push({vv:vv,dia:dia,g:s[0],linha:String(il.value||'').trim(),ov:String(io.value||'').trim(),cli:String(ic.value||'').trim(),ts:Date.now()});localStorage.setItem(MK,JSON.stringify(l));msg.textContent='Salvo. Atualizando o app…';setTimeout(function(){location.reload()},400)});
 fm.appendChild(sv);c.appendChild(fm);b3.addEventListener('click',function(){fm.style.display=fm.style.display=='none'?'':'none'});
-if(d&&d.cars.length){var tg=chip('Ver o que foi lido',false,false);tg.style.cssText='padding:6px 12px;margin:8px 0 0;font-size:12.5px';var bx=el('div');bx.style.cssText='display:none;margin-top:8px;font-size:12.5px';
-d.cars.forEach(function(x){var r=el('div',x.dia+' · '+x.vv+' · OV '+x.ov+' · '+x.cli+(x.modelo?' · '+x.modelo:'')+(x.obs?' · '+x.obs:''));r.style.cssText='padding:3px 0;border-bottom:1px solid var(--line)';bx.appendChild(r)});
-tg.addEventListener('click',function(){bx.style.display=bx.style.display=='none'?'':'none'});c.appendChild(tg);c.appendChild(bx)}
+
 ov.appendChild(c)});
 var ready=SL.every(function(s){return data[s[0]]&&data[s[0]].cars.length});
+var allUpd=!Object.keys(data).length&&SL.every(function(s){return UPD[s[0]]});if(allUpd){var rb=chip('🔄 Reiniciar o aplicativo',true,true);rb.style.cssText+=';display:block;width:100%;margin:12px 0;font-size:16px;font-weight:800';rb.addEventListener('click',function(){rb.disabled=true;rb.textContent='Reiniciando…';setTimeout(function(){location.reload()},150)});ov.appendChild(rb);ov.appendChild(note('Reinicia só a tela do aplicativo. Seus registros, rascunhos e envios pendentes ficam guardados no aparelho e continuam.'))}
 var all=[];SL.forEach(function(s){if(data[s[0]])all=all.concat(data[s[0]].cars)});
 var ap=chip(stage?'Confirmar e atualizar o app':'Atualizar o app',true,true);ap.disabled=!ready;if(!ready)ap.style.opacity='.5';ov.appendChild(ap);
 if(ready){var cnt={esc:0,tor:0,tit:0,vol:0};all.forEach(function(c){cnt[c.g]++});var ds=days(all);
