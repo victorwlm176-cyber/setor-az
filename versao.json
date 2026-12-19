@@ -1,7 +1,7 @@
 {
- "code": 345,
- "version": "13.48",
- "notas": "13.48: corrige travamento ao permitir o cartão fixo (cartão protegido: falha volta à notificação comum)",
+ "code": 346,
+ "version": "13.49",
+ "notas": "13.49: pede de novo a permissão de notificações quando estiver bloqueada; botão Ativar cartão fixo em Ajustes",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }

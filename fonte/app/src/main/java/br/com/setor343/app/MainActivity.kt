@@ -84,6 +84,17 @@ class MainActivity : Activity() {
         try { startForegroundService(Intent(this, NotifService::class.java)) } catch (e: Exception) { }
     }
 
+    private fun notifOk(): Boolean =
+        (Build.VERSION.SDK_INT < 33 || checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED) &&
+            getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()
+
+    private fun abreAjustesNotif() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+        } catch (e: Exception) { }
+    }
+
     private fun applyNotif() {
         val p = getSharedPreferences("s343", MODE_PRIVATE)
         val role = p.getString("role", "") ?: ""
@@ -91,8 +102,10 @@ class MainActivity : Activity() {
             stopService(Intent(this, NotifService::class.java))
             return
         }
-        // Primeira vez: explica o cartao fixo e pede a permissao. Se recusar, segue com a notificacao unica comum.
-        if (!p.getBoolean("cardask", false) && !isFinishing) {
+        // Explica o cartao fixo e pede a permissao: na primeira vez e sempre que as notificacoes estiverem bloqueadas
+        // (a menos que a pessoa tenha escolhido "Agora nao"; para voltar atras: Ajustes > Ativar cartao fixo).
+        val precisa = !p.getBoolean("cardno", false) && (!p.getBoolean("cardwant", false) || !notifOk())
+        if (precisa && !isFinishing && !askedRun) {
             if (askingCard) return
             askingCard = true
             try {
@@ -101,17 +114,21 @@ class MainActivity : Activity() {
                     .setMessage("O Meu Setor mostra no celular um cartão com os quadros dos setores (bolinha verde = novidade, ícone = falta de material). Ele precisa da permissão de notificações e de manter o serviço de avisos ativo: enquanto o aplicativo estiver ativo, o cartão aparece.\n\nSe você não permitir, o app continua funcionando e mostra apenas uma notificação comum de novidade.")
                     .setCancelable(false)
                     .setPositiveButton("Permitir") { _, _ ->
-                        askingCard = false
-                        p.edit().putBoolean("cardask", true).putBoolean("cardon", true).apply()
+                        askingCard = false; askedRun = true
+                        p.edit().putBoolean("cardask", true).putBoolean("cardwant", true).putBoolean("cardon", true).putBoolean("cardno", false).apply()
                         if (Build.VERSION.SDK_INT >= 33 &&
                             checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
                         ) {
                             requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 9)
+                        } else if (!notifOk()) {
+                            android.widget.Toast.makeText(this, "Ative as notificações do Meu Setor para ver o cartão.", android.widget.Toast.LENGTH_LONG).show()
+                            abreAjustesNotif()
+                            iniciaServico()
                         } else iniciaServico()
                     }
                     .setNegativeButton("Agora não") { _, _ ->
-                        askingCard = false
-                        p.edit().putBoolean("cardask", true).putBoolean("cardon", false).apply()
+                        askingCard = false; askedRun = true
+                        p.edit().putBoolean("cardask", true).putBoolean("cardno", true).putBoolean("cardon", false).apply()
                         iniciaServico()
                     }
                     .show()
@@ -121,6 +138,7 @@ class MainActivity : Activity() {
         iniciaServico()
     }
 
+    @Volatile private var askedRun = false
     @Volatile private var askingCard = false
 
     inner class AppBridge {
@@ -321,6 +339,12 @@ class MainActivity : Activity() {
             if (oldName != name || oldRole != role) ed.remove("last")
             ed.apply()
             runOnUiThread { applyNotif() }
+        }
+
+        @JavascriptInterface
+        fun askCard() {
+            getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardno", false).putBoolean("cardwant", false).apply()
+            runOnUiThread { askedRun = false; applyNotif() }
         }
 
         @JavascriptInterface
@@ -603,7 +627,11 @@ class MainActivity : Activity() {
         val ok = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
         if (requestCode == 9) {
             // Recusou a permissao: volta para a notificacao unica comum (cartao desligado), sem quebrar nada.
-            if (!ok) getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardon", false).apply()
+            if (!ok) {
+                getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardon", false).apply()
+                android.widget.Toast.makeText(this, "Ative as notificações do Meu Setor para ver o cartão.", android.widget.Toast.LENGTH_LONG).show()
+                abreAjustesNotif()
+            }
             iniciaServico()
         } else if (requestCode == 12) {
             val r = pendingPerm; pendingPerm = null
