@@ -1,7 +1,7 @@
 {
- "code": 338,
- "version": "13.41",
- "notas": "13.41: reiniciar vira só um ícone discreto no topo da tela de atualizar carros",
+ "code": 339,
+ "version": "13.42",
+ "notas": "13.42: Supervisor/Líder — cartões por tipo+dia com data e selo adiantado, sem dupla contagem agregado+VV, cabeçalho e carros do dia sincronizados do servidor",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }

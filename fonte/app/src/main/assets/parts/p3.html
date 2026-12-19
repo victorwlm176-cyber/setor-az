@@ -28,7 +28,8 @@ try{if(SEQ&&!SEQ.empty&&SEQ.cars){var bd=SEQ.cars.filter(function(c){return !/^V
 if(SEQ&&SEQ.empty){cars=[];DAYS=[];WD={}}else if(SEQ&&SEQ.cars&&SEQ.cars.length&&SEQ.days&&SEQ.wd){cars=SEQ.cars;DAYS=SEQ.days;WD=SEQ.wd}else SEQ=null;
 /* carros inseridos à mão (que não estão na lista) */
 try{var MAN=JSON.parse(localStorage.getItem('s343carsx')||'[]')||[];var haveV={};cars.forEach(function(c){haveV[c.vv]=1});
-MAN.forEach(function(m){if(!m||!m.vv||!m.dia||haveV[m.vv])return;haveV[m.vv]=1;cars.push({dia:m.dia,g:m.g,linha:m.linha||'',vv:m.vv,ov:m.ov||'',cli:m.cli||'',obs:'Inserido manualmente',man:1});
+var SYN={};try{SYN=JSON.parse(localStorage.getItem('s343carssync')||'{}')||{}}catch(e){}var SQT=(SEQ&&SEQ.ts)||0;
+MAN.forEach(function(m){if(m&&m.vv&&m.dia&&haveV[m.vv]&&SYN[m.vv]&&(m.ts||0)>SQT){var ex0=null;for(var q=0;q<cars.length;q++)if(cars[q].vv==m.vv){ex0=cars[q];break}if(ex0&&(ex0.dia!=m.dia||ex0.g!=m.g||(m.cli&&ex0.cli!=m.cli))){ex0.dia=m.dia;ex0.g=m.g;if(m.linha)ex0.linha=m.linha;if(m.ov)ex0.ov=m.ov;if(m.cli)ex0.cli=m.cli;if(DAYS.indexOf(m.dia)<0){DAYS=DAYS.slice();DAYS.push(m.dia)}if(!WD[m.dia]){var pq=m.dia.split('/'),dq=new Date(new Date().getFullYear(),+pq[1]-1,+pq[0]);WD=Object.assign({},WD);WD[m.dia]=['dom','seg','ter','qua','qui','sex','sáb'][dq.getDay()]}}return}if(!m||!m.vv||!m.dia||haveV[m.vv])return;haveV[m.vv]=1;cars.push({dia:m.dia,g:m.g,linha:m.linha||'',vv:m.vv,ov:m.ov||'',cli:m.cli||'',obs:'Inserido manualmente',man:1});
 if(DAYS.indexOf(m.dia)<0){DAYS=DAYS.slice();DAYS.push(m.dia)}
 if(!WD[m.dia]){var pp=m.dia.split('/'),dt=new Date(new Date().getFullYear(),+pp[1]-1,+pp[0]);WD=Object.assign({},WD);WD[m.dia]=['dom','seg','ter','qua','qui','sex','sáb'][dt.getDay()]}});
 DAYS=DAYS.slice().sort(function(a,b){var x=a.split('/'),y=b.split('/');return (+x[1]*100+(+x[0]))-(+y[1]*100+(+y[0]))})}catch(e){}
