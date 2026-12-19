@@ -1,7 +1,7 @@
 {
- "code": 339,
- "version": "13.42",
- "notas": "13.42: Supervisor/Líder — cartões por tipo+dia com data e selo adiantado, sem dupla contagem agregado+VV, cabeçalho e carros do dia sincronizados do servidor",
+ "code": 340,
+ "version": "13.43",
+ "notas": "13.43: aviso de nova versão para todos os papéis (APK e PWA), checagem a cada 5 min, aviso persistente, botão Verificar atualização em Ajustes",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }

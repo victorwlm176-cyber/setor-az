@@ -21,10 +21,10 @@ window.AndroidApp={
   fetch(BASE+path,o).then(function(r){return r.text().then(function(t){done(id,r.status,t)})},function(){done(id,0,'')})},
  scan:function(b64){reco(b64).then(function(t){try{window.__scanDone(true,t)}catch(e){}},function(){try{window.__scanDone(false,'')}catch(e){}})},
  ocr:function(id,b64){reco(b64).then(function(t){try{window.__ocrDone&&window.__ocrDone(id,true,t)}catch(e){}},function(){try{window.__ocrDone&&window.__ocrDone(id,false,'')}catch(e){}})},
- appInfo:function(){return JSON.stringify({v:'PWA 1.0',code:1,sdk:0,notif:perm(),bat:true,inst:true})},
+ appInfo:function(){return JSON.stringify({v:'PWA '+(window.S343_PWA_VER||'1.0'),code:(window.S343_PWA_CODE||1),sdk:0,notif:perm(),bat:true,inst:true})},
  askNotif:function(){try{Notification.requestPermission()}catch(e){}},
  openSettings:function(){},
  setRole:function(role,name){try{localStorage.setItem('s343pwa_role',JSON.stringify({role:role,name:name}))}catch(e){}}
 };
-if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});
 })();

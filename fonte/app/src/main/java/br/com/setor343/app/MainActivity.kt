@@ -206,9 +206,9 @@ class MainActivity : Activity() {
         fun checkUpdate() {
             Thread {
                 try {
-                    val c = java.net.URL(UPD_JSON).openConnection() as java.net.HttpURLConnection
-                    c.connectTimeout = 8000; c.readTimeout = 8000
-                    c.setRequestProperty("Cache-Control", "no-cache")
+                    val c = java.net.URL(UPD_JSON + "?t=" + System.currentTimeMillis()).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 8000; c.readTimeout = 8000; c.useCaches = false
+                    c.setRequestProperty("Cache-Control", "no-cache, no-store"); c.setRequestProperty("Pragma", "no-cache")
                     val txt = if (c.responseCode == 200) c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() } else ""
                     c.disconnect()
                     val j = JSONObject(txt)
@@ -220,7 +220,9 @@ class MainActivity : Activity() {
                             "window.S343updResult&&window.S343updResult(" + code + "," + JSONObject.quote(ver) + "," + JSONObject.quote(notas) + ")", null
                         )
                     }
-                } catch (e: Exception) { }
+                } catch (e: Exception) {
+                    runOnUiThread { try { web.evaluateJavascript("window.S343updResult&&window.S343updResult(-1,'','')", null) } catch (x: Exception) { } }
+                }
             }.start()
         }
 
