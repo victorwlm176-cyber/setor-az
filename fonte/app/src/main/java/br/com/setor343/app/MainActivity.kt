@@ -80,22 +80,48 @@ class MainActivity : Activity() {
 
     private fun isLeader(role: String) = role == "Supervisor" || role.startsWith("L")
 
+    private fun iniciaServico() {
+        try { startForegroundService(Intent(this, NotifService::class.java)) } catch (e: Exception) { }
+    }
+
     private fun applyNotif() {
         val p = getSharedPreferences("s343", MODE_PRIVATE)
         val role = p.getString("role", "") ?: ""
-        if (isLeader(role)) {
-            if (Build.VERSION.SDK_INT >= 33 &&
-                checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
-            ) {
-                requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 9)
-            }
-            try {
-                startForegroundService(Intent(this, NotifService::class.java))
-            } catch (e: Exception) { }
-        } else {
+        if (!isLeader(role)) {
             stopService(Intent(this, NotifService::class.java))
+            return
         }
+        // Primeira vez: explica o cartao fixo e pede a permissao. Se recusar, segue com a notificacao unica comum.
+        if (!p.getBoolean("cardask", false) && !isFinishing) {
+            if (askingCard) return
+            askingCard = true
+            try {
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("Cartão fixo de avisos")
+                    .setMessage("O Meu Setor mostra no celular um cartão com os quadros dos setores (bolinha verde = novidade, ícone = falta de material). Ele precisa da permissão de notificações e de manter o serviço de avisos ativo: enquanto o aplicativo estiver ativo, o cartão aparece.\n\nSe você não permitir, o app continua funcionando e mostra apenas uma notificação comum de novidade.")
+                    .setCancelable(false)
+                    .setPositiveButton("Permitir") { _, _ ->
+                        askingCard = false
+                        p.edit().putBoolean("cardask", true).putBoolean("cardon", true).apply()
+                        if (Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 9)
+                        } else iniciaServico()
+                    }
+                    .setNegativeButton("Agora não") { _, _ ->
+                        askingCard = false
+                        p.edit().putBoolean("cardask", true).putBoolean("cardon", false).apply()
+                        iniciaServico()
+                    }
+                    .show()
+            } catch (e: Exception) { askingCard = false; iniciaServico() }
+            return
+        }
+        iniciaServico()
     }
+
+    @Volatile private var askingCard = false
 
     inner class AppBridge {
         // A pagina avisa quando a guia "Avisos do setor" esta aberta e visivel: so entao os avisos novos contam como vistos.
@@ -106,7 +132,7 @@ class MainActivity : Activity() {
                 if (open) {
                     val sp = getSharedPreferences("s343", MODE_PRIVATE)
                     if (sp.getInt("newcnt", 0) != 0) {
-                        sp.edit().putInt("newcnt", 0).remove("newpor").remove("newset").remove("newlast").apply()
+                        sp.edit().putInt("newcnt", 0).remove("newpor").remove("newset").remove("newfal").remove("newlast").apply()
                         startService(Intent(this@MainActivity, NotifService::class.java))
                     }
                 }
@@ -298,6 +324,28 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun setSetorInfo(json: String) {
+            try {
+                val arr = org.json.JSONArray(json)
+                val sp = getSharedPreferences("s343", MODE_PRIVATE)
+                val old = try { org.json.JSONArray(sp.getString("snames", "[]")) } catch (e: Exception) { org.json.JSONArray() }
+                for (k in 0 until arr.length()) {
+                    val o = arr.getJSONObject(k)
+                    if (!o.has("p")) {
+                        var pv = 0
+                        for (q in 0 until old.length()) if (old.getJSONObject(q).optString("n") == o.optString("n")) pv = old.getJSONObject(q).optInt("p", 0)
+                        o.put("p", pv)
+                    }
+                }
+                val novo = arr.toString()
+                if (novo != (sp.getString("snames", "") ?: "")) {
+                    sp.edit().putString("snames", novo).putString("snday", java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())).apply()
+                    runOnUiThread { applyNotif() }
+                }
+            } catch (e: Exception) { }
+        }
+
+        @JavascriptInterface
         fun setSetores(csv: String) {
             val p = getSharedPreferences("s343", MODE_PRIVATE)
             val novo = csv.split(",").map { it.trim().replace(Regex("[^A-Za-z0-9._-]"), "") }.filter { it.isNotEmpty() }.distinct().sorted().joinToString(",")
@@ -484,11 +532,12 @@ class MainActivity : Activity() {
     }
 
     @Volatile private var pendHome = 0L
+    @Volatile private var pendSetor = ""
 
     private fun dispararHome() {
         val tok = pendHome
         if (tok == 0L) return
-        web.evaluateJavascript("window.S343openHome&&window.S343openHome(0," + tok + ")", null)
+        web.evaluateJavascript("window.S343openHome&&window.S343openHome(0," + tok + "," + org.json.JSONObject.quote(pendSetor.replace(Regex("[^A-Za-z0-9._-]"), "")) + ")", null)
     }
 
     private fun abrirPor(i: Intent?) {
@@ -496,6 +545,8 @@ class MainActivity : Activity() {
             i.removeExtra("home")
             // Pedido persistente: reenviado quando a pagina termina de carregar e em tentativas espacadas;
             // a pagina so executa uma vez por pedido (token) e so quando o usuario ja entrou.
+            pendSetor = i.getStringExtra("setor") ?: ""
+            i.removeExtra("setor")
             pendHome = System.currentTimeMillis()
             dispararHome()
             for (d in longArrayOf(800, 2500, 6000, 12000, 20000)) web.postDelayed({ dispararHome() }, d)
@@ -550,7 +601,11 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         val ok = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-        if (requestCode == 12) {
+        if (requestCode == 9) {
+            // Recusou a permissao: volta para a notificacao unica comum (cartao desligado), sem quebrar nada.
+            if (!ok) getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardon", false).apply()
+            iniciaServico()
+        } else if (requestCode == 12) {
             val r = pendingPerm; pendingPerm = null
             if (r != null) { if (ok) r.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) else r.deny() }
         } else if (requestCode == 13 && pendingCap) {

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=343;window.S343_PWA_VER="13.46";</script>
+<script>window.S343_PWA_CODE=344;window.S343_PWA_VER="13.47";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -14262,8 +14262,8 @@ return false}catch(e){return false}};
 /* Toque numa notificação do Android: o Supervisor cai no setor de quem enviou e depois no nome dele. */
 function nk(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
 /* Toque na notificação única: abre o Avisos do setor, na janela inicial (lista de setores do Supervisor / painel do Líder). */
-window.S343openHome=function(tries,tok){tries=tries||0;if(tok&&window.__ohDone==tok)return;var u=window.S343U||{};if(!u.r){if(tries<20)setTimeout(function(){window.S343openHome(tries+1,tok)},500);return}
-if(u.r!='Supervisor'&&u.r!='Líder')return;if(tok)window.__ohDone=tok;window.__svV=null;try{var nav=document.getElementById('nav');var b=nav&&nav.querySelector('button[data-t="prod"]');if(b)b.click()}catch(e){}try{window.dispatchEvent(new Event('s343role'))}catch(e){}};
+window.S343openHome=function(tries,tok,setor){tries=tries||0;if(tok&&window.__ohDone==tok)return;var u=window.S343U||{};if(!u.r){if(tries<20)setTimeout(function(){window.S343openHome(tries+1,tok,setor)},500);return}
+if(u.r!='Supervisor'&&u.r!='Líder')return;if(tok)window.__ohDone=tok;window.__svV=null;if(setor&&u.r=='Supervisor'){try{var sv=(window.S343getSV&&window.S343getSV())||[];for(var q=0;q<sv.length;q++)if(String(sv[q].num||'').trim()==String(setor)){window.__svV={s:q};break}}catch(e){}}try{var nav=document.getElementById('nav');var b=nav&&nav.querySelector('button[data-t="prod"]');if(b)b.click()}catch(e){}try{window.dispatchEvent(new Event('s343role'))}catch(e){}};
 /* Avisa o aplicativo quando a guia Avisos do setor está aberta e visível: só então a notificação única zera. */
 (function(){var last=null;function rep(){var u=window.S343U||{};var s=document.getElementById('prod');var on=!!(s&&s.classList.contains('on')&&!document.hidden&&(u.r=='Supervisor'||u.r=='Líder'));if(on===last)return;last=on;try{if(window.AndroidApp&&window.AndroidApp.avisosAbertos)window.AndroidApp.avisosAbertos(on)}catch(e){}}
 setInterval(rep,700);document.addEventListener('visibilitychange',function(){last=null;rep()});window.addEventListener('s343role',function(){last=null;setTimeout(rep,200)})})();
@@ -15208,7 +15208,7 @@ var gm={},ord=[];ol.forEach(function(x){var k=String(x.cod||'').trim()+'|'+Strin
 ord.sort(function(a,b){return String(gm[a].mat||'').localeCompare(String(gm[b].mat||''),'pt-BR')});
 ord.forEach(function(k){var g=gm[k],w=el('div');w.className='sv-fg';var h=el('div');h.className='h';h.appendChild(el('b',g.mat||'📝 Observação'));if(g.cod)h.appendChild(el('span',' · '+g.cod));w.appendChild(h);
 g.l.sort(function(a,b){return(b.ts||0)-(a.ts||0)}).forEach(function(x){var r=el('div');r.className='r';r.appendChild(el('span','👤 '+(x.por||'(sem nome)')));var dt=[];if(x.qtd)dt.push('faltam '+x.qtd);dt.push(GN[x.g]);dt.push(hm(x.ts));r.appendChild(el('small',dt.join(' · ')));var cb2=el('button','✓ Confirmar entrega');cb2.type='button';cb2.className='chip on';cb2.style.cssText='margin-top:6px;font-size:13px;padding:6px 14px';cb2.addEventListener('click',function(e){e.stopPropagation();upd('faltas',x.id,{ok:true,rpor:u.n})});r.appendChild(cb2);w.appendChild(r)});fp.appendChild(w)})}
-SECT.forEach(function(s,i){useSec(s.num);var p=PAL[i%PAL.length],real=!!s.real;var c=el('div');c.className='sv-c'+(real?' on':'');c.style.setProperty('--cc',p[0]);c.style.cursor='default';
+var SI=[];SECT.forEach(function(s,i){useSec(s.num);SI.push({n:String(s.num||'').trim(),nome:s.nome||s.n||'',p:prontosHoje});var p=PAL[i%PAL.length],real=!!s.real;var c=el('div');c.className='sv-c'+(real?' on':'');c.style.setProperty('--cc',p[0]);c.style.cursor='default';
 var h=el('div');h.className='h';h.style.cursor='pointer';var ic=el('span');ic.style.cssText='display:flex;color:'+p[0];ic.appendChild(S(p[1],32,p[0]));h.appendChild(ic);h.appendChild(el('b',s.n+(s.num?' ('+s.num+')':'')));var ch=el('span');ch.className='ch';ch.appendChild(S(P_.chv,16));h.appendChild(ch);c.appendChild(h);
 var snum=String(s.num||'').trim();memLoad(snum);var mrows=(MEMS[snum]||{rows:[]}).rows;var has=(real&&Object.keys(names).some(unseen))||Object.keys(names).some(function(n){return unseen(n)&&mrows.some(function(r){return r&&r.nome&&(nkk(r.nome)==nkk(n))})});if(has){var dt0=el('span');dt0.className='sv-dot';c.appendChild(dt0)}var hasF=(real&&Object.keys(names).some(unseenF))||Object.keys(names).some(function(n){return unseenF(n)&&mrows.some(function(r){return r&&r.nome&&(nkk(r.nome)==nkk(n))})});if(hasF)c.appendChild(fIcon('position:absolute;bottom:8px;right:8px'))
 h.addEventListener('click',function(){setV({s:i})});
@@ -15219,7 +15219,7 @@ var fpv=el('div');fpv.className='sv-fp';fpv.style.cssText='margin:8px -10px -8px
 if(open.length){var fb2=el('button','⚠ '+open.length+(open.length==1?' falta em aberto':' faltas em aberto')+' ▾');fb2.type='button';fb2.style.cssText='font:inherit;font-weight:800;font-size:12.5px;padding:5px 9px;border-radius:99px;border:1.5px solid #f59e0b;background:#fdeadb;color:#b45309;cursor:pointer';fb2.addEventListener('click',function(e){e.stopPropagation();window.__svF=(window.__svF===i)?-1:i;var on=window.__svF===i;fpv.style.display=on?'block':'none';if(on)drawFaltas(fpv,s)});fl.appendChild(fb2)}else fl.appendChild(el('span','Sem faltas em aberto'));
 m.appendChild(fl);m.appendChild(el('div','🕘 '+(lastTs?'Última atualização às '+hmm(lastTs):'Sem atualizações ainda')));c.appendChild(m);c.appendChild(fpv);if(window.__svF===i&&open.length){fpv.style.display='block';drawFaltas(fpv,s)}}
 else{m.appendChild(el('div','Sem registros deste setor no aplicativo ainda.'));c.appendChild(m)}
-gr.appendChild(c)});L.appendChild(gr);
+gr.appendChild(c)});L.appendChild(gr);try{if(window.AndroidApp&&window.AndroidApp.setSetorInfo)window.AndroidApp.setSetorInfo(JSON.stringify(SI.filter(function(x){return x.n})))}catch(e){}
 }
 /* 1. FALTAS */
 var pa=pnl('av-a','⚠️','Materiais em falta','O que os montadores pediram, por pessoa.',open.length);
@@ -15255,7 +15255,7 @@ DO.forEach(function(d){var L2=DD[d],np=0;L2.forEach(function(h){if(h.t=='p')np+=
 var pp=L2.filter(function(h){return h.t=='p'}).map(function(h){return h.x});if(pp.length&&window.S343prodGroups)HL.appendChild(window.S343prodGroups(pp));
 L2.filter(function(h){return h.t=='f'}).forEach(function(h){var x=h.x,rm=x.rem?' · removido pelo montador em '+hmf(x.rem):'';var r=row('⚠️ '+(x.por||'(sem nome)')+' · falta: '+(x.mat||(x.obs?'📝 Observação':'(sem nome)'))+(x.cod?' · '+x.cod:''),fline(x)+rm,'g-'+x.g);if(x.rem)r.style.opacity='.55';HL.appendChild(r)})});if(repB)HL.appendChild(repB)
 }
-function syncRole(){var u=who();try{if(window.AndroidApp&&window.AndroidApp.setRole)window.AndroidApp.setRole(u.r||'',u.n||'');if(window.AndroidApp&&window.AndroidApp.setSetores)window.AndroidApp.setSetores(mySets().join(','))}catch(e){}}
+function syncRole(){var u=who();try{if(window.AndroidApp&&window.AndroidApp.setRole)window.AndroidApp.setRole(u.r||'',u.n||'');if(window.AndroidApp&&window.AndroidApp.setSetores)window.AndroidApp.setSetores(mySets().join(','));if(window.AndroidApp&&window.AndroidApp.setSetorInfo){var nl=[];if(u.r=='Supervisor'){((window.S343getSV&&window.S343getSV())||[]).forEach(function(s){var n=String(s.num||'').trim();if(n)nl.push({n:n,nome:s.nome||''})})}else{var so=window.S343getSetor&&window.S343getSetor();if(so&&so.num)nl.push({n:String(so.num).trim(),nome:so.nome||''})}if(nl.length)window.AndroidApp.setSetorInfo(JSON.stringify(nl))}}catch(e){}}
 window.addEventListener('s343svsetores',function(){try{syncRole()}catch(e){}});setInterval(function(){try{syncRole()}catch(e){}},30000);
 function build(){
 box.textContent='';var u=who();pinfo=null;

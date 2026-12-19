@@ -9,7 +9,10 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.graphics.Color
+import android.widget.RemoteViews
 import org.json.JSONArray
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -116,6 +119,7 @@ class NotifService : Service() {
         var ultTexto = ""
         val pors = LinkedHashSet<String>(p.getStringSet("newpor", emptySet()) ?: emptySet())
         val sets = LinkedHashSet<String>(p.getStringSet("newset", emptySet()) ?: emptySet())
+        val falts = LinkedHashSet<String>(p.getStringSet("newfal", emptySet()) ?: emptySet())
         for (i in 0 until a.length()) {
             val o = a.getJSONObject(i)
             val id = o.getLong("id")
@@ -142,22 +146,79 @@ class NotifService : Service() {
             ultTexto = text
             if (por.isNotEmpty()) pors.add(por)
             val st = o.optString("setor")
-            if (st.isNotEmpty()) sets.add(st)
+            if (st.isNotEmpty()) {
+                sets.add(st)
+                if (o.optString("tipo") == "f") falts.add(st) else bumpPronto(st, o.optInt("qtd", 0))
+            }
         }
         val total = p.getInt("newcnt", 0) + novos
         val ed = p.edit().putLong("last", mx)
-        if (novos > 0) ed.putInt("newcnt", total).putStringSet("newpor", pors).putStringSet("newset", sets).putString("newlast", "Último: $ultTitulo — $ultTexto")
+        if (novos > 0) ed.putInt("newcnt", total).putStringSet("newpor", pors).putStringSet("newset", sets).putStringSet("newfal", falts).putString("newlast", "Último: $ultTitulo — $ultTexto")
         ed.apply()
         if (novos > 0) atualizaNotif(ultTitulo, ultTexto, total == novos) // so toca/vibra na primeira novidade; as demais atualizam em silencio
         return true
     }
 
-    // A unica notificacao do app (a mesma do servico, ID fixo = 1): sem avisos novos fica discreta
-    // (canal silencioso); com avisos novos vira a janela verde com a quantidade, atualizada no lugar.
+    private val PAL = intArrayOf(0xFFF97316.toInt(), 0xFF3B6FD8.toInt(), 0xFF2F9E44.toInt(), 0xFF8B5CF6.toInt(), 0xFF0E9AA7.toInt(), 0xFFD6336C.toInt(), 0xFF74B816.toInt(), 0xFF5C7CFA.toInt())
+
+    private fun curto(nome: String): String {
+        val s = nome.replace(Regex("[0-9]+"), "").replace(Regex("\\s+"), " ").trim()
+        if (s.length <= 10) return s
+        val w = s.split(" ").filter { it.isNotEmpty() }
+        if (w.size == 1) return s.take(9) + "."
+        val a = w[0]
+        val b = w[1].take(4) + "."
+        return if (a.length <= 3) "$a-$b" else "$a ${w[1].take(3)}."
+    }
+
+    private fun infos(): JSONArray = try { JSONArray(getSharedPreferences("s343", MODE_PRIVATE).getString("snames", "[]")) } catch (e: Exception) { JSONArray() }
+
+    private fun bumpPronto(setor: String, q: Int) {
+        try {
+            val p = getSharedPreferences("s343", MODE_PRIVATE)
+            val hoje = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+            val arr = infos()
+            if ((p.getString("snday", "") ?: "") != hoje) {
+                for (k in 0 until arr.length()) arr.getJSONObject(k).put("p", 0)
+                p.edit().putString("snday", hoje).apply()
+            }
+            for (k in 0 until arr.length()) {
+                val o = arr.getJSONObject(k)
+                if (o.optString("n") == setor) o.put("p", o.optInt("p", 0) + q)
+            }
+            p.edit().putString("snames", arr.toString()).apply()
+        } catch (e: Exception) { }
+    }
+
+    private fun pis(setor: String, rc: Int): PendingIntent {
+        val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("home", true).putExtra("setor", setor)
+        return PendingIntent.getActivity(this, 100 + rc, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    // A unica notificacao do app (mesma do servico, ID fixo = 1): um cartao compacto com um quadro por setor,
+    // lado a lado. Setor com novidade ganha bolinha verde; com falta nova, o icone de falta abaixo. Sem nomes de montadores
+    // nem lista de avisos. Sem novidade fica discreta (canal silencioso); com novidade usa o canal de alerta, atualizada no lugar.
     private fun montaNotif(ultTitulo: String = "", ultTexto: String = "", alertar: Boolean = false): Notification {
         val p = getSharedPreferences("s343", MODE_PRIVATE)
         val total = p.getInt("newcnt", 0)
-        if (total <= 0) {
+        val setores = (p.getString("setores", "") ?: "").split(",").filter { it.isNotEmpty() }
+        val sets = p.getStringSet("newset", emptySet()) ?: emptySet()
+        val falts = p.getStringSet("newfal", emptySet()) ?: emptySet()
+        val novidade = total > 0
+        val cartao = p.getBoolean("cardon", false) && getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+        if (setores.isEmpty() || !cartao) {
+            if (setores.isNotEmpty() && novidade) {
+                // Notificacao unica comum (cartao nao permitido): so indica que ha novidade.
+                return Notification.Builder(this, CH_AV)
+                    .setSmallIcon(android.R.drawable.stat_notify_chat)
+                    .setColor(0xFF22C55E.toInt())
+                    .setContentTitle("Meu Setor · novidade nos setores")
+                    .setContentText("Toque para ver quais setores têm novidade")
+                    .setOnlyAlertOnce(!alertar)
+                    .setContentIntent(pi(true))
+                    .setOngoing(true)
+                    .build()
+            }
             return Notification.Builder(this, CH_SV)
                 .setSmallIcon(android.R.drawable.stat_notify_sync)
                 .setContentTitle("Meu Setor")
@@ -166,14 +227,39 @@ class NotifService : Service() {
                 .setOngoing(true)
                 .build()
         }
-        return Notification.Builder(this, CH_AV)
+        val rv = RemoteViews(packageName, R.layout.notif_card)
+        rv.setTextViewText(R.id.nc_sub, if (novidade) "novidade nos setores · toque para abrir" else "setores · toque para abrir")
+        rv.setTextColor(R.id.nc_sub, Color.parseColor("#51607a"))
+        val inf = infos()
+        val mostra = setores.take(6)
+        for ((ix, s) in mostra.withIndex()) {
+            var nome = ""
+            var pr = 0
+            for (k in 0 until inf.length()) {
+                val o = inf.getJSONObject(k)
+                if (o.optString("n") == s) { nome = o.optString("nome"); pr = o.optInt("p", 0) }
+            }
+            val t = RemoteViews(packageName, R.layout.notif_tile)
+            t.setTextViewText(R.id.nt_num, s)
+            t.setTextViewText(R.id.nt_nome, curto(nome))
+            t.setTextViewText(R.id.nt_pr, "$pr " + (if (pr == 1) "pronto" else "prontos"))
+            t.setTextColor(R.id.nt_pr, Color.parseColor(if (pr > 0) "#15803d" else "#8a94a6"))
+            t.setInt(R.id.nt_bar, "setBackgroundColor", PAL[ix % PAL.size])
+            t.setViewVisibility(R.id.nt_dot, if (sets.contains(s)) android.view.View.VISIBLE else android.view.View.GONE)
+            t.setViewVisibility(R.id.nt_fal, if (falts.contains(s)) android.view.View.VISIBLE else android.view.View.GONE)
+            t.setOnClickPendingIntent(R.id.nt_root, pis(s, ix))
+            rv.addView(R.id.nc_tiles, t)
+        }
+        return Notification.Builder(this, if (novidade) CH_AV else CH_SV)
             .setSmallIcon(android.R.drawable.stat_notify_chat)
             .setColor(0xFF22C55E.toInt())
-            .setContentTitle("Meu Setor · novidade nos setores")
-            .setContentText("Toque para ver quais setores têm novidade")
-            // Alerta de novo quando a quantidade sobe (mesma notificacao, sem empilhar); reconstruir sem aviso novo fica quieto.
+            .setStyle(Notification.DecoratedCustomViewStyle())
+            .setCustomContentView(rv)
+            .setCustomBigContentView(rv)
+            .setContentTitle("Meu Setor")
+            .setContentText("novidade nos setores · toque para abrir")
             .setOnlyAlertOnce(!alertar)
-            .setContentIntent(pi(true))
+            .setContentIntent(pi(novidade))
             .setOngoing(true)
             .build()
     }

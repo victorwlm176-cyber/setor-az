@@ -1,7 +1,7 @@
 {
- "code": 343,
- "version": "13.46",
- "notas": "13.46: Supervisor — quadros dos setores lado a lado em grade",
+ "code": 344,
+ "version": "13.47",
+ "notas": "13.47: cartão fixo de notificação com quadros dos setores lado a lado; permissão explicada na primeira vez, com recusa voltando à notificação comum",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }
