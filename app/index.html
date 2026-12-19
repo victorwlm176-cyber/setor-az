@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=348;window.S343_PWA_VER="13.51";</script>
+<script>window.S343_PWA_CODE=349;window.S343_PWA_VER="13.52";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -3133,10 +3133,10 @@ function paint(){box.textContent='';var i=info();if(!i){box.appendChild(mk('div'
 box.appendChild(row('Notificações',i.notif,'Avisos de faltas e materiais, mesmo com o app fechado.'));
 box.appendChild(row('Sem restrição de bateria',i.bat,'Evita que o Android feche o app e atrase os avisos.'));
 box.appendChild(row('Instalar atualizações',i.inst,'Necessário para instalar um novo APK deste app.'));
-box.appendChild(row('Cartão fixo de avisos',i.card,'Janela fixa no alto das notificações com os quadros dos setores. Só aparece depois que as notificações são permitidas.'));
+if(RL()=='Supervisor')box.appendChild(row('Cartão fixo de avisos',i.card,'Janela fixa no alto das notificações com os quadros dos setores. Só aparece depois que as notificações são permitidas.'));
 box.appendChild(row('Fotos e câmera',i.cam,'Tirar foto de projetos e escanear (QR/OCR).'));
 box.appendChild(row('Arquivos e fotos da galeria',true,'Usa o seletor do Android: não exige permissão extra.'));
-if(BR.askCard&&(!i.card||!i.notif))box.appendChild(btn('📌 Ativar cartão fixo de avisos',function(){try{BR.askCard()}catch(e){}setTimeout(paint,2500)},1));if(BR.askCam&&!i.cam)box.appendChild(btn('📷 Permitir câmera e fotos',function(){try{BR.askCam()}catch(e){}setTimeout(paint,2500)},1));if(!i.notif)box.appendChild(btn('🔔 Permitir notificações',function(){try{BR.askNotif()}catch(e){}setTimeout(paint,1500)},1));
+if(BR.askCard&&RL()=='Supervisor'&&(!i.card||!i.notif))box.appendChild(btn('📌 Ativar cartão fixo de avisos',function(){try{BR.askCard()}catch(e){}setTimeout(paint,2500)},1));if(BR.askCam&&!i.cam)box.appendChild(btn('📷 Permitir câmera e fotos',function(){try{BR.askCam()}catch(e){}setTimeout(paint,2500)},1));if(!i.notif)box.appendChild(btn('🔔 Permitir notificações',function(){try{BR.askNotif()}catch(e){}setTimeout(paint,1500)},1));
 box.appendChild(btn('🔔 Ajustes de notificação do app',function(){BR.openSettings('notif')}));
 if(!i.bat)box.appendChild(btn('🔋 Liberar uso de bateria',function(){BR.openSettings('battery')}));
 if(!i.inst)box.appendChild(btn('📦 Permitir instalar atualizações',function(){BR.openSettings('install')}));

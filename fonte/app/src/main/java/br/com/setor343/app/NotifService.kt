@@ -227,7 +227,8 @@ class NotifService : Service() {
         val sets = p.getStringSet("newset", emptySet()) ?: emptySet()
         val falts = p.getStringSet("newfal", emptySet()) ?: emptySet()
         val novidade = total > 0
-        val cartao = p.getBoolean("cardon", false) && getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+        val role0 = p.getString("role", "") ?: ""
+        val cartao = role0 == "Supervisor" && p.getBoolean("cardon", false) && getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         if (setores.isEmpty() || !cartao) {
             if (setores.isNotEmpty() && novidade) {
                 // Notificacao unica comum (cartao nao permitido): so indica que ha novidade.

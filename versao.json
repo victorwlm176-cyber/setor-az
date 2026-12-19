@@ -1,7 +1,7 @@
 {
- "code": 348,
- "version": "13.51",
- "notas": "13.51: permissões em Ajustes (notificações, cartão fixo, fotos/câmera, arquivos); cartão fixo na área principal das notificações",
+ "code": 349,
+ "version": "13.52",
+ "notas": "13.52: cartão fixo e pedido de permissão só para o Supervisor",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }

@@ -104,12 +104,21 @@ class MainActivity : Activity() {
             return
         }
         iniciaServico()
+        if (role == "Supervisor") {
+            web.postDelayed({ askCardIfNeeded() }, 600)
+        } else if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+        ) {
+            // Lider: so a notificacao comum (sem o cartao fixo, que e do Supervisor).
+            try { requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 9) } catch (e: Exception) { }
+        }
     }
 
     // Primeira abertura (sem depender de login, funcao ou JS) e sempre que as notificacoes estiverem bloqueadas:
     // explica o cartao fixo e pede a permissao. "Agora nao" so adia nesta abertura.
     private fun askCardIfNeeded() {
         val p = getSharedPreferences("s343", MODE_PRIVATE)
+        if ((p.getString("role", "") ?: "") != "Supervisor") return // cartao fixo e so do Supervisor
         val precisa = !p.getBoolean("cardask", false) || !notifOk()
         if (!precisa || isFinishing || askedRun || askingCard) return
         askingCard = true
@@ -606,7 +615,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        web.postDelayed({ askCardIfNeeded(); if (notifOk()) applyNotif() }, 900)
+        web.postDelayed({ askCardIfNeeded(); if (notifOk() && isLeader(getSharedPreferences("s343", MODE_PRIVATE).getString("role", "") ?: "")) iniciaServico() }, 900)
         visible = true
     }
 
@@ -646,8 +655,10 @@ class MainActivity : Activity() {
             // Recusou a permissao: volta para a notificacao unica comum (cartao desligado), sem quebrar nada.
             if (!ok) {
                 getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardon", false).apply()
-                android.widget.Toast.makeText(this, "Ative as notificações do Meu Setor para ver o cartão.", android.widget.Toast.LENGTH_LONG).show()
-                abreAjustesNotif()
+                if ((getSharedPreferences("s343", MODE_PRIVATE).getString("role", "") ?: "") == "Supervisor") {
+                    android.widget.Toast.makeText(this, "Ative as notificações do Meu Setor para ver o cartão.", android.widget.Toast.LENGTH_LONG).show()
+                    abreAjustesNotif()
+                }
             }
             iniciaServico()
         } else if (requestCode == 12) {
