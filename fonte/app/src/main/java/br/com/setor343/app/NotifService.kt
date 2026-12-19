@@ -38,19 +38,25 @@ class NotifService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val n = montaNotif()
+        // Trava de seguranca: se o processo morreu enquanto o cartao estava sendo publicado, desliga o cartao (volta ao comum).
         try {
+            val sp = getSharedPreferences("s343", MODE_PRIVATE)
+            if (sp.getBoolean("cardpend", false)) sp.edit().putBoolean("cardon", false).putBoolean("cardpend", false).commit()
+        } catch (e: Throwable) { }
+        try {
+            // Primeiro plano sempre com a notificacao simples (nunca falha); o cartao entra depois, por atualizacao protegida.
             if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+                startForeground(1, plainNotif(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             } else {
-                startForeground(1, n)
+                startForeground(1, plainNotif())
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             // Sistema nao permitiu servico em primeiro plano agora: nao derruba o app.
             run = false
             stopSelf()
             return START_NOT_STICKY
         }
+        atualizaNotif()
         // Uma unica thread por geracao: evita duas threads de consulta apos parar e iniciar de novo.
         if (!run || th?.isAlive != true) {
             val g = ++gen
@@ -198,7 +204,19 @@ class NotifService : Service() {
     // A unica notificacao do app (mesma do servico, ID fixo = 1): um cartao compacto com um quadro por setor,
     // lado a lado. Setor com novidade ganha bolinha verde; com falta nova, o icone de falta abaixo. Sem nomes de montadores
     // nem lista de avisos. Sem novidade fica discreta (canal silencioso); com novidade usa o canal de alerta, atualizada no lugar.
-    private fun montaNotif(ultTitulo: String = "", ultTexto: String = "", alertar: Boolean = false): Notification {
+    private fun plainNotif(): Notification =
+        Notification.Builder(this, CH_SV)
+            .setSmallIcon(android.R.drawable.stat_notify_sync)
+            .setContentTitle("Meu Setor")
+            .setContentText("Recebendo avisos do setor")
+            .setContentIntent(pi())
+            .setOngoing(true)
+            .build()
+
+    private fun montaNotif(ultTitulo: String = "", ultTexto: String = "", alertar: Boolean = false): Notification =
+        try { montaCard(ultTitulo, ultTexto, alertar) } catch (e: Throwable) { plainNotif() }
+
+    private fun montaCard(ultTitulo: String, ultTexto: String, alertar: Boolean): Notification {
         val p = getSharedPreferences("s343", MODE_PRIVATE)
         val total = p.getInt("newcnt", 0)
         val setores = (p.getString("setores", "") ?: "").split(",").filter { it.isNotEmpty() }
@@ -266,8 +284,16 @@ class NotifService : Service() {
 
     private fun atualizaNotif(ultTitulo: String = "", ultTexto: String = "", alertar: Boolean = false) {
         try {
+            val sp = getSharedPreferences("s343", MODE_PRIVATE)
+            val card = sp.getBoolean("cardon", false)
+            if (card) sp.edit().putBoolean("cardpend", true).commit()
             getSystemService(NotificationManager::class.java).notify(NOTIF_ID, montaNotif(ultTitulo, ultTexto, alertar))
-        } catch (e: Exception) { }
+            if (card) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                try { sp.edit().putBoolean("cardpend", false).apply() } catch (e: Throwable) { }
+            }, 8000)
+        } catch (e: Throwable) {
+            try { getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardon", false).putBoolean("cardpend", false).apply() } catch (x: Throwable) { }
+        }
     }
 
     override fun onDestroy() {
