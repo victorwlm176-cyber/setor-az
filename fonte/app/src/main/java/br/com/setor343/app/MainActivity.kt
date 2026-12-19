@@ -95,6 +95,7 @@ class MainActivity : Activity() {
         } catch (e: Exception) { }
     }
 
+    // Inicia (Supervisor/Lider) ou para o servico de avisos. Nao depende de dialogo.
     private fun applyNotif() {
         val p = getSharedPreferences("s343", MODE_PRIVATE)
         val role = p.getString("role", "") ?: ""
@@ -102,40 +103,43 @@ class MainActivity : Activity() {
             stopService(Intent(this, NotifService::class.java))
             return
         }
-        // Explica o cartao fixo e pede a permissao: na primeira vez e sempre que as notificacoes estiverem bloqueadas
-        // (a menos que a pessoa tenha escolhido "Agora nao"; para voltar atras: Ajustes > Ativar cartao fixo).
-        val precisa = !p.getBoolean("cardno", false) && (!p.getBoolean("cardwant", false) || !notifOk())
-        if (precisa && !isFinishing && !askedRun) {
-            if (askingCard) return
-            askingCard = true
-            try {
-                android.app.AlertDialog.Builder(this)
-                    .setTitle("Cartão fixo de avisos")
-                    .setMessage("O Meu Setor mostra no celular um cartão com os quadros dos setores (bolinha verde = novidade, ícone = falta de material). Ele precisa da permissão de notificações e de manter o serviço de avisos ativo: enquanto o aplicativo estiver ativo, o cartão aparece.\n\nSe você não permitir, o app continua funcionando e mostra apenas uma notificação comum de novidade.")
-                    .setCancelable(false)
-                    .setPositiveButton("Permitir") { _, _ ->
-                        askingCard = false; askedRun = true
-                        p.edit().putBoolean("cardask", true).putBoolean("cardwant", true).putBoolean("cardon", true).putBoolean("cardno", false).apply()
-                        if (Build.VERSION.SDK_INT >= 33 &&
-                            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 9)
-                        } else if (!notifOk()) {
+        iniciaServico()
+    }
+
+    // Primeira abertura (sem depender de login, funcao ou JS) e sempre que as notificacoes estiverem bloqueadas:
+    // explica o cartao fixo e pede a permissao. "Agora nao" so adia nesta abertura.
+    private fun askCardIfNeeded() {
+        val p = getSharedPreferences("s343", MODE_PRIVATE)
+        val precisa = !p.getBoolean("cardask", false) || !notifOk()
+        if (!precisa || isFinishing || askedRun || askingCard) return
+        askingCard = true
+        try {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Cartão fixo de avisos")
+                .setMessage("O Meu Setor mostra no celular um cartão com os quadros dos setores (bolinha verde = novidade, ícone = falta de material). Ele precisa da permissão de notificações e de manter o serviço de avisos ativo: enquanto o aplicativo estiver ativo, o cartão aparece.\n\nSe você não permitir, o app continua funcionando e mostra apenas uma notificação comum de novidade.")
+                .setCancelable(false)
+                .setPositiveButton("Permitir") { _, _ ->
+                    askingCard = false; askedRun = true
+                    p.edit().putBoolean("cardask", true).putBoolean("cardwant", true).putBoolean("cardon", true).apply()
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 9)
+                    } else {
+                        if (!notifOk()) {
                             android.widget.Toast.makeText(this, "Ative as notificações do Meu Setor para ver o cartão.", android.widget.Toast.LENGTH_LONG).show()
                             abreAjustesNotif()
-                            iniciaServico()
-                        } else iniciaServico()
+                        }
+                        applyNotif()
                     }
-                    .setNegativeButton("Agora não") { _, _ ->
-                        askingCard = false; askedRun = true
-                        p.edit().putBoolean("cardask", true).putBoolean("cardno", true).putBoolean("cardon", false).apply()
-                        iniciaServico()
-                    }
-                    .show()
-            } catch (e: Exception) { askingCard = false; iniciaServico() }
-            return
-        }
-        iniciaServico()
+                }
+                .setNegativeButton("Agora não") { _, _ ->
+                    askingCard = false; askedRun = true
+                    p.edit().putBoolean("cardask", true).putBoolean("cardon", false).apply()
+                    applyNotif()
+                }
+                .show()
+        } catch (e: Exception) { askingCard = false }
     }
 
     @Volatile private var askedRun = false
@@ -343,8 +347,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun askCard() {
-            getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardno", false).putBoolean("cardwant", false).apply()
-            runOnUiThread { askedRun = false; applyNotif() }
+            getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardask", false).putBoolean("cardwant", false).apply()
+            runOnUiThread { askedRun = false; askCardIfNeeded() }
         }
 
         @JavascriptInterface
@@ -590,6 +594,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        web.postDelayed({ askCardIfNeeded() }, 900)
         visible = true
     }
 

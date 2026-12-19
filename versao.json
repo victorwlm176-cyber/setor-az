@@ -1,7 +1,7 @@
 {
- "code": 346,
- "version": "13.49",
- "notas": "13.49: pede de novo a permissão de notificações quando estiver bloqueada; botão Ativar cartão fixo em Ajustes",
+ "code": 347,
+ "version": "13.50",
+ "notas": "13.50: pedido de permissão na primeira abertura, reinício do cartão após reiniciar o celular, cartão do setor sem setas e todo clicável",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }

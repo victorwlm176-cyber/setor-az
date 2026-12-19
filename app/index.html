@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=346;window.S343_PWA_VER="13.49";</script>
+<script>window.S343_PWA_CODE=347;window.S343_PWA_VER="13.50";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -15208,14 +15208,14 @@ var gm={},ord=[];ol.forEach(function(x){var k=String(x.cod||'').trim()+'|'+Strin
 ord.sort(function(a,b){return String(gm[a].mat||'').localeCompare(String(gm[b].mat||''),'pt-BR')});
 ord.forEach(function(k){var g=gm[k],w=el('div');w.className='sv-fg';var h=el('div');h.className='h';h.appendChild(el('b',g.mat||'📝 Observação'));if(g.cod)h.appendChild(el('span',' · '+g.cod));w.appendChild(h);
 g.l.sort(function(a,b){return(b.ts||0)-(a.ts||0)}).forEach(function(x){var r=el('div');r.className='r';r.appendChild(el('span','👤 '+(x.por||'(sem nome)')));var dt=[];if(x.qtd)dt.push('faltam '+x.qtd);dt.push(GN[x.g]);dt.push(hm(x.ts));r.appendChild(el('small',dt.join(' · ')));var cb2=el('button','✓ Confirmar entrega');cb2.type='button';cb2.className='chip on';cb2.style.cssText='margin-top:6px;font-size:13px;padding:6px 14px';cb2.addEventListener('click',function(e){e.stopPropagation();upd('faltas',x.id,{ok:true,rpor:u.n})});r.appendChild(cb2);w.appendChild(r)});fp.appendChild(w)})}
-var SI=[];SECT.forEach(function(s,i){useSec(s.num);SI.push({n:String(s.num||'').trim(),nome:s.nome||s.n||'',p:prontosHoje});var p=PAL[i%PAL.length],real=!!s.real;var c=el('div');c.className='sv-c'+(real?' on':'');c.style.setProperty('--cc',p[0]);c.style.cursor='default';
-var h=el('div');h.className='h';h.style.cursor='pointer';var ic=el('span');ic.style.cssText='display:flex;color:'+p[0];ic.appendChild(S(p[1],32,p[0]));h.appendChild(ic);h.appendChild(el('b',s.n+(s.num?' ('+s.num+')':'')));var ch=el('span');ch.className='ch';ch.appendChild(S(P_.chv,16));h.appendChild(ch);c.appendChild(h);
+var SI=[];SECT.forEach(function(s,i){useSec(s.num);SI.push({n:String(s.num||'').trim(),nome:s.nome||s.n||'',p:prontosHoje});var p=PAL[i%PAL.length],real=!!s.real;var c=el('div');c.className='sv-c'+(real?' on':'');c.style.setProperty('--cc',p[0]);
+var h=el('div');h.className='h';h.style.cursor='pointer';var ic=el('span');ic.style.cssText='display:flex;color:'+p[0];ic.appendChild(S(p[1],32,p[0]));h.appendChild(ic);h.appendChild(el('b',s.n+(s.num?' ('+s.num+')':'')));c.appendChild(h);
 var snum=String(s.num||'').trim();memLoad(snum);var mrows=(MEMS[snum]||{rows:[]}).rows;var has=(real&&Object.keys(names).some(unseen))||Object.keys(names).some(function(n){return unseen(n)&&mrows.some(function(r){return r&&r.nome&&(nkk(r.nome)==nkk(n))})});if(has){var dt0=el('span');dt0.className='sv-dot';c.appendChild(dt0)}var hasF=(real&&Object.keys(names).some(unseenF))||Object.keys(names).some(function(n){return unseenF(n)&&mrows.some(function(r){return r&&r.nome&&(nkk(r.nome)==nkk(n))})});if(hasF)c.appendChild(fIcon('position:absolute;bottom:8px;right:8px'))
-h.addEventListener('click',function(){setV({s:i})});
+c.style.cursor='pointer';c.addEventListener('click',function(){setV({s:i})});
 var m=el('div');m.style.cssText='margin:8px 0 0;font-size:13px;line-height:1.55;overflow-wrap:anywhere';
 if(real){m.appendChild(el('div','✅ '+prontosHoje+(prontosHoje==1?' carro pronto hoje':' carros prontos hoje')));
 var fl=el('div');fl.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap';
-var fpv=el('div');fpv.className='sv-fp';fpv.style.cssText='margin:8px -10px -8px;border-radius:0 0 14px 14px';
+var fpv=el('div');fpv.className='sv-fp';fpv.addEventListener('click',function(e){e.stopPropagation()});fpv.style.cssText='margin:8px -10px -8px;border-radius:0 0 14px 14px';
 if(open.length){var fb2=el('button','⚠ '+open.length+(open.length==1?' falta em aberto':' faltas em aberto')+' ▾');fb2.type='button';fb2.style.cssText='font:inherit;font-weight:800;font-size:12.5px;padding:5px 9px;border-radius:99px;border:1.5px solid #f59e0b;background:#fdeadb;color:#b45309;cursor:pointer';fb2.addEventListener('click',function(e){e.stopPropagation();window.__svF=(window.__svF===i)?-1:i;var on=window.__svF===i;fpv.style.display=on?'block':'none';if(on)drawFaltas(fpv,s)});fl.appendChild(fb2)}else fl.appendChild(el('span','Sem faltas em aberto'));
 m.appendChild(fl);m.appendChild(el('div','🕘 '+(lastTs?'Última atualização às '+hmm(lastTs):'Sem atualizações ainda')));c.appendChild(m);c.appendChild(fpv);if(window.__svF===i&&open.length){fpv.style.display='block';drawFaltas(fpv,s)}}
 else{m.appendChild(el('div','Sem registros deste setor no aplicativo ainda.'));c.appendChild(m)}
