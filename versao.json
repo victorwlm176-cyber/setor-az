@@ -1,7 +1,7 @@
 {
- "code": 337,
- "version": "13.40",
- "notas": "13.40: tela de atualizar carros sem lista de carros; 'Atualizado' em verde por tipo e botão Reiniciar o aplicativo",
+ "code": 338,
+ "version": "13.41",
+ "notas": "13.41: reiniciar vira só um ícone discreto no topo da tela de atualizar carros",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }
