@@ -304,18 +304,27 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun appInfo(): String {
-            val pi = packageManager.getPackageInfo(packageName, 0)
-            val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
-            val notif = Build.VERSION.SDK_INT < 33 ||
-                checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED
-            val bat = try {
-                (getSystemService(POWER_SERVICE) as android.os.PowerManager).isIgnoringBatteryOptimizations(packageName)
-            } catch (e: Exception) { false }
-            val inst = Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()
-            return JSONObject().put("v", pi.versionName ?: "").put("code", code).put("sdk", Build.VERSION.SDK_INT)
-                .put("notif", notif).put("bat", bat).put("inst", inst)
-                .put("cam", checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
-                .put("card", notif && getSharedPreferences("s343", MODE_PRIVATE).getBoolean("cardon", false)).toString()
+            // Cada campo e lido de forma independente: uma falha num deles nunca derruba a leitura inteira.
+            val o = JSONObject()
+            var notif = false
+            try {
+                val pi = packageManager.getPackageInfo(packageName, 0)
+                val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+                o.put("v", pi.versionName ?: "").put("code", code)
+            } catch (e: Throwable) { o.put("v", "").put("code", 0) }
+            try { o.put("sdk", Build.VERSION.SDK_INT) } catch (e: Throwable) { }
+            try {
+                notif = Build.VERSION.SDK_INT < 33 ||
+                    checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED
+            } catch (e: Throwable) { }
+            o.put("notif", notif)
+            try {
+                o.put("bat", (getSystemService(POWER_SERVICE) as android.os.PowerManager).isIgnoringBatteryOptimizations(packageName))
+            } catch (e: Throwable) { o.put("bat", false) }
+            try { o.put("inst", Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()) } catch (e: Throwable) { o.put("inst", false) }
+            try { o.put("cam", checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) } catch (e: Throwable) { o.put("cam", false) }
+            try { o.put("card", notif && getSharedPreferences("s343", MODE_PRIVATE).getBoolean("cardon", false)) } catch (e: Throwable) { o.put("card", false) }
+            return o.toString()
         }
 
         @JavascriptInterface

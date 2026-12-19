@@ -1,7 +1,7 @@
 {
- "code": 349,
- "version": "13.52",
- "notas": "13.52: cartão fixo e pedido de permissão só para o Supervisor",
+ "code": 350,
+ "version": "13.53",
+ "notas": "13.53: permissões em Ajustes sempre mostram botões, mesmo se a leitura de estado falhar",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }
