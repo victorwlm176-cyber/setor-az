@@ -1,7 +1,7 @@
 {
- "code": 342,
- "version": "13.45",
- "notas": "13.45: notificação única sem lista de avisos; ícone de falta no cartão do setor e no montador",
+ "code": 343,
+ "version": "13.46",
+ "notas": "13.46: Supervisor — quadros dos setores lado a lado em grade",
  "tamanho_mb": 44.7,
  "data": "19/12/2026"
 }
