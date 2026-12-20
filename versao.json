@@ -1,7 +1,7 @@
 {
- "code": 357,
- "version": "13.60",
- "notas": "Produção: a barra de dias abre já posicionada no dia atual",
+ "code": 358,
+ "version": "13.61",
+ "notas": "Produção: barra de dias com 5 quadros inteiros, dia atual em primeiro; no fim da lista a barra para",
  "tamanho_mb": 44.7,
  "data": "20/12/2026"
 }

@@ -151,11 +151,11 @@ return w}
 function drawM(){var y=window.pageYOffset;drawM0();window.scrollTo(0,y)}
 window.addEventListener('s343mat',function(){drawM()});
 function drawM0(){
-md.textContent='';DAYS.forEach(function(d){var b=el('button',d+' '+WD[d]);b.className='chip'+(d==cur?' on':'');b.setAttribute('data-d',d);md.appendChild(b)});
-function showCur(){var on=md.querySelector('.chip.on');if(!on||!md.offsetParent)return false;md.scrollLeft=Math.max(0,on.offsetLeft-md.offsetLeft-12);return true}
-setTimeout(showCur,0);setTimeout(showCur,400);
-if(!md.__io&&window.IntersectionObserver){md.__io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)showCur()})});md.__io.observe(md)}
-var on=md.querySelector('.on');if(on){md.scrollLeft=on.offsetLeft-(md.clientWidth-on.offsetWidth)/2};setTimeout(function(){var o=md.querySelector('.on');if(o&&md.clientWidth)md.scrollLeft=o.offsetLeft-(md.clientWidth-o.offsetWidth)/2},350)
+var sl0=md.scrollLeft;md.textContent='';DAYS.forEach(function(d){var b=el('button',d+' '+WD[d]);b.className='chip'+(d==cur?' on':'');b.setAttribute('data-d',d);md.appendChild(b)});
+if(!document.getElementById('s343dayw')){var dws=document.createElement('style');dws.id='s343dayw';dws.textContent='#mdias{position:relative;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px!important;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 0 10px!important}#mdias::-webkit-scrollbar{display:none}#mdias .chip{flex:0 0 calc((100% - 32px)/5)!important;box-sizing:border-box;scroll-snap-align:start;padding:9px 2px!important;font-size:15px!important;line-height:1.25;text-align:center;white-space:normal;border-radius:22px!important}';document.head.appendChild(dws)}
+/* abre posicionado no dia atual (1o quadro); no fim da lista a barra para e a selecao anda entre os quadros visiveis; ao tocar num dia a barra nao pula */
+function showCur(){var on=md.querySelector('.chip.on');if(!on||!md.offsetParent||!md.clientWidth)return false;md.scrollLeft=on.offsetLeft;return true}
+if(md.__auto===hoje){md.scrollLeft=sl0}else{md.__auto=hoje;[0,150,500,1200].forEach(function(ms){setTimeout(function(){if(md.__auto===hoje&&!md.__user)showCur()},ms)});if(!md.__io&&window.IntersectionObserver){md.__io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!md.__user)showCur()})});md.__io.observe(md)}md.addEventListener('touchstart',function(){md.__user=1},{passive:true})}
 var AL=window.S343allow||function(){return true};var list=cars.filter(function(c){return c.dia==cur&&AL(c.g)});var vis=list.filter(function(c){return gf=='all'||c.g==gf});
 $('mtit').textContent=(gf!='all'&&GN[gf]?GN[gf]+' · ':'')+(cur==hoje?'Hoje':cur+' · '+WD[cur])+' — carros para montar';
 $('mnum').textContent=list.length;
