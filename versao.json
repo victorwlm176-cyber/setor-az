@@ -1,7 +1,7 @@
 {
- "code": 355,
- "version": "13.58",
- "notas": "Escanear não apaga outros tipos nem marcas do dia; tipo sem carros; avisos de leitura parcial e repetidos; faltas nunca escondidas; exceção remove só a escolhida; quantidade em branco vira 1",
+ "code": 356,
+ "version": "13.59",
+ "notas": "Produção: todos os dias do sequenciamento aparecem de uma vez (sem rolar para o lado)",
  "tamanho_mb": 44.7,
  "data": "20/12/2026"
 }
