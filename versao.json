@@ -1,7 +1,7 @@
 {
- "code": 358,
- "version": "13.61",
- "notas": "Produção: barra de dias com 5 quadros inteiros, dia atual em primeiro; no fim da lista a barra para",
+ "code": 359,
+ "version": "13.62",
+ "notas": "Produção: quadros de dia maiores (4 inteiros), data grande e dia da semana separado; dia selecionado vai ao canto esquerdo a cada troca",
  "tamanho_mb": 44.7,
  "data": "20/12/2026"
 }
