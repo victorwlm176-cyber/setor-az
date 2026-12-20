@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=352;window.S343_PWA_VER="13.55";</script>
+<script>window.S343_PWA_CODE=353;window.S343_PWA_VER="13.56";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -3092,10 +3092,9 @@ function theme(){var c=J('s343cfg',{}),css='',cc=COR[c.cor];if(c.v!==2){c.v=2;c.
 if(cc)css+='body,body.t-montador,body.t-lider,body.t-supervisor{--hd:'+cc[0]+'!important;--acc:'+cc[1]+'!important}';
 if(cc){var H=cc[0],A=cc[1],B=['rgb(37, 99, 235)','#2563eb','rgb(96, 165, 250)'];
 css+='.hero,body.t-montador .hero,body.t-lider .hero,body.t-supervisor .hero{background:linear-gradient(140deg,'+H+' 0%,'+A+' 100%)!important}';
-css+='.lock{background:linear-gradient(160deg,#0f172a 0%,'+H+' 100%)!important}.lock .go{background:'+A+'!important}';
 css+='.sv-hd{background:linear-gradient(135deg,'+H+' 0%,'+A+' 100%)!important}.sv-dd,.sv-f .fh b,.sv-c.on .ch{color:'+A+'!important}';
 css+='.sv-fon{outline-color:'+A+'!important}';
-B.forEach(function(b){css+='[style*="background: '+b+'"],[style*="background:'+b+'"],[style*="background-color: '+b+'"]{background:'+A+'!important}[style*="solid '+b+'"],[style*="dashed '+b+'"]{border-color:'+A+'!important}[style^="color: '+b+'"],[style*=" color: '+b+'"],[style*=";color:'+b+'"]{color:'+A+'!important}'})}
+var X=':not(.lock):not(.lock *)';B.forEach(function(b){css+='[style*="background: '+b+'"]'+X+',[style*="background:'+b+'"]'+X+',[style*="background-color: '+b+'"]'+X+'{background:'+A+'!important}[style*="solid '+b+'"]'+X+',[style*="dashed '+b+'"]'+X+'{border-color:'+A+'!important}[style^="color: '+b+'"]'+X+',[style*=" color: '+b+'"]'+X+',[style*=";color:'+b+'"]'+X+'{color:'+A+'!important}'})}
 if(MODO[c.modo]){var m=MODO[c.modo].split(';').map(function(x){return x+'!important'}).join(';');css+='body,body.t-montador,body.t-lider,body.t-supervisor{'+m+'}'}
 if(c.tam&&c.tam!=100)css+='main{zoom:'+(c.tam/100)+'}';
 document.body.classList.toggle('s343-smooth',!!c.suave);

@@ -1,7 +1,7 @@
 {
- "code": 352,
- "version": "13.55",
- "notas": "Tema: a cor escolhida em Ajustes agora muda o app inteiro (cartão do próximo dia, entrada, botões, painéis do supervisor)",
+ "code": 353,
+ "version": "13.56",
+ "notas": "Tela de entrada (Quem vai entrar?) não muda mais com o tema escolhido",
  "tamanho_mb": 44.7,
  "data": "20/12/2026"
 }
