@@ -1,7 +1,7 @@
 {
- "code": 354,
- "version": "13.57",
- "notas": "Cartão fixo não se desliga sozinho e religa; Líder com quadro do setor e cartão fixo; falta aberta de dias anteriores continua visível; permissão na primeira abertura; chave do cartão liga/desliga",
+ "code": 355,
+ "version": "13.58",
+ "notas": "Escanear não apaga outros tipos nem marcas do dia; tipo sem carros; avisos de leitura parcial e repetidos; faltas nunca escondidas; exceção remove só a escolhida; quantidade em branco vira 1",
  "tamanho_mb": 44.7,
  "data": "20/12/2026"
 }

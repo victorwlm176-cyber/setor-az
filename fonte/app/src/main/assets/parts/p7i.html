@@ -188,7 +188,8 @@ var n=el('div','Envie '+(SL.length==3?'as 3 imagens: Escolar, Torino e Volare':S
 if(EMP){var ea=el('div','⚠️ O aplicativo foi zerado e está sem carros. Toque em “Trazer de volta o sequenciamento original” (no fim desta tela) ou envie as 3 imagens.');ea.className='note';ea.style.cssText='margin:0 0 10px;font-weight:700';ov.appendChild(ea)}
 if(SEQA){var a=el('div','Sequenciamento atual: enviado em '+new Date(SEQA.ts).toLocaleString('pt-BR')+' · '+SEQA.cars.length+' carros.');a.className='mut';a.style.cssText='font-size:12.5px;margin:0 0 8px';ov.appendChild(a)}
 SL.forEach(function(s){var d=data[s[0]],c=el('div');c.className='card';c.appendChild(el('h3','🚌 '+s[1]));
-var st=note(d?(d.err?('⚠️ '+d.err):('✓ '+d.cars.length+' carro'+(d.cars.length==1?'':'s')+' lido'+(d.cars.length==1?'':'s')+(d.cars.length?' · '+days(d.cars)[0]+' a '+days(d.cars).slice(-1)[0]:''))):'Aguardando a imagem.');c.appendChild(st);
+var st=note(d?(d.err?('⚠️ '+d.err):d.vazio?'✓ Sem carros neste tipo (atualizado)':('✓ '+d.cars.length+' carro'+(d.cars.length==1?'':'s')+' lido'+(d.cars.length==1?'':'s')+(d.cars.length?' · '+days(d.cars)[0]+' a '+days(d.cars).slice(-1)[0]:''))):'Aguardando a imagem.');c.appendChild(st);
+if(d&&!d.err&&d.cars.length){var w2=[];if(d.dropped>0)w2.push('⚠️ Leitura parcial: '+d.dropped+' linha'+(d.dropped==1?'':'s')+' não ficou'+(d.dropped==1?'':'aram')+' confiável'+(d.dropped==1?'':'is')+' e foi'+(d.dropped==1?'':'ram')+' ignorada'+(d.dropped==1?'':'s')+'. Confira antes de atualizar.');if(d.dup>0)w2.push('⚠️ '+d.dup+' carro'+(d.dup==1?'':'s')+' repetido'+(d.dup==1?'':'s')+' na imagem (mantive só um de cada).');if(w2.length){var wn=el('div',w2.join(' '));wn.style.cssText='font-size:13px;color:#92400e;background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:6px 10px;margin:6px 0';c.appendChild(wn)}if(s[0]=='tor'){var nt=d.cars.filter(function(z){return z.g=='tit'}).length;var tt=el('div','🚌 Titar: '+nt+' carro'+(nt==1?'':'s')+' lido'+(nt==1?'':'s')+' nesta imagem');tt.style.cssText='font-size:13.5px;font-weight:700;margin:4px 0';c.appendChild(tt)}}
 var upd=!d&&!!SEQA&&(SEQA.cars||[]).some(function(z){return z.g==s[0]});if(upd){st.textContent='Atualizado';st.style.cssText='color:#146c2e;font-weight:800;font-size:15px;background:#e7f6ec;border-radius:10px;padding:6px 12px;display:inline-block'}UPD[s[0]]=upd||!!d;
 STE[s[0]]=st;var f2=fileIn(false),f3=fileIn(true);f2.multiple=true;c.appendChild(f2);c.appendChild(f3);
 var b1=chip(d?'📷 Trocar a foto':'📷 Enviar foto',!d,false);[b1].forEach(function(b){b.style.cssText='padding:8px 14px;margin:0 6px 0 0;font-weight:700;font-size:13px'});
@@ -196,11 +197,12 @@ b1.addEventListener('click',function(){if(busy)return;sheet(s[1],function(){f2.c
 function qrun(){if(!Q.length){busy=false;return}var it=Q.shift(),sl=it[0],f=it[1],nm=SL.filter(function(x){return x[0]==sl})[0][1];
 preview(f,nm+(Q.length?' (faltam '+Q.length+')':''),function(f2){busy=true;if(STE[sl])STE[sl].textContent='Lendo a imagem… pode levar alguns segundos.';
 ocrFile(f2,function(ok,tx,l){busy=false;if(!ok)data[sl]={err:tx,cars:[]};else{var g0=l.filter(function(c){return String(c.vv).indexOf(VPRE)==0&&c.dia&&(c.ov!='—'||(c.cli&&c.cli!='—'&&c.cli.length<=70))});
-if(g0.length<3||g0.length<l.length*0.6)data[sl]={err:'Leitura ruim: só '+g0.length+' de '+l.length+' carros ficaram confiáveis, então não usei nenhum para não bagunçar o app. Corte a foto justo na tabela (✂️), com boa luz e de frente, e envie de novo.',cars:[]};else{data[sl]={cars:g0,dropped:l.length-g0.length};stage=0}}draw();qrun()},sl,function(m){if(STE[sl])STE[sl].textContent=m})},function(){Q=[];busy=false})}
+if(g0.length<3||g0.length<l.length*0.6)data[sl]={err:'Leitura ruim: só '+g0.length+' de '+l.length+' carros ficaram confiáveis, então não usei nenhum para não bagunçar o app. Corte a foto justo na tabela (✂️), com boa luz e de frente, e envie de novo.',cars:[]};else{var sv0={},g1=[];g0.forEach(function(c){if(!sv0[c.vv]){sv0[c.vv]=1;g1.push(c)}});data[sl]={cars:g1,dropped:l.length-g0.length,dup:g0.length-g1.length};stage=0}}draw();qrun()},sl,function(m){if(STE[sl])STE[sl].textContent=m})},function(){Q=[];busy=false})}
 function take(files){if(!files||!files.length||busy)return;busy=true;var k=SL.map(function(x){return x[0]}).indexOf(s[0]);Q=[];for(var n=0;n<files.length&&n<SL.length;n++)Q.push([SL[(k+n)%SL.length][0],files[n]]);qrun()}
 f2.addEventListener('change',function(){var a=[].slice.call(f2.files||[]);f2.value='';take(a)});
 f3.addEventListener('change',function(){var a=[].slice.call(f3.files||[]);f3.value='';take(a.slice(0,1))});
 c.appendChild(b1);
+if(!d||d.err){var bz=chip('Sem carros neste tipo',false,false);bz.style.cssText='padding:8px 14px;margin:0 6px 0 0;font-weight:700;font-size:13px';bz.addEventListener('click',function(){if(busy)return;if(confirm('Confirmar: a lista de '+s[1]+' não tem nenhum carro? O app vai tratar esse tipo como atualizado e sem carros.')){data[s[0]]={cars:[],vazio:true};stage=0;draw()}});c.appendChild(bz)}
 var b3=chip('➕ Carro novo',false,false);b3.style.cssText='padding:8px 14px;margin:0;font-weight:700;font-size:13px';c.appendChild(b3);
 var MK='s343carsx';function manL(){try{return JSON.parse(localStorage.getItem(MK)||'[]')||[]}catch(e){return[]}}
 var mine=manL().filter(function(m){return m.g==s[0]});
@@ -220,16 +222,18 @@ l.push({vv:vv,dia:dia,g:s[0],linha:String(il.value||'').trim(),ov:String(io.valu
 fm.appendChild(sv);c.appendChild(fm);b3.addEventListener('click',function(){fm.style.display=fm.style.display=='none'?'':'none'});
 
 ov.appendChild(c)});
-var ready=SL.every(function(s){return data[s[0]]&&data[s[0]].cars.length});
+var ready=SL.every(function(s){return data[s[0]]&&(data[s[0]].cars.length||data[s[0]].vazio)})&&SL.some(function(s){return data[s[0]]&&data[s[0]].cars.length});
 var all=[];SL.forEach(function(s){if(data[s[0]])all=all.concat(data[s[0]].cars)});
 var ap=chip(stage?'Confirmar e atualizar o app':'Atualizar o app',true,true);ap.disabled=!ready;if(!ready)ap.style.opacity='.5';ov.appendChild(ap);
 if(ready){var cnt={esc:0,tor:0,tit:0,vol:0};all.forEach(function(c){cnt[c.g]++});var ds=days(all);
 ov.appendChild(note('Vai substituir o sequenciamento atual por '+all.length+' carros ('+cnt.esc+' Escolar, '+cnt.tor+' Torino, '+cnt.tit+' Titar, '+cnt.vol+' Volare), de '+ds[0]+' a '+ds.slice(-1)[0]+'.'))}
 else ov.appendChild(note('O botão libera quando '+(SL.length==1?'a imagem for lida':'as '+SL.length+' imagens forem lidas')+'.'));
 ap.addEventListener('click',function(){if(!ready)return;if(!stage){stage=1;draw();return}
-var wd={};days(all).forEach(function(d){wd[d]=wdOf(d)});
-try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),cars:all,days:days(all),wd:wd}))}catch(e){ov.appendChild(note('Não consegui salvar o novo sequenciamento.'));return}
-try{['s343feito','s343mdsel','s343mdexc','s343autosent','s343feitoreg','s343ndis','s343nseen','s343avseen'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+var scT={};SL.forEach(function(s){scT[s[0]]=1;if(s[0]=='tor')scT.tit=1});var seen0={};all.forEach(function(c){seen0[c.vv]=1});
+var keep=((SEQA&&SEQA.cars)||(typeof cars!='undefined'?cars:[])).filter(function(c){return c&&!c.man&&!scT[c.g]&&!seen0[c.vv]});var all2=all.concat(keep);
+var wd={};days(all2).forEach(function(d){wd[d]=wdOf(d)});
+try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),cars:all2,days:days(all2),wd:wd}))}catch(e){ov.appendChild(note('Não consegui salvar o novo sequenciamento.'));return}
+/* marcas, selecoes e excecoes do dia NAO sao apagadas ao escanear */
 location.reload()});
 if(SEQA||EMP){var rs=chip(EMP?'↩️ Trazer de volta o sequenciamento original (03/12 · 204 carros)':'Voltar ao sequenciamento original',EMP,true);rs.addEventListener('click',function(){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()});ov.appendChild(rs)}}
 ob.addEventListener('click',function(){SL=mySL();data={};stage=0;ov.style.display='block';draw();ov.scrollTop=0});

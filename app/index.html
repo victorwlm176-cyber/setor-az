@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=354;window.S343_PWA_VER="13.57";</script>
+<script>window.S343_PWA_CODE=355;window.S343_PWA_VER="13.58";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -1211,7 +1211,8 @@ var n=el('div','Envie '+(SL.length==3?'as 3 imagens: Escolar, Torino e Volare':S
 if(EMP){var ea=el('div','⚠️ O aplicativo foi zerado e está sem carros. Toque em “Trazer de volta o sequenciamento original” (no fim desta tela) ou envie as 3 imagens.');ea.className='note';ea.style.cssText='margin:0 0 10px;font-weight:700';ov.appendChild(ea)}
 if(SEQA){var a=el('div','Sequenciamento atual: enviado em '+new Date(SEQA.ts).toLocaleString('pt-BR')+' · '+SEQA.cars.length+' carros.');a.className='mut';a.style.cssText='font-size:12.5px;margin:0 0 8px';ov.appendChild(a)}
 SL.forEach(function(s){var d=data[s[0]],c=el('div');c.className='card';c.appendChild(el('h3','🚌 '+s[1]));
-var st=note(d?(d.err?('⚠️ '+d.err):('✓ '+d.cars.length+' carro'+(d.cars.length==1?'':'s')+' lido'+(d.cars.length==1?'':'s')+(d.cars.length?' · '+days(d.cars)[0]+' a '+days(d.cars).slice(-1)[0]:''))):'Aguardando a imagem.');c.appendChild(st);
+var st=note(d?(d.err?('⚠️ '+d.err):d.vazio?'✓ Sem carros neste tipo (atualizado)':('✓ '+d.cars.length+' carro'+(d.cars.length==1?'':'s')+' lido'+(d.cars.length==1?'':'s')+(d.cars.length?' · '+days(d.cars)[0]+' a '+days(d.cars).slice(-1)[0]:''))):'Aguardando a imagem.');c.appendChild(st);
+if(d&&!d.err&&d.cars.length){var w2=[];if(d.dropped>0)w2.push('⚠️ Leitura parcial: '+d.dropped+' linha'+(d.dropped==1?'':'s')+' não ficou'+(d.dropped==1?'':'aram')+' confiável'+(d.dropped==1?'':'is')+' e foi'+(d.dropped==1?'':'ram')+' ignorada'+(d.dropped==1?'':'s')+'. Confira antes de atualizar.');if(d.dup>0)w2.push('⚠️ '+d.dup+' carro'+(d.dup==1?'':'s')+' repetido'+(d.dup==1?'':'s')+' na imagem (mantive só um de cada).');if(w2.length){var wn=el('div',w2.join(' '));wn.style.cssText='font-size:13px;color:#92400e;background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:6px 10px;margin:6px 0';c.appendChild(wn)}if(s[0]=='tor'){var nt=d.cars.filter(function(z){return z.g=='tit'}).length;var tt=el('div','🚌 Titar: '+nt+' carro'+(nt==1?'':'s')+' lido'+(nt==1?'':'s')+' nesta imagem');tt.style.cssText='font-size:13.5px;font-weight:700;margin:4px 0';c.appendChild(tt)}}
 var upd=!d&&!!SEQA&&(SEQA.cars||[]).some(function(z){return z.g==s[0]});if(upd){st.textContent='Atualizado';st.style.cssText='color:#146c2e;font-weight:800;font-size:15px;background:#e7f6ec;border-radius:10px;padding:6px 12px;display:inline-block'}UPD[s[0]]=upd||!!d;
 STE[s[0]]=st;var f2=fileIn(false),f3=fileIn(true);f2.multiple=true;c.appendChild(f2);c.appendChild(f3);
 var b1=chip(d?'📷 Trocar a foto':'📷 Enviar foto',!d,false);[b1].forEach(function(b){b.style.cssText='padding:8px 14px;margin:0 6px 0 0;font-weight:700;font-size:13px'});
@@ -1219,11 +1220,12 @@ b1.addEventListener('click',function(){if(busy)return;sheet(s[1],function(){f2.c
 function qrun(){if(!Q.length){busy=false;return}var it=Q.shift(),sl=it[0],f=it[1],nm=SL.filter(function(x){return x[0]==sl})[0][1];
 preview(f,nm+(Q.length?' (faltam '+Q.length+')':''),function(f2){busy=true;if(STE[sl])STE[sl].textContent='Lendo a imagem… pode levar alguns segundos.';
 ocrFile(f2,function(ok,tx,l){busy=false;if(!ok)data[sl]={err:tx,cars:[]};else{var g0=l.filter(function(c){return String(c.vv).indexOf(VPRE)==0&&c.dia&&(c.ov!='—'||(c.cli&&c.cli!='—'&&c.cli.length<=70))});
-if(g0.length<3||g0.length<l.length*0.6)data[sl]={err:'Leitura ruim: só '+g0.length+' de '+l.length+' carros ficaram confiáveis, então não usei nenhum para não bagunçar o app. Corte a foto justo na tabela (✂️), com boa luz e de frente, e envie de novo.',cars:[]};else{data[sl]={cars:g0,dropped:l.length-g0.length};stage=0}}draw();qrun()},sl,function(m){if(STE[sl])STE[sl].textContent=m})},function(){Q=[];busy=false})}
+if(g0.length<3||g0.length<l.length*0.6)data[sl]={err:'Leitura ruim: só '+g0.length+' de '+l.length+' carros ficaram confiáveis, então não usei nenhum para não bagunçar o app. Corte a foto justo na tabela (✂️), com boa luz e de frente, e envie de novo.',cars:[]};else{var sv0={},g1=[];g0.forEach(function(c){if(!sv0[c.vv]){sv0[c.vv]=1;g1.push(c)}});data[sl]={cars:g1,dropped:l.length-g0.length,dup:g0.length-g1.length};stage=0}}draw();qrun()},sl,function(m){if(STE[sl])STE[sl].textContent=m})},function(){Q=[];busy=false})}
 function take(files){if(!files||!files.length||busy)return;busy=true;var k=SL.map(function(x){return x[0]}).indexOf(s[0]);Q=[];for(var n=0;n<files.length&&n<SL.length;n++)Q.push([SL[(k+n)%SL.length][0],files[n]]);qrun()}
 f2.addEventListener('change',function(){var a=[].slice.call(f2.files||[]);f2.value='';take(a)});
 f3.addEventListener('change',function(){var a=[].slice.call(f3.files||[]);f3.value='';take(a.slice(0,1))});
 c.appendChild(b1);
+if(!d||d.err){var bz=chip('Sem carros neste tipo',false,false);bz.style.cssText='padding:8px 14px;margin:0 6px 0 0;font-weight:700;font-size:13px';bz.addEventListener('click',function(){if(busy)return;if(confirm('Confirmar: a lista de '+s[1]+' não tem nenhum carro? O app vai tratar esse tipo como atualizado e sem carros.')){data[s[0]]={cars:[],vazio:true};stage=0;draw()}});c.appendChild(bz)}
 var b3=chip('➕ Carro novo',false,false);b3.style.cssText='padding:8px 14px;margin:0;font-weight:700;font-size:13px';c.appendChild(b3);
 var MK='s343carsx';function manL(){try{return JSON.parse(localStorage.getItem(MK)||'[]')||[]}catch(e){return[]}}
 var mine=manL().filter(function(m){return m.g==s[0]});
@@ -1243,16 +1245,18 @@ l.push({vv:vv,dia:dia,g:s[0],linha:String(il.value||'').trim(),ov:String(io.valu
 fm.appendChild(sv);c.appendChild(fm);b3.addEventListener('click',function(){fm.style.display=fm.style.display=='none'?'':'none'});
 
 ov.appendChild(c)});
-var ready=SL.every(function(s){return data[s[0]]&&data[s[0]].cars.length});
+var ready=SL.every(function(s){return data[s[0]]&&(data[s[0]].cars.length||data[s[0]].vazio)})&&SL.some(function(s){return data[s[0]]&&data[s[0]].cars.length});
 var all=[];SL.forEach(function(s){if(data[s[0]])all=all.concat(data[s[0]].cars)});
 var ap=chip(stage?'Confirmar e atualizar o app':'Atualizar o app',true,true);ap.disabled=!ready;if(!ready)ap.style.opacity='.5';ov.appendChild(ap);
 if(ready){var cnt={esc:0,tor:0,tit:0,vol:0};all.forEach(function(c){cnt[c.g]++});var ds=days(all);
 ov.appendChild(note('Vai substituir o sequenciamento atual por '+all.length+' carros ('+cnt.esc+' Escolar, '+cnt.tor+' Torino, '+cnt.tit+' Titar, '+cnt.vol+' Volare), de '+ds[0]+' a '+ds.slice(-1)[0]+'.'))}
 else ov.appendChild(note('O botão libera quando '+(SL.length==1?'a imagem for lida':'as '+SL.length+' imagens forem lidas')+'.'));
 ap.addEventListener('click',function(){if(!ready)return;if(!stage){stage=1;draw();return}
-var wd={};days(all).forEach(function(d){wd[d]=wdOf(d)});
-try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),cars:all,days:days(all),wd:wd}))}catch(e){ov.appendChild(note('Não consegui salvar o novo sequenciamento.'));return}
-try{['s343feito','s343mdsel','s343mdexc','s343autosent','s343feitoreg','s343ndis','s343nseen','s343avseen'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+var scT={};SL.forEach(function(s){scT[s[0]]=1;if(s[0]=='tor')scT.tit=1});var seen0={};all.forEach(function(c){seen0[c.vv]=1});
+var keep=((SEQA&&SEQA.cars)||(typeof cars!='undefined'?cars:[])).filter(function(c){return c&&!c.man&&!scT[c.g]&&!seen0[c.vv]});var all2=all.concat(keep);
+var wd={};days(all2).forEach(function(d){wd[d]=wdOf(d)});
+try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),cars:all2,days:days(all2),wd:wd}))}catch(e){ov.appendChild(note('Não consegui salvar o novo sequenciamento.'));return}
+/* marcas, selecoes e excecoes do dia NAO sao apagadas ao escanear */
 location.reload()});
 if(SEQA||EMP){var rs=chip(EMP?'↩️ Trazer de volta o sequenciamento original (03/12 · 204 carros)':'Voltar ao sequenciamento original',EMP,true);rs.addEventListener('click',function(){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()});ov.appendChild(rs)}}
 ob.addEventListener('click',function(){SL=mySL();data={};stage=0;ov.style.display='block';draw();ov.scrollTop=0});
@@ -14645,10 +14649,18 @@ if(i>=0&&all[i].id!=F.id&&!F._okRep){F._okRep=true;err.textContent='Já existe u
 var confl=[];
 P.forEach(function(p){var o=p._o;if(!o)return;var ch=tr(p.cod)!=tr(o.cod)||tr(p.qtd||'1')!=tr(o.qtd||'1')||tr(p.nome)!=tr(o.nome);var untouched=js(pcN(p.pc))==js(pcN(o.pc))&&js(exN(p.ex))==js(exN(o.ex))&&(p.same!==false)==(o.same!==false);if(ch&&untouched&&hasExc(p))confl.push({p:p,n:p.nome||'(sem nome)',d:descExc(p)})});
 var cb=F.base;if(cb){var chc=tr(F.cod)!=tr(cb.cod)||tr(F.qtd)!=tr(cb.qtd);var unc=js(pcN(F.pc))==js(pcN(cb.pc))&&js(exN(F.ex))==js(exN(cb.ex))&&(F.same!==false)==(cb.same!==false);if(chc&&unc&&hasExc(F))confl.push({p:F,n:'o conjunto “'+nome+'”',d:descExc(F)})}
-if(confl.length&&!F._okExc){F._okExc=true;err.textContent='Você mudou o código/quantidade, mas '+confl.map(function(c){return '“'+c.n+'” ainda tem exceção antiga ('+c.d+')'}).join(' | ')+'. Toque em Salvar de novo para REMOVER essa exceção (vale o que você digitou), ou abra “Mais opções (em uso)” da peça para editá-la.';return null}
-if(confl.length)confl.forEach(function(c){c.p.pc={};c.p.ex=[];c.p.same=true});
-var b=F.base||{};var pecas=P.map(function(p){var o=p._o||{};return{nome:String(p.nome||'').trim()||'(sem nome)',cod:String(p.cod||'').trim(),qtd:String(p.qtd||'1').trim()||'1',ex:cl((p.ex||[]).filter(function(e){return tr(e.cod)})),lados:p.lados!==undefined?!!p.lados:!!o.lados,same:p.same!==false,pc:cl(p.pc||{}),proj:(function(){var v=p.proj!==undefined?p.proj:o.proj;return(v&&v.id)?v:null})()}});
-var o={id:i>=0?all[i].id:F.id,nome:nome,cod:String(F.cod||'').trim(),qtd:String(F.qtd||'').trim(),tipo:'un',cli:F.sel.length?'':String(b.cli||'').trim(),sel:(F.sel||[]).slice(),ex:cl((F.ex||[]).filter(function(e){return tr(e.cod)})),lados:!!F.lados,same:F.same!==false,pc:cl(F.pc||{}),por:by,gs:F.gs.slice(),pecas:pecas,proj:(F.projs&&F.projs[0])||null,projs:(F.projs||[]).slice(0,4),ts:Date.now()};
+if(confl.length&&!F._okExc){F._okExc=true;err.textContent='Você mudou o código/quantidade e há exceções antigas. Nada foi apagado: escolha abaixo qual exceção remover (✖) ou toque em Salvar de novo para MANTER todas como estão.';
+var old0=document.getElementById('s343excpan');if(old0)old0.remove();var pan=mk('div',null,'margin:10px 0;padding:10px 12px;border:1.5px solid #f59e0b;border-radius:12px;background:rgba(245,158,11,.12)');pan.id='s343excpan';
+function drawPan(){pan.textContent='';var n=0;confl.forEach(function(c){var o=c.p;pan.appendChild(mk('div',c.n,'font-weight:800;font-size:14.5px;margin:6px 0 4px'));
+function line(txt,rm){n++;var r=mk('div',null,'display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)');r.appendChild(mk('div',txt,'flex:1;font-size:14px'));var x=mk('button','✖ Remover só esta','font:inherit;font-size:13px;font-weight:700;padding:7px 10px;border-radius:10px;border:1.5px solid #b45309;background:transparent;color:#b45309;cursor:pointer');x.type='button';x.addEventListener('click',function(){rm();drawPan()});r.appendChild(x);pan.appendChild(r)}
+(o.ex||[]).forEach(function(e,i){if(!tr(e.cod))return;line('Outro código '+(e.cod||'—')+' × '+(e.qtd||'1'),function(){o.ex.splice(o.ex.indexOf(e),1)})});
+if(o.same===false&&o.pc)Object.keys(o.pc).forEach(function(k){var q=o.pc[k]||{};if(!(tr(q.cod)||(q.ex&&q.ex.length)))return;line(String(k).split('|')[0]+' = cód. '+(q.cod||'—')+' × '+(q.qtd||'1')+((q.ex&&q.ex.length)?' (+'+q.ex.length+' extra)':''),function(){delete o.pc[k]})})});
+if(!n)pan.appendChild(mk('div','Nenhuma exceção restante.','font-size:14px'))}
+drawPan();err.parentNode.insertBefore(pan,err.nextSibling);return null}
+var b=F.base||{};var pecas=P.map(function(p){var o=p._o||{};return{nome:String(p.nome||'').trim()||'(sem nome)',cod:String(p.cod||'').trim(),qtd:String(p.qtd||'1').trim()||'1',ex:q1(p.ex),lados:p.lados!==undefined?!!p.lados:!!o.lados,same:p.same!==false,pc:pq1(p.pc),proj:(function(){var v=p.proj!==undefined?p.proj:o.proj;return(v&&v.id)?v:null})()}});
+function q1(ex){return cl((ex||[]).filter(function(e){return tr(e.cod)})).map(function(e){e.qtd=String(e.qtd||'').trim()||'1';return e})}
+function pq1(pc){var r=cl(pc||{});Object.keys(r).forEach(function(k){var q=r[k]||{};if(tr(q.cod)&&!String(q.qtd||'').trim())q.qtd='1';if(q.ex)q.ex=q1(q.ex)});return r}
+var cod0=String(F.cod||'').trim();var o={id:i>=0?all[i].id:F.id,nome:nome,cod:cod0,qtd:String(F.qtd||'').trim()||(cod0?'1':''),tipo:'un',cli:F.sel.length?'':String(b.cli||'').trim(),sel:(F.sel||[]).slice(),ex:q1(F.ex),lados:!!F.lados,same:F.same!==false,pc:pq1(F.pc),por:by,gs:F.gs.slice(),pecas:pecas,proj:(F.projs&&F.projs[0])||null,projs:(F.projs||[]).slice(0,4),ts:Date.now()};
 if(i>=0)all[i]=o;else all.push(o);if(!jw(CK,all)){err.textContent=failMsg();directSend(o,err);return null}
 if(!F.edit&&i<0&&!F.noProd&&window.S343prodAdd)o.gs.forEach(function(g){window.S343prodAdd.add(g,o.id)});
 window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
@@ -14748,7 +14760,7 @@ return Promise.all([pgAll('/rest/v1/avisos?select=*&setor=eq.'+q+'&ts=gte.'+sinc
 function pullRows(){var S=mySets();if(!S.length)return Promise.resolve({s:200,t:'[]'});return Promise.all(S.map(pullSet)).then(function(z){var rows=[];for(var i=0;i<z.length;i++){if(!z[i])return{s:0,t:''};rows=rows.concat(z[i])}return{s:200,t:JSON.stringify(rows)}})}
 function pull(){return pullRows().then(function(r){
 if(r.s!=200){setOn(false);return}
-var rows;try{rows=JSON.parse(r.t)}catch(e){setOn(false);return}try{var sq0=JSON.parse(localStorage.getItem('s343seq')||'null');if(sq0&&sq0.ts)rows=rows.filter(function(x){return !x.ts||x.ts>=sq0.ts})}catch(e2){}
+var rows;try{rows=JSON.parse(r.t)}catch(e){setOn(false);return}try{var sq0=JSON.parse(localStorage.getItem('s343seq')||'null');if(sq0&&sq0.ts)rows=rows.filter(function(x){return !x.ts||x.ts>=sq0.ts||x.tipo=='f'})}catch(e2){}
 setOn(true);var n={producao:[],faltas:[]},mx=0,fresh=[],u=who();
 rows.forEach(function(x){if(x.dest=='l'&&u.r=='Supervisor')return;var m=fromRow(x);n[m.c].push(m.o);if(x.id>mx)mx=x.id;if(!firstPull&&x.id>seen&&x.por!=u.n)fresh.push(x)});
 OB.forEach(function(it){n[it.c].push(it.o)});

@@ -35,7 +35,7 @@ return Promise.all([pgAll('/rest/v1/avisos?select=*&setor=eq.'+q+'&ts=gte.'+sinc
 function pullRows(){var S=mySets();if(!S.length)return Promise.resolve({s:200,t:'[]'});return Promise.all(S.map(pullSet)).then(function(z){var rows=[];for(var i=0;i<z.length;i++){if(!z[i])return{s:0,t:''};rows=rows.concat(z[i])}return{s:200,t:JSON.stringify(rows)}})}
 function pull(){return pullRows().then(function(r){
 if(r.s!=200){setOn(false);return}
-var rows;try{rows=JSON.parse(r.t)}catch(e){setOn(false);return}try{var sq0=JSON.parse(localStorage.getItem('s343seq')||'null');if(sq0&&sq0.ts)rows=rows.filter(function(x){return !x.ts||x.ts>=sq0.ts})}catch(e2){}
+var rows;try{rows=JSON.parse(r.t)}catch(e){setOn(false);return}try{var sq0=JSON.parse(localStorage.getItem('s343seq')||'null');if(sq0&&sq0.ts)rows=rows.filter(function(x){return !x.ts||x.ts>=sq0.ts||x.tipo=='f'})}catch(e2){}
 setOn(true);var n={producao:[],faltas:[]},mx=0,fresh=[],u=who();
 rows.forEach(function(x){if(x.dest=='l'&&u.r=='Supervisor')return;var m=fromRow(x);n[m.c].push(m.o);if(x.id>mx)mx=x.id;if(!firstPull&&x.id>seen&&x.por!=u.n)fresh.push(x)});
 OB.forEach(function(it){n[it.c].push(it.o)});
