@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=356;window.S343_PWA_VER="13.59";</script>
+<script>window.S343_PWA_CODE=357;window.S343_PWA_VER="13.60";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -418,8 +418,10 @@ return w}
 function drawM(){var y=window.pageYOffset;drawM0();window.scrollTo(0,y)}
 window.addEventListener('s343mat',function(){drawM()});
 function drawM0(){
-md.textContent='';if(!document.getElementById('s343dayw')){var dws=document.createElement('style');dws.id='s343dayw';dws.textContent='#mdias{flex-wrap:wrap!important;overflow:visible!important;gap:6px!important}#mdias .chip{padding:7px 11px!important;font-size:13.5px!important;flex:0 0 auto}';document.head.appendChild(dws)}
-DAYS.forEach(function(d){var b=el('button',d+' '+WD[d]);b.className='chip'+(d==cur?' on':'');b.setAttribute('data-d',d);md.appendChild(b)});
+md.textContent='';DAYS.forEach(function(d){var b=el('button',d+' '+WD[d]);b.className='chip'+(d==cur?' on':'');b.setAttribute('data-d',d);md.appendChild(b)});
+function showCur(){var on=md.querySelector('.chip.on');if(!on||!md.offsetParent)return false;md.scrollLeft=Math.max(0,on.offsetLeft-md.offsetLeft-12);return true}
+setTimeout(showCur,0);setTimeout(showCur,400);
+if(!md.__io&&window.IntersectionObserver){md.__io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)showCur()})});md.__io.observe(md)}
 var on=md.querySelector('.on');if(on){md.scrollLeft=on.offsetLeft-(md.clientWidth-on.offsetWidth)/2};setTimeout(function(){var o=md.querySelector('.on');if(o&&md.clientWidth)md.scrollLeft=o.offsetLeft-(md.clientWidth-o.offsetWidth)/2},350)
 var AL=window.S343allow||function(){return true};var list=cars.filter(function(c){return c.dia==cur&&AL(c.g)});var vis=list.filter(function(c){return gf=='all'||c.g==gf});
 $('mtit').textContent=(gf!='all'&&GN[gf]?GN[gf]+' · ':'')+(cur==hoje?'Hoje':cur+' · '+WD[cur])+' — carros para montar';

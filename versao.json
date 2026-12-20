@@ -1,7 +1,7 @@
 {
- "code": 356,
- "version": "13.59",
- "notas": "Produção: todos os dias do sequenciamento aparecem de uma vez (sem rolar para o lado)",
+ "code": 357,
+ "version": "13.60",
+ "notas": "Produção: a barra de dias abre já posicionada no dia atual",
  "tamanho_mb": 44.7,
  "data": "20/12/2026"
 }
