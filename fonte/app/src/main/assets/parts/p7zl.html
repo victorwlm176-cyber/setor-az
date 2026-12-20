@@ -63,7 +63,7 @@ box.appendChild(mk('div','Não consegui ler o estado agora. Toque nas chaves par
 box.appendChild(row('Notificações',false,'Avisos de faltas e materiais, mesmo com o app fechado.',function(){st('notif')}));
 box.appendChild(row('Fotos e câmera',false,'Tirar foto de projetos e escanear (QR/OCR).',function(){st('app')}));return}
 box.appendChild(row('Notificações',i.notif,'Avisos de faltas e materiais, mesmo com o app fechado.',function(){if(i.notif)st('notif');else ask(function(){BR.askNotif()},'notif','notif')}));
-if(RL()=='Supervisor')box.appendChild(row('Cartão fixo de avisos',i.card,'Janela fixa no alto das notificações com os quadros dos setores. Só aparece depois que as notificações são permitidas.',function(){if(i.card&&i.notif)st('notif');else{try{BR.askCard()}catch(e){}setTimeout(paint,2500)}}));
+if(/^(Supervisor|L)/.test(RL()))box.appendChild(row('Cartão fixo de avisos',i.card,'Janela fixa no alto das notificações com os quadros dos setores. Toque na chave para ligar ou desligar. Só aparece com as notificações permitidas.',function(){if(i.card&&i.notif){try{BR.setCard(false)}catch(e){}}else{try{BR.setCard?BR.setCard(true):BR.askCard()}catch(e){}}setTimeout(paint,900);setTimeout(paint,3000)}));
 box.appendChild(row('Sem restrição de bateria',i.bat,'Evita que o Android feche o app e atrase os avisos.',function(){st('battery')}));
 box.appendChild(row('Instalar atualizações',i.inst,'Necessário para instalar um novo APK deste app.',function(){st('install')}));
 box.appendChild(row('Fotos e câmera',i.cam,'Tirar foto de projetos e escanear (QR/OCR).',function(){if(i.cam)st('app');else ask(function(){BR.askCam()},'cam','app')}));

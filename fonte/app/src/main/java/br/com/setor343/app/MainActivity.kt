@@ -101,10 +101,11 @@ class MainActivity : Activity() {
         val role = p.getString("role", "") ?: ""
         if (!isLeader(role)) {
             stopService(Intent(this, NotifService::class.java))
+            if (role == "") web.postDelayed({ askCardIfNeeded() }, 600)
             return
         }
         iniciaServico()
-        if (role == "Supervisor") {
+        if (isLeader(role)) {
             web.postDelayed({ askCardIfNeeded() }, 600)
         } else if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
@@ -118,33 +119,46 @@ class MainActivity : Activity() {
     // explica o cartao fixo e pede a permissao. "Agora nao" so adia nesta abertura.
     private fun askCardIfNeeded() {
         val p = getSharedPreferences("s343", MODE_PRIVATE)
-        if ((p.getString("role", "") ?: "") != "Supervisor") return // cartao fixo e so do Supervisor
-        val precisa = !p.getBoolean("cardask", false) || !notifOk()
+        val role = p.getString("role", "") ?: ""
+        val lead = role == "Supervisor" || role.startsWith("L")
+        // Cartao nunca fica desligado sozinho: se o usuario quer (cardwant) e as notificacoes estao liberadas, religa.
+        if (lead && p.getBoolean("cardwant", false) && !p.getBoolean("cardon", false) && notifOk() && p.getInt("cardcrash", 0) < 3) {
+            p.edit().putBoolean("cardon", true).apply()
+            iniciaServico()
+        }
+        // Quem nao e lider (ou ainda nao escolheu funcao) so recebe o pedido da permissao de notificacoes, sem cartao.
+        val precisa = if (lead) (!p.getBoolean("cardask", false) || !notifOk()) else (role == "" && !notifOk())
         if (!precisa || isFinishing || askedRun || askingCard) return
         askingCard = true
         try {
+            val msg = if (lead)
+                "O Meu Setor mostra no celular um cartão fixo com os quadros dos setores (bolinha verde = novidade, ícone = falta de material). Ele precisa da permissão de notificações e de manter o serviço de avisos ativo: enquanto o aplicativo estiver ativo, o cartão aparece.\n\nSe você tocar em Agora não, o app continua funcionando e pergunta de novo na próxima abertura."
+            else
+                "O Meu Setor usa notificações para avisar novidades. Toque em Permitir para liberar. Se tocar em Agora não, o app funciona normalmente e pergunta de novo na próxima abertura."
             android.app.AlertDialog.Builder(this)
-                .setTitle("Cartão fixo de avisos")
-                .setMessage("O Meu Setor mostra no celular um cartão com os quadros dos setores (bolinha verde = novidade, ícone = falta de material). Ele precisa da permissão de notificações e de manter o serviço de avisos ativo: enquanto o aplicativo estiver ativo, o cartão aparece.\n\nSe você não permitir, o app continua funcionando e mostra apenas uma notificação comum de novidade.")
+                .setTitle(if (lead) "Cartão fixo de avisos" else "Notificações")
+                .setMessage(msg)
                 .setCancelable(false)
                 .setPositiveButton("Permitir") { _, _ ->
                     askingCard = false; askedRun = true
-                    p.edit().putBoolean("cardask", true).putBoolean("cardwant", true).putBoolean("cardon", true).apply()
+                    val e = p.edit().putBoolean("cardask", true)
+                    if (lead) e.putBoolean("cardwant", true).putBoolean("cardon", true).putInt("cardcrash", 0)
+                    e.apply()
                     if (Build.VERSION.SDK_INT >= 33 &&
                         checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
                     ) {
                         requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 9)
                     } else {
                         if (!notifOk()) {
-                            android.widget.Toast.makeText(this, "Ative as notificações do Meu Setor para ver o cartão.", android.widget.Toast.LENGTH_LONG).show()
+                            android.widget.Toast.makeText(this, "Ative as notificações do Meu Setor para continuar.", android.widget.Toast.LENGTH_LONG).show()
                             abreAjustesNotif()
                         }
                         applyNotif()
                     }
                 }
                 .setNegativeButton("Agora não") { _, _ ->
+                    // Adia so esta abertura: nao grava recusa permanente nem desliga o que o usuario ja quis.
                     askingCard = false; askedRun = true
-                    p.edit().putBoolean("cardask", true).putBoolean("cardon", false).apply()
                     applyNotif()
                 }
                 .show()
@@ -379,6 +393,14 @@ class MainActivity : Activity() {
         fun askCard() {
             getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardask", false).putBoolean("cardwant", false).apply()
             runOnUiThread { askedRun = false; askCardIfNeeded() }
+        }
+
+        @JavascriptInterface
+        fun setCard(on: Boolean) {
+            val e = getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardwant", on).putBoolean("cardon", on).putBoolean("cardask", true)
+            if (on) e.putInt("cardcrash", 0)
+            e.apply()
+            runOnUiThread { if (on && !notifOk()) askCard() else iniciaServico() }
         }
 
         @JavascriptInterface
@@ -664,7 +686,7 @@ class MainActivity : Activity() {
             // Recusou a permissao: volta para a notificacao unica comum (cartao desligado), sem quebrar nada.
             if (!ok) {
                 getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardon", false).apply()
-                if ((getSharedPreferences("s343", MODE_PRIVATE).getString("role", "") ?: "") == "Supervisor") {
+                if (isLeader(getSharedPreferences("s343", MODE_PRIVATE).getString("role", "") ?: "")) {
                     android.widget.Toast.makeText(this, "Ative as notificações do Meu Setor para ver o cartão.", android.widget.Toast.LENGTH_LONG).show()
                     abreAjustesNotif()
                 }

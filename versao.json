@@ -1,7 +1,7 @@
 {
- "code": 353,
- "version": "13.56",
- "notas": "Tela de entrada (Quem vai entrar?) não muda mais com o tema escolhido",
+ "code": 354,
+ "version": "13.57",
+ "notas": "Cartão fixo não se desliga sozinho e religa; Líder com quadro do setor e cartão fixo; falta aberta de dias anteriores continua visível; permissão na primeira abertura; chave do cartão liga/desliga",
  "tamanho_mb": 44.7,
  "data": "20/12/2026"
 }

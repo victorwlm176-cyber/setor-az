@@ -45,7 +45,7 @@ class NotifService : Service() {
         // Trava de seguranca: se o processo morreu enquanto o cartao estava sendo publicado, desliga o cartao (volta ao comum).
         try {
             val sp = getSharedPreferences("s343", MODE_PRIVATE)
-            if (sp.getBoolean("cardpend", false)) sp.edit().putBoolean("cardon", false).putBoolean("cardpend", false).commit()
+            if (sp.getBoolean("cardpend", false)) sp.edit().putInt("cardcrash", sp.getInt("cardcrash", 0) + 1).putBoolean("cardon", sp.getInt("cardcrash", 0) + 1 < 3 && sp.getBoolean("cardon", false)).putBoolean("cardpend", false).commit()
         } catch (e: Throwable) { }
         try {
             // Primeiro plano sempre com a notificacao simples (nunca falha); o cartao entra depois, por atualizacao protegida.
@@ -228,7 +228,7 @@ class NotifService : Service() {
         val falts = p.getStringSet("newfal", emptySet()) ?: emptySet()
         val novidade = total > 0
         val role0 = p.getString("role", "") ?: ""
-        val cartao = role0 == "Supervisor" && p.getBoolean("cardon", false) && getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+        val cartao = (role0 == "Supervisor" || role0.startsWith("L")) && p.getBoolean("cardon", false) && getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         if (setores.isEmpty() || !cartao) {
             if (setores.isNotEmpty() && novidade) {
                 // Notificacao unica comum (cartao nao permitido): so indica que ha novidade.
@@ -293,11 +293,10 @@ class NotifService : Service() {
             val card = sp.getBoolean("cardon", false)
             if (card) sp.edit().putBoolean("cardpend", true).commit()
             getSystemService(NotificationManager::class.java).notify(NOTIF_ID, montaNotif(ultTitulo, ultTexto, alertar))
-            if (card) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                try { sp.edit().putBoolean("cardpend", false).apply() } catch (e: Throwable) { }
-            }, 8000)
+            // Publicou sem derrubar o processo: limpa a marca na hora e zera o contador de falhas.
+            if (card) sp.edit().putBoolean("cardpend", false).putInt("cardcrash", 0).commit()
         } catch (e: Throwable) {
-            try { getSharedPreferences("s343", MODE_PRIVATE).edit().putBoolean("cardon", false).putBoolean("cardpend", false).apply() } catch (x: Throwable) { }
+            try { val s2 = getSharedPreferences("s343", MODE_PRIVATE); val n = s2.getInt("cardcrash", 0) + 1; s2.edit().putInt("cardcrash", n).putBoolean("cardon", n < 3 && s2.getBoolean("cardon", false)).putBoolean("cardpend", false).apply() } catch (x: Throwable) { }
         }
     }
 
