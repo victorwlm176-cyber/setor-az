@@ -1,7 +1,7 @@
 {
- "code": 351,
- "version": "13.54",
- "notas": "13.54: permissões em Ajustes só com chave azul liga/desliga que abre a configuração do celular",
+ "code": 352,
+ "version": "13.55",
+ "notas": "Tema: a cor escolhida em Ajustes agora muda o app inteiro (cartão do próximo dia, entrada, botões, painéis do supervisor)",
  "tamanho_mb": 44.7,
- "data": "19/12/2026"
+ "data": "20/12/2026"
 }
