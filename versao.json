@@ -1,7 +1,7 @@
 {
- "code": 362,
- "version": "13.65",
- "notas": "13.65: hierarquia visual: só o nome do material principal em negrito; nenhum código em negrito; peça menor; busca Adicionar material com código abaixo do nome",
+ "code": 363,
+ "version": "13.66",
+ "notas": "13.66: quantidades da Produção (×N, Qtd, precisa) acompanham os carros selecionados; cadastro base não muda",
  "tamanho_mb": 44.7,
  "data": "21/12/2026"
 }
