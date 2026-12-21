@@ -1,7 +1,7 @@
 {
- "code": 364,
- "version": "13.67",
- "notas": "13.67: sem padrão de 2 (tipo par) em nenhum lugar; quantidade vazia = 1",
+ "code": 365,
+ "version": "13.68",
+ "notas": "13.68: editor do conjunto: caixas Código e Quantidade no mesmo estilo das caixas de adicionais",
  "tamanho_mb": 44.7,
  "data": "21/12/2026"
 }

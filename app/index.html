@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=364;window.S343_PWA_VER="13.67";</script>
+<script>window.S343_PWA_CODE=365;window.S343_PWA_VER="13.68";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -14625,8 +14625,8 @@ if(s==1){body.appendChild(mk('div','Em qual carro?','font-size:20px;font-weight:
 var g=mk('div',null,'display:grid;grid-template-columns:1fr 1fr;gap:12px');['esc','tor','tit','vol'].forEach(function(k){var on=F.gs.indexOf(k)>=0;var b=mk('button',GN[k],'min-height:76px;border-radius:16px;font-size:19px;font-weight:800;border:2px solid '+(on?GC[k]:'var(--line)')+';border-left:8px solid '+GC[k]+';background:'+(on?GC[k]+'26':'var(--card)')+';color:var(--ink);text-align:left;padding:0 18px');b.type='button';b.className='mx-btn';b.addEventListener('click',function(){var i=F.gs.indexOf(k);if(i>=0)F.gs.splice(i,1);else F.gs.push(k);saveDraft();paintConj()});g.appendChild(b)});body.appendChild(g)}
 if(s==2){body.appendChild(mk('div','Material principal','font-size:20px;font-weight:800;margin:18px 2px 0'));
 body.appendChild(label('Nome'));body.appendChild(inputBig('Ex.: Suporte do retrovisor',F.nome,function(v){F.nome=v;F._okRep=false;saveDraft()}));
-body.appendChild(label('Código'));body.appendChild(inputBig('Ex.: 10015055',F.cod,function(v){F.cod=v;saveDraft()}));
-body.appendChild(label('Quantidade por carro'));body.appendChild(inputBig('1',F.qtd,function(v){F.qtd=v;saveDraft()},'numeric'));
+body.appendChild(label('Código'));body.appendChild(smallIn('Ex.: 10015055',F.cod,function(v){F.cod=v;saveDraft()}));
+body.appendChild(label('Quantidade por carro'));body.appendChild(smallIn('1',F.qtd,function(v){F.qtd=v;saveDraft()},'numeric'));
 var hint=mk('div','','font-size:14px;color:var(--mut);margin:8px 2px 0');function hintTxt(){var q=parseFloat(String(F.qtd||'').replace(',','.'));if(isNaN(q)||q<=0){hint.textContent='Digite quantas unidades cada carro leva.';return}hint.textContent='Leva '+q+(q==1?' unidade':' unidades')+' por carro.'}hintTxt();
 var qin=body.lastChild;qin.addEventListener('input',hintTxt);body.appendChild(exList(F,F.qtd,paintConj));
 body.appendChild(hint);if(window.S343attachN){var aw2=window.S343attachN(function(){return F.projs},function(v){F.projs=(v||[]).slice(0,4);saveDraft()},4,'Projetos do conjunto');aw2.style.marginTop='16px';body.appendChild(aw2)}}
