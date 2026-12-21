@@ -1,7 +1,7 @@
 {
- "code": 360,
- "version": "13.63",
- "notas": "Hierarquia visual: material principal em destaque e peças menores; busca de Adicionar material lista por material principal",
+ "code": 361,
+ "version": "13.64",
+ "notas": "13.64: Grupo de peças (arrastar conjunto sobre conjunto, nome do grupo, desfazer, tirar do grupo, sincroniza) em Produção, Materiais e Montagem",
  "tamanho_mb": 44.7,
  "data": "21/12/2026"
 }

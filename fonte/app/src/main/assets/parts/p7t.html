@@ -96,7 +96,7 @@ if(!P.length){st.textContent='Adicione pelo menos uma peça.';return}
 var gs=(c.gs&&c.gs.length)?c.gs.slice():detect(nome);
 if(!gs.length){st.textContent='Escolha em quais carros esse conjunto é montado.';return}
 var by=(window.S343U&&window.S343U.n)||'';var all=jr(CK,[]);var i=-1;all.forEach(function(x,j){if(x.id==c.id)i=j});if(i<0)all.forEach(function(x,j){if(nz(x.nome)==nz(nome)&&nz(x.por)==nz(by))i=j});
-var o={id:i>=0?all[i].id:c.id,nome:nome,cod:String(c.cod||'').trim(),qtd:String(c.qtd||'').trim(),tipo:c.tipo||'un',cli:String(c.cli||'').trim(),sel:(c.sel||[]).slice(),ex:JSON.parse(JSON.stringify(c.ex||[])),lados:!!c.lados,same:c.same!==false,pc:JSON.parse(JSON.stringify(c.pc||{})),por:by,gs:gs,pecas:P,proj:c.proj||(c.projs&&c.projs[0])||null,projs:(c.projs&&c.projs.length?c.projs:(c.proj?[c.proj]:[])).slice(0,4),ts:Date.now()};if(i>=0)all[i]=o;else all.push(o);
+var o={id:i>=0?all[i].id:c.id,nome:nome,cod:String(c.cod||'').trim(),qtd:String(c.qtd||'').trim(),tipo:c.tipo||'un',cli:String(c.cli||'').trim(),sel:(c.sel||[]).slice(),ex:JSON.parse(JSON.stringify(c.ex||[])),lados:!!c.lados,same:c.same!==false,pc:JSON.parse(JSON.stringify(c.pc||{})),por:by,gs:gs,pecas:P,proj:c.proj||(c.projs&&c.projs[0])||null,projs:(c.projs&&c.projs.length?c.projs:(c.proj?[c.proj]:[])).slice(0,4),grupo:i>=0?(all[i].grupo||null):null,ts:Date.now()};if(i>=0)all[i]=o;else all.push(o);
 if(!jw(CK,all)){st.textContent='Não consegui salvar. Tente de novo.';return}
 if(c.addProd&&window.S343prodAdd)gs.forEach(function(g){window.S343prodAdd.add(g,o.id)});
 D.splice(ci,1);sd();render();st.textContent='✓ Conjunto “'+nome+'” salvo com '+P.length+' peça'+(P.length==1?'':'s')+'. Já aparece em Montagem e em Meu dia.';
