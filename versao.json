@@ -1,7 +1,7 @@
 {
- "code": 365,
- "version": "13.68",
- "notas": "13.68: editor do conjunto: caixas Código e Quantidade no mesmo estilo das caixas de adicionais",
+ "code": 366,
+ "version": "13.69",
+ "notas": "13.69: Produção: uma linha de precisa/montado/falta por código (sem juntar códigos)",
  "tamanho_mb": 44.7,
  "data": "21/12/2026"
 }
