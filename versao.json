@@ -1,7 +1,7 @@
 {
- "code": 359,
- "version": "13.62",
- "notas": "Produção: quadros de dia maiores (4 inteiros), data grande e dia da semana separado; dia selecionado vai ao canto esquerdo a cada troca",
+ "code": 360,
+ "version": "13.63",
+ "notas": "Hierarquia visual: material principal em destaque e peças menores; busca de Adicionar material lista por material principal",
  "tamanho_mb": 44.7,
- "data": "20/12/2026"
+ "data": "21/12/2026"
 }
