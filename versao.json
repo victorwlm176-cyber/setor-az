@@ -1,7 +1,7 @@
 {
- "code": 363,
- "version": "13.66",
- "notas": "13.66: quantidades da Produção (×N, Qtd, precisa) acompanham os carros selecionados; cadastro base não muda",
+ "code": 364,
+ "version": "13.67",
+ "notas": "13.67: sem padrão de 2 (tipo par) em nenhum lugar; quantidade vazia = 1",
  "tamanho_mb": 44.7,
  "data": "21/12/2026"
 }

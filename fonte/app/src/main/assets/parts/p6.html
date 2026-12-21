@@ -84,7 +84,7 @@ var UU=window.S343U||{};var meI=-1;if(isMont()&&UU.n){meI=pidx(UU.n);if(meI<0){P
 function pfirst(n){var a=nz(n).trim().split(/\s+/);return a[0]||''}
 l.forEach(function(c){if(!c||!c.nome||!c.gs)return;var i;if(isMont())i=meI;else{i=pidx(c.por);if(i<0){var f=pfirst(c.por);for(var q=0;q<PEOPLE.length;q++)if(f&&pfirst(PEOPLE[q].n)==f){i=q;break}}}if(i<0)return;var p=PEOPLE[i];
 c.gs.forEach(function(g){p.carros=p.carros||{};var a=p.carros[g]=p.carros[g]||[];
-var rows=[];var qN=function(v,d){var q=parseFloat(String(v==null||v===''?d:v).replace(',','.'));return isNaN(q)?1:q};var addEx=function(nm,o,m){(o.ex||[]).forEach(function(e){if(e&&e.cod)rows.push({n:nm,c:e.cod,q:qN(e.qtd,1),m:m})})};if(c.cod){rows.push({n:c.nome,c:c.cod,q:qN(c.qtd,c.tipo=='par'?2:1),m:1});addEx(c.nome,c,1)}else addEx(c.nome,c,1);(c.pecas||[]).forEach(function(x){rows.push({n:x.nome||'',c:x.cod||'',q:qN(x.qtd,1)});addEx(x.nome||'',x,0)});
+var rows=[];var qN=function(v,d){var q=parseFloat(String(v==null||v===''?d:v).replace(',','.'));return isNaN(q)?1:q};var addEx=function(nm,o,m){(o.ex||[]).forEach(function(e){if(e&&e.cod)rows.push({n:nm,c:e.cod,q:qN(e.qtd,1),m:m})})};if(c.cod){rows.push({n:c.nome,c:c.cod,q:qN(c.qtd,1),m:1});addEx(c.nome,c,1)}else addEx(c.nome,c,1);(c.pecas||[]).forEach(function(x){rows.push({n:x.nome||'',c:x.cod||'',q:qN(x.qtd,1)});addEx(x.nome||'',x,0)});
 var ex=null;a.forEach(function(y){if(y.__s&&nz(y.nome)==nz(c.nome))ex=y});
 if(ex){rows.forEach(function(r){if(!ex.__r.some(function(z){return nz(z.c)==nz(r.c)&&nz(z.n)==nz(r.n)}))ex.__r.push(r)});mkSub(ex)}
 else{var e={id:c.id,nome:c.nome,cod:'',__s:1,__r:rows.filter(function(r,k){return rows.findIndex(function(z){return nz(z.c)==nz(r.c)&&nz(z.n)==nz(r.n)})==k})};mkSub(e);a.push(e)}});});

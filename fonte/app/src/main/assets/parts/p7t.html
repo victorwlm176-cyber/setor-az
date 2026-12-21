@@ -30,7 +30,7 @@ var st=mk('div','','font-size:13px;margin:6px 2px','mut');
 function render2(){}
 function render(){box.textContent='';
 box.appendChild(mk('div','ⓘ  O conjunto aparece em Montagem e em Meu dia, nos carros escolhidos.','background:#e6efff;border:1px solid #9db8e8;color:#14233c;border-radius:12px;padding:11px 12px;font-size:14px;margin:0 0 12px'));
-D.forEach(function(c,ci){c.qtd=c.qtd||(c.tipo=='par'?'2':'1');c.tipo='un';var par=false;
+D.forEach(function(c,ci){c.qtd=c.qtd||'1';c.tipo='un';var par=false;
 var wrapC=mk('div',null,'margin:0 0 12px');
 function sec(t){var s=mk('div',null,'background:#fff;color:#14233c;border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(20,35,60,.12)');if(t)s.appendChild(mk('div',t,'font-weight:800;font-size:16px;margin:0 0 10px'));return s}
 function carSel(c){var w=mk('div',null,'margin:6px 0');try{return carSel0(c,w)}catch(e){w.appendChild(mk('div','Lista de carros indisponível.','font-size:13px;color:#51607a'));return w}}

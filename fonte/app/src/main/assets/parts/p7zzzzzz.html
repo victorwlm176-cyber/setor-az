@@ -117,7 +117,7 @@ var r=mk('div',null,'display:flex;gap:8px');r.appendChild(smallIn('Código deste
 bx.appendChild(exList(p,o.qtd,paint));w.appendChild(bx)})}}
 paint();return w}
 function openConj(c){var d=null;if(!c){d=loadDraft('conj')}
-if(c){F={kind:'conj',edit:true,id:c.id,step:1,base:JSON.parse(JSON.stringify(c)),nome:c.nome||'',cod:c.cod||'',qtd:(c.qtd||(c.tipo=='par'?'2':'')),tipo:'un',ex:cl(c.ex||[]),same:c.same!==false,pc:cl(c.pc||{}),lados:!!c.lados,gs:(c.gs||[]).slice(),sel:(c.sel||[]).slice(),projs:pjl(c).slice(),pecas:(c.pecas||[]).map(function(p){return{nome:p.nome||'',cod:p.cod||'',qtd:p.qtd||'1',ex:cl(p.ex||[]),same:p.same!==false,pc:cl(p.pc||{}),lados:!!p.lados,_o:cl(p)}})}}
+if(c){F={kind:'conj',edit:true,id:c.id,step:1,base:JSON.parse(JSON.stringify(c)),nome:c.nome||'',cod:c.cod||'',qtd:(c.qtd||''),tipo:'un',ex:cl(c.ex||[]),same:c.same!==false,pc:cl(c.pc||{}),lados:!!c.lados,gs:(c.gs||[]).slice(),sel:(c.sel||[]).slice(),projs:pjl(c).slice(),pecas:(c.pecas||[]).map(function(p){return{nome:p.nome||'',cod:p.cod||'',qtd:p.qtd||'1',ex:cl(p.ex||[]),same:p.same!==false,pc:cl(p.pc||{}),lados:!!p.lados,_o:cl(p)}})}}
 else if(d){F=d;F._resumed=true}else{F={kind:'conj',edit:false,id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),step:1,base:null,nome:'',cod:'',qtd:'1',tipo:'un',ex:[],same:true,pc:{},lados:false,gs:[],sel:[],projs:[],pecas:[{nome:'',cod:'',qtd:'1',ex:[],same:true,pc:{}}]}}
 normF();paintConj()}
 function normF(){delete F._okVazio;F.sel=F.sel||[];F.projs=F.projs||[];F.tipo='un';F.ex=F.ex||[];F.pc=F.pc||{};if(F.same===undefined)F.same=true;(F.pecas||[]).forEach(function(p){p.ex=p.ex||[];p.pc=p.pc||{};if(p.same===undefined)p.same=true})}
