@@ -1,7 +1,7 @@
 {
- "code": 370,
- "version": "13.73",
- "notas": "13.73: miniaturas dos projetos: fila de 3 downloads, nova tentativa automática, cache leve de miniatura, sem encher o armazenamento",
+ "code": 371,
+ "version": "13.74",
+ "notas": "13.74: miniaturas de projetos: grade principal na mesma fila (máx. 3), cache por versão, limpeza ao excluir/trocar foto, cancela o que sai da tela",
  "tamanho_mb": 44.7,
  "data": "21/12/2026"
 }
