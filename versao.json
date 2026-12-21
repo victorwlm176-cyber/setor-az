@@ -1,7 +1,7 @@
 {
- "code": 368,
- "version": "13.71",
- "notas": "13.71: botões − e + do cartão: 1 toque = 1 passo (corrige pulo duplo no celular)",
+ "code": 369,
+ "version": "13.72",
+ "notas": "13.72: excluir código/peça por arraste (com confirmação e Desfazer) nas linhas do cartão",
  "tamanho_mb": 44.7,
  "data": "21/12/2026"
 }
