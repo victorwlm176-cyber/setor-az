@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=369;window.S343_PWA_VER="13.72";</script>
+<script>window.S343_PWA_CODE=370;window.S343_PWA_VER="13.73";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -1459,7 +1459,7 @@ function catName(g){for(var i=0;i<CATS.length;i++)if(CATS[i][0]==g)return CATS[i
 var PQ={},PN=0,hooked=false;
 function hook(){if(hooked)return;var f=window.__netDone;if(!f)return;hooked=true;var w=function(id,st,tx){var c=PQ[id];if(c){delete PQ[id];c(st,tx);return}return f.apply(this,arguments)};if(f.__av)w.__av=1;window.__netDone=w}
 function netW(m,p,b,Q,pre){return new Promise(function(res){hook();var id=pre+(++PN);var done=false;var tm=setTimeout(function(){if(done)return;done=true;delete Q[id];res({s:0,t:''})},25000);Q[id]=function(s,t){if(done)return;done=true;clearTimeout(tm);res({s:s,t:t})};try{window.AndroidApp.net(id,m,p,b||'')}catch(e){done=true;clearTimeout(tm);delete Q[id];res({s:0,t:''})}})}
-function net(m,p,b){var CK='s343c:'+p;var tries=0;function go(){return netW(m,p,b,PQ,'pj').then(function(r){if(m!=='GET')return r;if(r.s==200){try{if((r.t||'').length<1500000)localStorage.setItem(CK,r.t)}catch(e){}return r}if(++tries<3)return new Promise(function(ok){setTimeout(ok,1200*tries)}).then(go);var c=null;try{c=localStorage.getItem(CK)}catch(e){}if(c)return {s:200,t:c,stale:1};return r})}return go()}
+function net(m,p,b){var CK='s343c:'+p;var tries=0;function go(){return netW(m,p,b,PQ,'pj').then(function(r){if(m!=='GET')return r;if(r.s==200){try{if((r.t||'').length<1500000&&p.indexOf('select=img')<0)localStorage.setItem(CK,r.t)}catch(e){}return r}if(++tries<3)return new Promise(function(ok){setTimeout(ok,1200*tries)}).then(go);var c=null;try{c=localStorage.getItem(CK)}catch(e){}if(c)return {s:200,t:c,stale:1};return r})}return go()}
 var DATA=[],ONLINE=null,sigD='';
 function hidP(){try{return JSON.parse(localStorage.getItem('s343pjdel')||'{}')||{}}catch(e){return{}}}
 function hideP(id){var h=hidP();h[id]=1;try{localStorage.setItem('s343pjdel',JSON.stringify(h))}catch(e){}}
@@ -1467,7 +1467,10 @@ function load(){if(!logged())return Promise.resolve();
 return net('GET','/rest/v1/projetos?select=id,por,nome,obs,g,carro,marca,ts,setor,hash&rem=eq.0&order=id.desc&limit=500','').then(function(r){
 if(r.s==200){var a;try{a=JSON.parse(r.t)}catch(e){return}ONLINE=true;var hh=hidP();a=a.filter(function(x){return!hh[x.id]});if(!isSup()){var ms=mySetor();if(ms)a=a.filter(function(x){return inSetor(x,ms)})}var s=JSON.stringify(a.map(function(x){return x.id+'|'+x.nome}));if(s!=sigD){sigD=s;DATA=a;pnSave(a);renderB()}}else{if(ONLINE!==false){ONLINE=false;renderB()}}})}
 var IC={};
-function getImg(id){if(!IC[id])IC[id]=net('GET','/rest/v1/projetos?id=eq.'+id+'&select=img','').then(function(r){try{var a=JSON.parse(r.t);return a[0]&&a[0].img||''}catch(e){return''}});return IC[id]}
+try{for(var ki=localStorage.length-1;ki>=0;ki--){var kk=localStorage.key(ki);if(kk&&kk.indexOf('s343c:/rest/v1/projetos?id=eq.')==0&&kk.indexOf('select=img')>0)localStorage.removeItem(kk)}}catch(e){}
+function getImg(id){if(IC[id])return IC[id];var pr=net('GET','/rest/v1/projetos?id=eq.'+id+'&select=img','').then(function(r){var v='';if(r.s==200){try{var a=JSON.parse(r.t);v=a[0]&&a[0].img||''}catch(e){}}if(!v)delete IC[id];return v});IC[id]=pr;return pr}
+var QI=[],QA=0;function pumpI(){while(QA<3&&QI.length){(function(j){QA++;getImg(j[0]).then(function(d){QA--;j[1](d);pumpI()},function(){QA--;j[1]('');pumpI()})})(QI.shift())}}
+function imgQ(id){return new Promise(function(res){QI.push([id,res]);pumpI()})}
 /* ---- catalogo: carros e materiais ---- */
 function carL(g){var out=[],seen={};
 try{cars_.forEach(function(c){if(c.g!=g)return;var nm=c.modelo||c.cli||'';if(!nm||nm=='—')return;var k=nz(nm),o=seen[k];if(!o){o=seen[k]={n:nm,m:'',cli:{},plat:'',q:0};out.push(o)}o.q++;if(c.plat)o.plat=c.plat;if(c.cli&&c.cli!='—')o.cli[c.cli]=1})}catch(e){}
@@ -1786,7 +1789,12 @@ function claimed(){return jr(mkey(),{})}
 function setClaimed(o){jw(mkey(),o)}
 function porN(p){return String(p||'').replace(/\s*\((Líder|Supervisor|Montador)\)\s*$/i,'').trim().toLowerCase()}
 function isMine(x,cl){return x.por==me()||porN(x.por)==porN(me())||!!cl[x.id]}
-function lazyImg(im,id){function go(){getImg(id).then(function(d){if(d)im.src=(d.indexOf('data:application/pdf')==0)?'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#e5e7eb"/><text x="60" y="72" font-size="34" text-anchor="middle" fill="#b91c1c" font-family="sans-serif">PDF</text></svg>'):d})}
+function lazyImg(im,id){var tries=0;
+function pdf(){return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#e5e7eb"/><text x="60" y="72" font-size="34" text-anchor="middle" fill="#b91c1c" font-family="sans-serif">PDF</text></svg>')}
+function thumb(d){try{var I=new Image();I.onload=function(){try{var s=Math.min(1,240/Math.max(I.width,I.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(I.width*s));cv.height=Math.max(1,Math.round(I.height*s));cv.getContext('2d').drawImage(I,0,0,cv.width,cv.height);var u=cv.toDataURL('image/jpeg',.72);if(u.length<60000)localStorage.setItem('s343th:'+id,u)}catch(e){}};I.src=d}catch(e){}}
+function go(){var th=null;try{th=localStorage.getItem('s343th:'+id)}catch(e){}if(th){im.src=th;return}
+imgQ(id).then(function(d){if(d){if(d.indexOf('data:application/pdf')==0){im.src=pdf()}else{im.src=d;thumb(d)}return}
+if(++tries<4&&im.isConnected!==false)setTimeout(go,4000*tries)})}
 if(window.IntersectionObserver){var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){io.disconnect();go()}},{rootMargin:'300px'});io.observe(im)}else go()}
 function matchQ(x,q){var f=nz(q);return !f||nz((x.nome||'')+' '+(x.carro||'')+' '+(catName(x.g)||'')+' '+(x.por||'')).indexOf(f)>=0}
 function selCount(){return Object.keys(MSEL).length}

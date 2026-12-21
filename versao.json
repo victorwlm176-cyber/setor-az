@@ -1,7 +1,7 @@
 {
- "code": 369,
- "version": "13.72",
- "notas": "13.72: excluir código/peça por arraste (com confirmação e Desfazer) nas linhas do cartão",
+ "code": 370,
+ "version": "13.73",
+ "notas": "13.73: miniaturas dos projetos: fila de 3 downloads, nova tentativa automática, cache leve de miniatura, sem encher o armazenamento",
  "tamanho_mb": 44.7,
  "data": "21/12/2026"
 }
