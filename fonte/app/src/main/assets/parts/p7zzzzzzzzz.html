@@ -23,10 +23,17 @@ var Q={mine:function(c){return !c.por||nz(c.por)==nz(me())},
   function commit(){clearTimeout(tm[key]);tm[key]=setTimeout(function(){delete tm[key];Q.set(c.id,sr,cur)},550)}
   function step(d){var n=Math.max(1,Math.round((cur+d)*100)/100);if(n==cur)return;cur=n;paint();commit()}
   [w,mi,pl,nb].forEach(function(x){['click','dblclick','contextmenu'].forEach(function(ev){x.addEventListener(ev,function(e){e.stopPropagation();if(ev!='click'||x==w)e.preventDefault()})})});
-  function hold(b,d){var t1=null,t2=null,held=false,down=false;function stop(){clearTimeout(t1);clearInterval(t2);t1=t2=null;down=false}
-   function start(e){e.stopPropagation();if(down)return;down=true;held=false;if(d<0&&cur<=1){return}step(d);t1=setTimeout(function(){held=true;t2=setInterval(function(){step(d)},170)},550)}
-   b.addEventListener('touchstart',function(e){e.stopPropagation();start(e)},{passive:true});b.addEventListener('mousedown',function(e){e.stopPropagation();start(e)});
-   ['touchend','touchcancel','mouseup','mouseleave'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation();stop()})})}
+  var lastTouch=0;
+  function hold(b,d){var t1=null,t2=null,held=false,down=false,moved=false,sx=0,sy=0;function stop(){clearTimeout(t1);clearInterval(t2);t1=t2=null;down=false}
+   function begin(x,y){stop();down=true;held=false;moved=false;sx=x;sy=y;t1=setTimeout(function(){if(!down||moved)return;held=true;step(d);t2=setInterval(function(){step(d)},170)},550)}
+   function fin(doStep){var was=down&&!held&&!moved;stop();if(doStep&&was)step(d)}
+   b.addEventListener('touchstart',function(e){e.stopPropagation();lastTouch=Date.now();var q=e.touches[0];begin(q.clientX,q.clientY)},{passive:true});
+   b.addEventListener('touchmove',function(e){e.stopPropagation();if(!down)return;var q=e.touches[0];if(Math.abs(q.clientX-sx)>10||Math.abs(q.clientY-sy)>10){moved=true;stop()}},{passive:true});
+   b.addEventListener('touchend',function(e){e.stopPropagation();lastTouch=Date.now();if(e.cancelable)e.preventDefault();fin(true)});
+   b.addEventListener('touchcancel',function(e){e.stopPropagation();fin(false)});
+   b.addEventListener('mousedown',function(e){e.stopPropagation();if(Date.now()-lastTouch<900)return;begin(e.clientX,e.clientY)});
+   b.addEventListener('mouseup',function(e){e.stopPropagation();if(Date.now()-lastTouch<900)return;fin(true)});
+   b.addEventListener('mouseleave',function(){fin(false)})}
   hold(mi,-1);hold(pl,1);
   ['touchstart','mousedown','pointerdown'].forEach(function(ev){nb.addEventListener(ev,function(e){e.stopPropagation()},{passive:true})});
   nb.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();ask(cur,function(x){cur=Math.max(1,x);paint();clearTimeout(tm[key]);delete tm[key];Q.set(c.id,sr,cur)})});
