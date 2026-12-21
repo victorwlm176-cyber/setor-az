@@ -1,0 +1,36 @@
+/* Quantidade por carro direto no cartão: controle − ×N + (grava só a quantidade daquele código) */
+(function(){
+var CK='s343conj',pend={},tm={};
+function jr(){try{return JSON.parse(localStorage.getItem(CK)||'[]')||[]}catch(e){return[]}}
+function nz(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function me(){return (window.S343U&&window.S343U.n)||''}
+function el(t,x,css){var e=document.createElement(t);if(x!=null)e.textContent=x;if(css)e.style.cssText=css;return e}
+function target(c,sr){var o=c;if(sr&&sr.pi!=null){o=(c.pecas||[])[sr.pi];if(!o)return null}if(sr&&sr.key){o=o.pc&&o.pc[sr.key];if(!o)return null}if(sr&&sr.ei>0){o=(o.ex||[])[sr.ei-1];if(!o)return null}return o}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return n>0?n:1}
+function fmt(n){return String(+n.toFixed(2)).replace('.',',')}
+var Q={mine:function(c){return !c.por||nz(c.por)==nz(me())},
+ get:function(id,sr){var c=jr().filter(function(x){return x&&x.id==id})[0];var o=c&&target(c,sr);return o?num(o.qtd):1},
+ set:function(id,sr,val,quiet){var l=jr(),c=l.filter(function(x){return x&&x.id==id})[0];if(!c||!Q.mine(c))return false;var o=target(c,sr);if(!o)return false;var old=o.qtd;var n=Math.max(1,num(val));if(String(old==null?'':old)==fmt(n)&&old!==''&&old!=null)return true;o.qtd=fmt(n);c.ts=Date.now();try{localStorage.setItem(CK,JSON.stringify(l))}catch(e){if(window.S343grp)window.S343grp.flash('Não consegui salvar a quantidade. O valor continua na tela.');return false}
+  window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
+  if(!quiet&&window.S343grp)window.S343grp.flash('✓ Quantidade alterada',function(){var l2=jr(),c2=l2.filter(function(x){return x&&x.id==id})[0],o2=c2&&target(c2,sr);if(!o2)return;if(old==null||old==='')delete o2.qtd;else o2.qtd=old;c2.ts=Date.now();try{localStorage.setItem(CK,JSON.stringify(l2))}catch(e){}window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'))});
+  return true},
+ /* controle: id do conjunto, caminho, valor atual */
+ ctl:function(c,sr,val){var v=num(val);if(!Q.mine(c)){var s=el('span','×'+fmt(v),'font-size:15px;font-weight:700;opacity:.8;white-space:nowrap');return s}
+  var key=c.id+'|'+JSON.stringify(sr||{});var w=el('span',null,'display:inline-flex;align-items:center;flex:0 0 auto;border:1px solid var(--line,#c9d2e0);border-radius:999px;background:var(--bg,#eef3fb);user-select:none;-webkit-user-select:none;touch-action:manipulation');w.setAttribute('data-gnodrag','1');w.setAttribute('data-qctl','1');
+  var cur=v;function B(t){var b=el('span',t,'display:inline-flex;align-items:center;justify-content:center;width:42px;height:38px;font-size:22px;font-weight:700;color:var(--acc,#2563eb);cursor:pointer');b.setAttribute('role','button');return b}
+  var mi=B('−'),pl=B('+'),nb=el('span','×'+fmt(cur),'min-width:40px;text-align:center;font-size:15px;font-weight:700;cursor:pointer;padding:0 2px');nb.setAttribute('role','button');
+  function paint(){nb.textContent='×'+fmt(cur);mi.style.opacity=cur<=1?'.3':'1'}paint();
+  function commit(){clearTimeout(tm[key]);tm[key]=setTimeout(function(){delete tm[key];Q.set(c.id,sr,cur)},550)}
+  function step(d){var n=Math.max(1,Math.round((cur+d)*100)/100);if(n==cur)return;cur=n;paint();commit()}
+  [w,mi,pl,nb].forEach(function(x){['click','dblclick','contextmenu'].forEach(function(ev){x.addEventListener(ev,function(e){e.stopPropagation();if(ev!='click'||x==w)e.preventDefault()})})});
+  function hold(b,d){var t1=null,t2=null,held=false,down=false;function stop(){clearTimeout(t1);clearInterval(t2);t1=t2=null;down=false}
+   function start(e){e.stopPropagation();if(down)return;down=true;held=false;if(d<0&&cur<=1){return}step(d);t1=setTimeout(function(){held=true;t2=setInterval(function(){step(d)},170)},550)}
+   b.addEventListener('touchstart',function(e){e.stopPropagation();start(e)},{passive:true});b.addEventListener('mousedown',function(e){e.stopPropagation();start(e)});
+   ['touchend','touchcancel','mouseup','mouseleave'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation();stop()})})}
+  hold(mi,-1);hold(pl,1);
+  ['touchstart','mousedown','pointerdown'].forEach(function(ev){nb.addEventListener(ev,function(e){e.stopPropagation()},{passive:true})});
+  nb.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();ask(cur,function(x){cur=Math.max(1,x);paint();clearTimeout(tm[key]);delete tm[key];Q.set(c.id,sr,cur)})});
+  w.appendChild(mi);w.appendChild(nb);w.appendChild(pl);return w}};
+function ask(cur,ok){var ov=el('div',null,'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px');var bx=el('div',null,'width:100%;max-width:340px;background:var(--card,#fff);color:var(--ink,#14233c);border-radius:18px;padding:16px');bx.appendChild(el('div','Quantidade por carro','font-size:16px;font-weight:800;margin-bottom:10px'));var i=document.createElement('input');i.type='text';i.inputMode='numeric';i.value=fmt(cur);i.style.cssText='width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:11px;border:1.5px solid var(--line,#c9d2e0);border-radius:12px;background:var(--bg,#fff);color:inherit';bx.appendChild(i);var r=el('div',null,'display:flex;gap:10px;margin-top:12px');var o=el('button','OK','flex:1;font:inherit;font-weight:800;padding:12px;border:0;border-radius:12px;background:var(--acc,#2563eb);color:#fff');o.type='button';var n=el('button','Cancelar','flex:1;font:inherit;font-weight:700;padding:12px;border:1.5px solid var(--line,#c9d2e0);border-radius:12px;background:transparent;color:inherit');n.type='button';
+function go(){var x=parseFloat(String(i.value).replace(',','.'));if(!(x>0))return;ov.remove();ok(x)}o.addEventListener('click',go);i.addEventListener('keydown',function(e){if(e.key=='Enter')go()});n.addEventListener('click',function(){ov.remove()});r.appendChild(o);r.appendChild(n);bx.appendChild(r);ov.appendChild(bx);document.body.appendChild(ov);setTimeout(function(){i.focus();i.select()},50)}
+window.S343qty=Q})();

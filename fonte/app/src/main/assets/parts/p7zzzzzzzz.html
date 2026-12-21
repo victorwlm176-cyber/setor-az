@@ -59,4 +59,4 @@ h.addEventListener('click',function(){OP[key]=!OP[key];opt.repaint&&opt.repaint(
 if(open){var inn=el('div',null,'padding:0 8px 10px 8px');ms.forEach(function(x){attach(x.node,x.c);inn.appendChild(x.node);var r=el('div',null,'text-align:right;margin:2px 4px 0');var tb=el('button','Tirar do grupo','font:inherit;font-size:12.5px;font-weight:700;color:var(--mut,#64748b);background:transparent;border:0;padding:4px 6px;cursor:pointer');tb.type='button';tb.setAttribute('data-gnodrag','1');tb.addEventListener('click',function(e){e.stopPropagation();G.remove(x.c)});r.appendChild(tb);inn.appendChild(r)});
 var ds=el('button','Desfazer grupo','font:inherit;font-size:13px;font-weight:700;color:#dc2626;background:transparent;border:1px solid #dc2626;border-radius:99px;padding:5px 12px;margin:4px 4px 0;cursor:pointer');ds.type='button';ds.setAttribute('data-gnodrag','1');ds.addEventListener('click',function(){G.dissolve(gid)});inn.appendChild(ds);w.appendChild(inn)}
 out.push(w)});return out};
-G.members=members;window.S343grp=G})();
+G.members=members;G.flash=flash;window.S343grp=G})();

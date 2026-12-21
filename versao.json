@@ -1,7 +1,7 @@
 {
- "code": 366,
- "version": "13.69",
- "notas": "13.69: Produção: uma linha de precisa/montado/falta por código (sem juntar códigos)",
+ "code": 367,
+ "version": "13.70",
+ "notas": "13.70: quantidade por carro direto no cartão (− ×N +), salva sozinha com Desfazer; campos de quantidade saem do editor de conjunto",
  "tamanho_mb": 44.7,
  "data": "21/12/2026"
 }
