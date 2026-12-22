@@ -6,8 +6,8 @@ var SEQA=null;try{SEQA=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
 if(!(SEQA&&SEQA.cars&&SEQA.cars.length))SEQA=null;var EMP=false;try{var q0=JSON.parse(localStorage.getItem(SKEY)||'null');EMP=!!(q0&&q0.empty)}catch(e){}
 var WDN=['dom','seg','ter','qua','qui','sex','sáb'];
 function p2(n){return('0'+n).slice(-2)}
-function dkey(d){return(+d.slice(3))*100+(+d.slice(0,2))}
-function wdOf(d){var n=new Date(),y=n.getFullYear(),m=+d.slice(3),dd=+d.slice(0,2);if(m-(n.getMonth()+1)<-6)y++;else if(m-(n.getMonth()+1)>6)y--;return WDN[new Date(y,m-1,dd).getDay()]}
+function dkey(d){return S343D.k(d)}
+function wdOf(d){return S343D.wd(d)}
 /* ---------- leitura do texto ---------- */
 var KCLI=[];var OLD={},OVC={};try{cars.forEach(function(c){OLD[c.vv]=c;if(c.ov&&c.cli)OVC[c.ov]=c.cli})}catch(e){}
 var PLATRE=/\b(?:TORINO_[A-Z]|THUNDER_[A-Z]+|VOLARE_[A-Z]+)\b/i,MODRE=/\b(?:ESCOLAR_SOFA_[A-Z0-9]+|CITY(?:_[A-Z0-9]+)*|EXECUTIVA(?:_\d+)?|URBANA_[A-Z0-9_]+|SEMI[-_]?LEITO|[A-Z]{3,}(?:_[A-Z0-9]+)+)\b/i;
@@ -226,7 +226,7 @@ var ready=SL.every(function(s){return data[s[0]]&&(data[s[0]].cars.length||data[
 var all=[];SL.forEach(function(s){if(data[s[0]])all=all.concat(data[s[0]].cars)});
 var ap=chip(stage?'Confirmar e atualizar o app':'Atualizar o app',true,true);ap.disabled=!ready;if(!ready)ap.style.opacity='.5';ov.appendChild(ap);
 if(ready){var cnt={esc:0,tor:0,tit:0,vol:0};all.forEach(function(c){cnt[c.g]++});var ds=days(all);
-ov.appendChild(note('Vai substituir o sequenciamento atual por '+all.length+' carros ('+cnt.esc+' Escolar, '+cnt.tor+' Torino, '+cnt.tit+' Titar, '+cnt.vol+' Volare), de '+ds[0]+' a '+ds.slice(-1)[0]+'.'))}
+ov.appendChild(note('Vai substituir o sequenciamento atual por '+all.length+' carros ('+cnt.esc+' Escolar, '+cnt.tor+' Torino, '+cnt.tit+' Titar, '+cnt.vol+' Volare), de '+S343D.lbl(ds[0])+' a '+S343D.lbl(ds.slice(-1)[0])+'.'))}
 else ov.appendChild(note('O botão libera quando '+(SL.length==1?'a imagem for lida':'as '+SL.length+' imagens forem lidas')+'.'));
 ap.addEventListener('click',function(){if(!ready)return;if(!stage){stage=1;draw();return}
 var scT={};SL.forEach(function(s){scT[s[0]]=1;if(s[0]=='tor')scT.tit=1});var seen0={};all.forEach(function(c){seen0[c.vv]=1});
@@ -238,8 +238,8 @@ location.reload()});
 if(SEQA||EMP){var rs=chip(EMP?'↩️ Trazer de volta o sequenciamento original (03/12 · 204 carros)':'Voltar ao sequenciamento original',EMP,true);rs.addEventListener('click',function(){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()});ov.appendChild(rs)}}
 ob.addEventListener('click',function(){SL=mySL();data={};stage=0;ov.style.display='block';draw();ov.scrollTop=0});
 /* ---------- textos fixos que citavam a lista antiga ---------- */
-if(SEQA){var ds0=SEQA.days,when=new Date(SEQA.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-var hp=document.querySelector('header p');if(hp)hp.innerHTML='Marcopolo São Mateus · sequenciamento de <b>'+ds0[0]+'</b> a <b>'+ds0[ds0.length-1]+'</b> · atualizado em '+when;
+if(SEQA){var ds0=S343D.sort(SEQA.days),when=new Date(SEQA.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+var hp=document.querySelector('header p');if(hp)hp.innerHTML='Marcopolo São Mateus · sequenciamento de <b>'+S343D.lbl(ds0[0])+'</b> a <b>'+S343D.lbl(ds0[ds0.length-1])+'</b> · atualizado em '+when;
 Array.prototype.forEach.call(document.querySelectorAll('#inicio p.mut,#dias p.mut,#mat p.mut,#pend p'),function(p){var t=p.textContent;
 if(t.indexOf('Lista de sequenciamento de')>=0)p.innerHTML='Marcopolo São Mateus · Setor 343 Pré-montagem<br>Sequenciamento atualizado em '+when;
 else if(t.indexOf('08/12 inclui 1 Thunder')>=0||t.indexOf('ficou de fora até você')>=0||t.indexOf('Thunder Way Escolar')>=0&&t.indexOf('mesmo kit')>=0||t.indexOf('3 Torino novos da Transur')>=0)p.style.display='none'});

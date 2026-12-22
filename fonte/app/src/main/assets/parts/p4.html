@@ -10,7 +10,7 @@ $('tneed').innerHTML=nh;
 $('m-tor').textContent=tot.tor+' carros na lista, 14 deles da Viação Jundiaiense (retrovisor e suporte brancos). Ainda sem códigos.';
 $('m-tit').textContent=tot.tit+' carros na lista (Transur, OV 771068: VV00533079, VV00533080, VV00533081). Ainda sem códigos.';
 $('m-vol').textContent=tot.vol+' carros na lista, de vários clientes. Ainda sem códigos.';
-var mm=function(d){return +d.slice(3)*100+ +d.slice(0,2)};
+var mm=function(d){return S343D.k(d)};
 window.S343curDay=function(){return cur};window.S343cars=function(){return cars};var gf='all';var cur=DAYS[0];for(var i=0;i<DAYS.length;i++){if(mm(DAYS[i])>=mm(hoje)){cur=DAYS[i];break}if(i==DAYS.length-1)cur=DAYS[i]}
 var KEY='s343feito';var feito={};try{feito=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 function salva(){try{localStorage.setItem(KEY,JSON.stringify(feito))}catch(e){}}
@@ -158,7 +158,7 @@ function drawM0(){
 var sl0=md.scrollLeft;md.textContent='';DAYS.forEach(function(d){var b=el('button',d+'\n'+WD[d]);b.className='chip'+(d==cur?' on':'');b.setAttribute('data-d',d);md.appendChild(b)});
 try{var oldw=document.getElementById('s343dayw');if(oldw)oldw.remove()}catch(e){}
 /* a cada troca de dia (abrir, virada do dia ou toque num dia) o dia selecionado vai para o canto esquerdo; no fim da lista a barra para e a selecao anda entre os visiveis; redesenhos sem troca de dia nao mexem na barra */
-function showCur(){if(md.__usr)return false;var on=md.querySelector('.chip.on');if(!on||!md.offsetParent||!md.clientWidth)return false;md.scrollLeft=on.offsetLeft;return true}
+function showCur(){if(md.__busy)return false;var on=md.querySelector('.chip.on');if(!on||!md.offsetParent||!md.clientWidth)return false;md.scrollLeft=Math.max(0,on.offsetLeft-(md.clientWidth-on.offsetWidth)/2);return true}
 if(md.__cur===cur&&md.__auto===hoje){md.scrollLeft=sl0}else{md.__cur=cur;md.__auto=hoje;md.__tok=(md.__tok||0)+1;var tk=md.__tok;[0,120,400,1000].forEach(function(ms){setTimeout(function(){if(md.__tok===tk)showCur()},ms)})}
 if(!md.__io&&window.IntersectionObserver){md.__io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!md.__seen){md.__seen=1;showCur()}if(!e.isIntersecting)md.__seen=0})});md.__io.observe(md)}
 var AL=window.S343allow||function(){return true};var list=cars.filter(function(c){return c.dia==cur&&AL(c.g)});var vis=list.filter(function(c){return gf=='all'||c.g==gf});
@@ -180,12 +180,12 @@ var x=el('div',c.cli+' · OV '+c.ov+(c.obs&&c.obs!='Escolar'?' · '+c.obs:''));x
 d.appendChild(b);d.appendChild(r);d.appendChild(x);box.appendChild(d)});
 }
 $('mbrk').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var g=b.getAttribute('data-g');gf=(gf==g?'all':g);drawM()});
-['touchstart','pointerdown','wheel'].forEach(function(n){md.addEventListener(n,function(){md.__usr=1},{passive:true})});md.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;md.__usr=1;cur=b.getAttribute('data-d');md.__cur=cur;drawM();window.dispatchEvent(new Event('s343dia'))});
+var bz=null;['touchstart','pointerdown','wheel','scroll'].forEach(function(n){md.addEventListener(n,function(){md.__busy=1;clearTimeout(bz);bz=setTimeout(function(){md.__busy=0},900)},{passive:true})});md.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;cur=b.getAttribute('data-d');md.__cur=cur;drawM();window.dispatchEvent(new Event('s343dia'))});
 /* a barra de dias sempre mostra o dia atual no meio (com os vizinhos dos dois lados), mesmo se foi montada com a guia escondida; e redesenha quando o servidor traz dias novos */
-function ctrDia(){if(md.__usr)return;var o=md.querySelector('.on');if(o&&md.clientWidth)md.scrollLeft=Math.max(0,o.offsetLeft-(md.clientWidth-o.offsetWidth)/2)}
-window.addEventListener('s343cars',function(){drawM();setTimeout(ctrDia,60)});
+function ctrDia(){if(md.__busy||!md.clientWidth)return;var o=md.querySelector('.chip.on');if(!o)return;var l=o.offsetLeft,r=l+o.offsetWidth;if(l>=md.scrollLeft&&r<=md.scrollLeft+md.clientWidth)return;md.scrollLeft=Math.max(0,l-(md.clientWidth-o.offsetWidth)/2)}
+window.addEventListener('s343cars',function(){drawM()});
 try{new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)ctrDia()})}).observe(md)}catch(e){}
-try{new ResizeObserver(function(){ctrDia()}).observe(md)}catch(e){}
+
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(ctrDia,80)});
 $('mcars').addEventListener('click',function(ev){var d=ev.target.closest('.car');if(!d)return;var v=d.getAttribute('data-vv');if(!v)return;if(window.S343U&&window.S343U.r=='Líder')return;if(feito[v])delete feito[v];else feito[v]=1;salva();drawM();window.dispatchEvent(new Event('s343feito'))});
 window.addEventListener('s343feitoext',function(){try{feito=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}drawM()});

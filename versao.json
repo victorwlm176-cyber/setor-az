@@ -1,7 +1,7 @@
 {
- "code": 374,
- "version": "13.77",
- "notas": "13.77: barra de dias da Produção flui livre; não volta a prender o dia atual ao tocar em outro dia",
+ "code": 375,
+ "version": "13.78",
+ "notas": "13.78: virada de ano: dias ordenados com ano (dez→jan), dia da semana certo, cabeçalho com ano, barra de dias sem travar",
  "tamanho_mb": 44.7,
  "data": "22/12/2026"
 }
