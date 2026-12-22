@@ -1,7 +1,7 @@
 {
- "code": 376,
- "version": "13.79",
- "notas": "13.79: o app lê dia_iso (data completa) do servidor; ano real em ordem, dia da semana e cabeçalho, com cache offline",
+ "code": 377,
+ "version": "13.80",
+ "notas": "13.80: carros prontos agrupam pelo dia/tipo ATUAL do carro (sequenciamento), não pelo dia congelado do aviso; corrige aviso divergente sem duplicar",
  "tamanho_mb": 44.7,
  "data": "22/12/2026"
 }

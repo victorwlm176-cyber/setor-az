@@ -11,7 +11,7 @@ $('m-tor').textContent=tot.tor+' carros na lista, 14 deles da Viação Jundiaien
 $('m-tit').textContent=tot.tit+' carros na lista (Transur, OV 771068: VV00533079, VV00533080, VV00533081). Ainda sem códigos.';
 $('m-vol').textContent=tot.vol+' carros na lista, de vários clientes. Ainda sem códigos.';
 var mm=function(d){return S343D.k(d)};
-window.S343curDay=function(){return cur};window.S343cars=function(){return cars};var gf='all';var cur=DAYS[0];for(var i=0;i<DAYS.length;i++){if(mm(DAYS[i])>=mm(hoje)){cur=DAYS[i];break}if(i==DAYS.length-1)cur=DAYS[i]}
+window.S343curDay=function(){return cur};window.S343eff=function(x){try{var v=String((x&&x.info)||'').split(';')[0].trim();if(!/^VV\d+$/.test(v)){var m=/Pronto:\s*(VV\d+)/.exec(String((x&&x.obs)||''));v=m?m[1]:''}if(v){var l=window.S343cars?window.S343cars():cars;if(l.__ix!==l.length||!l.__m){var mp={};for(var i=0;i<l.length;i++)mp[l[i].vv]=l[i];try{Object.defineProperty(l,'__m',{value:mp,configurable:true,writable:true});Object.defineProperty(l,'__ix',{value:l.length,configurable:true,writable:true})}catch(e){}}var c=l.__m&&l.__m[v];if(c&&c.dia)return{dia:c.dia,g:c.g||x.g,vv:v,found:1}}}catch(e){}return{dia:x&&x.dia,g:x&&x.g,found:0}};window.S343cars=function(){return cars};var gf='all';var cur=DAYS[0];for(var i=0;i<DAYS.length;i++){if(mm(DAYS[i])>=mm(hoje)){cur=DAYS[i];break}if(i==DAYS.length-1)cur=DAYS[i]}
 var KEY='s343feito';var feito={};try{feito=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 function salva(){try{localStorage.setItem(KEY,JSON.stringify(feito))}catch(e){}}
 var md=$('mdias');
