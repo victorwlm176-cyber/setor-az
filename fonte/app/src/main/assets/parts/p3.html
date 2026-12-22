@@ -2,13 +2,15 @@
 /* Datas com ano: o dia continua "DD/MM" nos dados, mas o ANO e a ordem cronologica saem sempre daqui (virada dez->jan). */
 (function(){var W=['dom','seg','ter','qua','qui','sex','sáb'];
 function ref(){return window.__s343now?new Date(window.__s343now):new Date()}
-function yr(d){var m=/^(\d{1,2})\/(\d{1,2})/.exec(String(d||''));if(!m)return 0;var n=ref(),y=n.getFullYear(),mo=+m[2],cm=n.getMonth()+1;if(mo-cm<-6)y++;else if(mo-cm>6)y--;return y}
+var IM={};try{IM=JSON.parse(localStorage.getItem('s343isomap')||'{}')||{}}catch(e){IM={}}
+function learn(rows){var o={},c=0;(rows||[]).forEach(function(r){if(!r||r.rem||!r.dia||!/^\d{4}-\d{2}-\d{2}$/.test(String(r.dia_iso||'')))return;var k=String(r.dia);if(!o[k]){o[k]=r.dia_iso;c++}});if(!c)return;IM=o;try{localStorage.setItem('s343isomap',JSON.stringify(o))}catch(e){}}
+function yr(d){var m=/^(\d{1,2})\/(\d{1,2})/.exec(String(d||''));if(!m)return 0;var im=IM[('0'+m[1]).slice(-2)+'/'+('0'+m[2]).slice(-2)];if(im)return +im.slice(0,4);var n=ref(),y=n.getFullYear(),mo=+m[2],cm=n.getMonth()+1;if(mo-cm<-6)y++;else if(mo-cm>6)y--;return y}
 function k(d){var m=/^(\d{1,2})\/(\d{1,2})/.exec(String(d||''));if(!m)return 0;return yr(d)*10000+(+m[2])*100+(+m[1])}
 function wd(d){var m=/^(\d{1,2})\/(\d{1,2})/.exec(String(d||''));if(!m)return '';return W[new Date(yr(d),+m[2]-1,+m[1]).getDay()]}
 function lbl(d){var m=/^(\d{1,2})\/(\d{1,2})/.exec(String(d||''));if(!m)return String(d||'');return ('0'+m[1]).slice(-2)+'/'+('0'+m[2]).slice(-2)+'/'+yr(d)}
 function iso(d){var m=/^(\d{1,2})\/(\d{1,2})/.exec(String(d||''));if(!m)return '';return yr(d)+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)}
 function sort(a){return (a||[]).slice().sort(function(x,y){return k(x)-k(y)})}
-window.S343D={y:yr,k:k,wd:wd,lbl:lbl,iso:iso,sort:sort}})();
+window.S343D={learn:learn,y:yr,k:k,wd:wd,lbl:lbl,iso:iso,sort:sort}})();
 /* 13.34 — gravação segura: se o localStorage encher, libera só caches de rede descartáveis (s343c:*) e tenta de novo; nunca toca em dados do montador */
 (function(){try{var P=Storage.prototype,orig=P.setItem;
 function isQ(e){return !!e&&(e.name=='QuotaExceededError'||e.name=='NS_ERROR_DOM_QUOTA_REACHED'||e.code==22||e.code==1014||/quota|exceeded/i.test(String(e.message||'')))}

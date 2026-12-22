@@ -1,7 +1,7 @@
 {
- "code": 375,
- "version": "13.78",
- "notas": "13.78: virada de ano: dias ordenados com ano (dez→jan), dia da semana certo, cabeçalho com ano, barra de dias sem travar",
+ "code": 376,
+ "version": "13.79",
+ "notas": "13.79: o app lê dia_iso (data completa) do servidor; ano real em ordem, dia da semana e cabeçalho, com cache offline",
  "tamanho_mb": 44.7,
  "data": "22/12/2026"
 }

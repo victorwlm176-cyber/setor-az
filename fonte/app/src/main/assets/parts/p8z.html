@@ -18,6 +18,7 @@ function tick(){
  /* 1) lê o servidor primeiro */
  Promise.all(S.map(function(s){return net('GET','/rest/v1/carros_setor?select=*&setor=eq.'+encodeURIComponent(s)+'&limit=2000','').then(function(r){var a;try{a=JSON.parse(r.t)}catch(e){return null}return Array.isArray(a)?{s:s,a:a}:null},function(){return null})})).then(function(z){
   if(!z.some(function(x){return x}))nextOk=Date.now()+600000; /* tabela ainda não existe no servidor: tenta de novo em 10 min */
+  try{var allr=[];z.forEach(function(x){if(x)allr=allr.concat(x.a)});S343D.learn(allr)}catch(e){}
   var srvTs={};z.forEach(function(x){if(x)x.a.forEach(function(r){srvTs[r.vv]=r.ts||0})});
   var loc=jr(MK,[]),sy=jr(SK,{}),jobs=[],gone={};
   /* 2) cópia local pendente mais velha que a do servidor ganha carimbo novo (nunca é enviada por baixo; nunca é apagada) */
