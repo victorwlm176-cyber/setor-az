@@ -1,7 +1,7 @@
 {
- "code": 371,
- "version": "13.74",
- "notas": "13.74: miniaturas de projetos: grade principal na mesma fila (máx. 3), cache por versão, limpeza ao excluir/trocar foto, cancela o que sai da tela",
+ "code": 372,
+ "version": "13.75",
+ "notas": "13.75: Produção: precisa conta todos os carros aplicáveis do dia (marcar carro não altera o precisa)",
  "tamanho_mb": 44.7,
- "data": "21/12/2026"
+ "data": "22/12/2026"
 }
