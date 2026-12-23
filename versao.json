@@ -1,7 +1,7 @@
 {
- "code": 384,
- "version": "13.87",
- "notas": "13.87: excluir quadro por arraste direto, sem perguntas, mais sensivel (com Desfazer)",
+ "code": 385,
+ "version": "13.88",
+ "notas": "13.88: selo de pronto mostra ! em laranja quando a selecao de carros esta incompleta",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }
