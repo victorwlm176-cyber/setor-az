@@ -115,7 +115,7 @@ class NotifService : Service() {
         }
         val r = Supa.call(
             "GET",
-            "/rest/v1/avisos?select=id,tipo,por,dia,g,qtd,mat,cod,ts,setor&id=gt.$last$fSetor&order=id.asc&limit=50",
+            "/rest/v1/avisos?select=id,tipo,por,dia,g,qtd,mat,cod,ts,setor,obs&id=gt.$last$fSetor&order=id.asc&limit=50",
             ""
         )
         if (r.first != 200) return true
@@ -140,6 +140,8 @@ class NotifService : Service() {
             if (por == me) continue
             val g = gname(o.optString("g"))
             val quando = fmt.format(Date(o.optLong("ts")))
+            // Carro com material pendente nao conta como pronto (mesma regra das telas).
+            val incompleto = o.optString("tipo") != "f" && o.optString("obs").contains("Pendentes:")
             val title: String
             val text: String
             if (o.optString("tipo") == "f") {
@@ -147,6 +149,9 @@ class NotifService : Service() {
                 val cod = o.optString("cod")
                 title = "Falta de material · $por"
                 text = mat + (if (cod.isNotEmpty()) " · $cod" else "") + " · $g · $quando"
+            } else if (incompleto) {
+                title = "Falta material · $por"
+                text = o.optString("qtd") + " " + g + " incompleto · dia " + o.optString("dia") + " · " + quando
             } else {
                 title = "Carros prontos · $por"
                 text = o.optString("qtd") + " " + g + " prontos · dia " + o.optString("dia") + " · " + quando
@@ -158,7 +163,7 @@ class NotifService : Service() {
             val st = o.optString("setor")
             if (st.isNotEmpty()) {
                 sets.add(st)
-                if (o.optString("tipo") == "f") falts.add(st) else bumpPronto(st, o.optInt("qtd", 0))
+                if (o.optString("tipo") == "f") falts.add(st) else if (!incompleto) bumpPronto(st, o.optInt("qtd", 0))
             }
         }
         val total = p.getInt("newcnt", 0) + novos

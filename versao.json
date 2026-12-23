@@ -1,7 +1,7 @@
 {
- "code": 392,
- "version": "13.95",
- "notas": "13.95: Historico e meus registros mais claro: dia, carros prontos, situacao e o que falta",
+ "code": 393,
+ "version": "13.96",
+ "notas": "13.96: carro so conta como pronto com todos os materiais, em todas as telas; historico novo tambem para lider e supervisor",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }
