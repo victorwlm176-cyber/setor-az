@@ -1,7 +1,7 @@
 {
- "code": 383,
- "version": "13.86",
- "notas": "13.86: seletor de carros aplica a cada clique, so Todos e X para fechar",
+ "code": 384,
+ "version": "13.87",
+ "notas": "13.87: excluir quadro por arraste direto, sem perguntas, mais sensivel (com Desfazer)",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }

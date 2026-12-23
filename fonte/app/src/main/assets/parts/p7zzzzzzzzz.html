@@ -68,12 +68,12 @@ var GNm={esc:'ORE 3 Escolar',tor:'Torino',tit:'Titar',vol:'Volare'};
 function delConj(id){var l=jr(),i=-1;l.forEach(function(x,ix){if(x&&x.id==id)i=ix});if(i<0)return false;var snap=JSON.stringify(l[i]);l.splice(i,1);try{localStorage.setItem(CK,JSON.stringify(l))}catch(e){return false}
  window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
  if(window.S343grp)window.S343grp.flash('✓ Quadro excluído',function(){var l2=jr();if(l2.some(function(x){return x&&x.id==id}))return;var r=JSON.parse(snap);r.ts=Date.now();l2.splice(Math.min(i,l2.length),0,r);try{localStorage.setItem(CK,JSON.stringify(l2))}catch(e){}window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'))});return true}
-Q.swipeCard=function(node,c,g){if(!Q.mine(c))return;var x0=0,y0=0,dx=0,on=false,pan=null,sw=0;node.style.transition='transform .15s';
+Q.swipeCard=function(node,c,g){if(!Q.mine(c))return;var x0=0,y0=0,dx=0,on=false,pan=null,sw=0;node.style.transition='transform .12s,opacity .12s';
  function reset(){node.style.transform='';node.style.opacity=''}
  function blocked(e){var t=e&&e.target&&e.target.closest;return !!(t&&e.target.closest('[data-qctl],[data-qrow],input,textarea,select,summary,a'))}
  function down(x,y,e){if(blocked(e))return;on=true;x0=x;y0=y;dx=0}
- function mv(x,y){if(!on)return;dx=x-x0;var dy=y-y0;if(Math.abs(dy)>Math.abs(dx)+10&&Math.abs(dx)<20){on=false;reset();return}if(dx<0&&Math.abs(dx)>Math.abs(dy))node.style.transform='translateX('+Math.max(dx,-140)+'px)'}
- function up(){if(!on)return;on=false;var d=dx;reset();if(d<-90){sw=Date.now();ask()}}
+ function mv(x,y){if(!on)return;dx=x-x0;var dy=y-y0;if(Math.abs(dy)>Math.abs(dx)+14&&Math.abs(dx)<14){on=false;reset();return}if(dx<-6&&Math.abs(dx)>Math.abs(dy)){node.style.transform='translateX('+Math.max(dx,-140)+'px)';node.style.opacity=String(Math.max(.4,1+dx/300))}}
+ function up(){if(!on)return;on=false;var d=dx;reset();if(d<-45){sw=Date.now();var cc=jr().filter(function(x){return x&&x.id==c.id})[0];if(cc)delConj(c.id)}}
  function ask(){if(pan)return;var cc=jr().filter(function(x){return x&&x.id==c.id})[0];if(!cc)return;var outros=(cc.gs||[]).filter(function(k){return k!=g}).map(function(k){return GNm[k]||k});
   pan=el('div',null,'margin:4px 0;padding:10px 12px;border:1.5px solid #c0392b;border-radius:12px;background:#fdecea;color:#7a1c12;font-weight:400');
   pan.appendChild(el('div','Excluir o quadro “'+(cc.nome||'')+'” inteiro?','font-weight:800;font-size:15px'));

@@ -50,14 +50,7 @@ var bt=el('div');bt.style.cssText='display:flex;gap:8px;margin-top:6px';function
 B('Todos','#fff','#14233c',function(){cbs.forEach(function(cb){cb.checked=true});cur0=ALL.map(function(x){return x.vv});liveApply()});
 bx.appendChild(bt);w.insertBefore(bx,w.children[1]||null)});
 m.insertBefore(tg,m.children[1]||null);w.appendChild(m);(window.__cw=window.__cw||{})[g+':'+c.id]=w;
-(function(){var x0=0,y0=0,dx=0,on=false;m.style.transition='transform .15s';m.addEventListener('touchstart',function(e){if(e.touches.length!=1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;on=true},{passive:true});
-m.addEventListener('touchmove',function(e){if(!on)return;var t=e.touches[0];dx=t.clientX-x0;var dy=t.clientY-y0;if(Math.abs(dy)>Math.abs(dx)+10&&Math.abs(dx)<20){on=false;m.style.transform='';return}if(dx<0&&Math.abs(dx)>Math.abs(dy)){m.style.transform='translateX('+Math.max(dx,-140)+'px)';m.style.opacity=String(1+dx/400)}},{passive:true});
-m.addEventListener('touchend',function(){if(!on)return;on=false;var d=dx;m.style.transform='';m.style.opacity='';if(d<-90){m.__sw=Date.now();askDel()}});
-function askDel(){if(w.__ask)return;w.__ask=1;var bw=el('div');bw.style.cssText='margin:6px 0;padding:10px 12px;border:1.5px solid #c0392b;border-radius:12px;background:#fdecea;color:#7a1c12';var t=el('div','Excluir o conjunto “'+c.nome+'” e tudo que está dentro dele?');t.style.cssText='font-weight:700;font-size:13.5px;margin-bottom:8px';bw.appendChild(t);var r=el('div');r.style.cssText='display:flex;gap:8px';
-var y=el('button','Sim, excluir');y.type='button';y.style.cssText='flex:1;padding:10px;font:inherit;font-weight:700;border:0;border-radius:10px;background:#c0392b;color:#fff';var n=el('button','Cancelar');n.type='button';n.style.cssText='flex:1;padding:10px;font:inherit;font-weight:700;border:1px solid #b9c2d3;border-radius:10px;background:#fff;color:#14233c';
-y.addEventListener('click',function(ev){ev.stopPropagation();var l=[];try{l=JSON.parse(localStorage.getItem('s343conj')||'[]')||[]}catch(x){}try{localStorage.setItem('s343conj',JSON.stringify(l.filter(function(z){return z.id!=c.id})))}catch(x){}window.dispatchEvent(new Event('s343conj'));drawM()});
-n.addEventListener('click',function(ev){ev.stopPropagation();w.__ask=0;bw.remove()});r.appendChild(y);r.appendChild(n);bw.appendChild(r);w.insertBefore(bw,w.children[1]||null)}
-m.addEventListener('click',function(ev){if(m.__sw&&Date.now()-m.__sw<400){ev.stopImmediatePropagation();ev.preventDefault()}},true)})();
+
 var isMac=String(c.nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()=='macaco hidraulico';
 if(MO[key]&&!(c.pecas&&c.pecas.length)){var nn=el('div','Materiais pendentes. Nenhuma peça cadastrada neste conjunto.');nn.className='mut';nn.style.cssText='font-size:12.5px;margin:6px 2px';w.appendChild(nn)}
 else if(MO[key]){var k=cars.filter(function(x){return x.dia==cur&&x.g==g}).length;
