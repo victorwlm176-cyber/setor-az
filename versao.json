@@ -1,7 +1,7 @@
 {
- "code": 377,
- "version": "13.80",
- "notas": "13.80: carros prontos agrupam pelo dia/tipo ATUAL do carro (sequenciamento), não pelo dia congelado do aviso; corrige aviso divergente sem duplicar",
+ "code": 378,
+ "version": "13.81",
+ "notas": "13.81: o aviso de nova versão aparece uma vez por versão; Depois silencia até sair versão mais nova; nunca aparece se já está atualizado",
  "tamanho_mb": 44.7,
- "data": "22/12/2026"
+ "data": "23/12/2026"
 }

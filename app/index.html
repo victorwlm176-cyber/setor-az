@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=377;window.S343_PWA_VER="13.80";</script>
+<script>window.S343_PWA_CODE=378;window.S343_PWA_VER="13.81";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -14348,7 +14348,8 @@ try{localStorage.removeItem('s343updshown')}catch(e){}
 function mine(){try{if(!APK&&window.S343_PWA_CODE)return +window.S343_PWA_CODE||0;return JSON.parse(BR.appInfo()).code||0}catch(e){return window.S343_PWA_CODE||0}}
 function minev(){try{if(!APK&&window.S343_PWA_VER)return window.S343_PWA_VER;return JSON.parse(BR.appInfo()).v||''}catch(e){return ''}}
 function mk(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.style.cssText=c;return e}
-function skipped(code){var sk=null;try{sk=JSON.parse(localStorage.getItem(KD)||'null')}catch(e){}return !!(sk&&sk.c==code&&Date.now()-sk.t<HORA)}
+/* o aviso aparece UMA vez por versao nova: "Depois" silencia essa versao ate sair outra mais nova; tocar em Atualizar silencia por 6 h (o instalador abre por cima). Versao ja instalada nunca mostra. */
+function skipped(code){var sk=null;try{sk=JSON.parse(localStorage.getItem(KD)||'null')}catch(e){}if(!(sk&&sk.c==code))return false;if(sk.m=='tap')return Date.now()-sk.t<6*HORA;return true}
 window.S343updLatest=null;
 /* PWA/site: aplica a versao nova (atualiza o service worker, limpa caches antigos e recarrega uma unica vez; dados ficam no aparelho) */
 var reloading=false;function reloadOnce(){if(reloading)return;reloading=true;try{location.reload()}catch(e){}}
@@ -14361,22 +14362,24 @@ window.S343pwaApply=function(){try{
   setTimeout(function(){cl().then(reloadOnce)},4000)},function(){cl().then(reloadOnce)})}catch(e){reloadOnce()}};
 function cl(){try{if(window.caches&&caches.keys)return caches.keys().then(function(l){return Promise.all(l.map(function(n){return caches.delete(n)}))}).catch(function(){})}catch(e){}return Promise.resolve()}
 window.S343updResult=function(code,ver,notas,manual){try{
- var old=document.getElementById('s343updbar');if(old)old.remove();
+ var old=document.getElementById('s343updbar');
  busy=0;
  if(code<0){window.S343updLatest=null;if(window.S343updCb)window.S343updCb({ok:false});return}
  window.S343updLatest={code:code,ver:ver,notas:notas,novo:code>mine()};
  if(window.S343updCb)window.S343updCb({ok:true,novo:code>mine(),ver:ver,code:code});
- if(!(code>mine()))return;
+ if(!(code>mine())){if(old)old.remove();try{var s0=JSON.parse(localStorage.getItem(KD)||'null');if(s0&&s0.c<=mine())localStorage.removeItem(KD)}catch(e){}return}
+ if(old&&old.getAttribute('data-c')==String(code))return;
+ if(old)old.remove();
  if(manual){try{localStorage.removeItem(KD)}catch(e){}}
  if(skipped(code))return;
- var b=mk('div',null,'position:fixed;left:10px;right:10px;top:10px;z-index:2147483000;background:#1d4ed8;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:inherit');b.id='s343updbar';
+ var b=mk('div',null,'position:fixed;left:10px;right:10px;top:10px;z-index:2147483000;background:#1d4ed8;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font:inherit');b.id='s343updbar';b.setAttribute('data-c',String(code));
  b.appendChild(mk('div','🔄 Nova versão disponível — toque para atualizar','font-weight:800;font-size:16px'));
  b.appendChild(mk('div','Instalada: '+(minev()||('código '+mine()))+' · Nova: '+(ver||code),'font-size:12.5px;margin-top:4px;opacity:.9'));
  if(notas)b.appendChild(mk('div',notas,'font-size:13.5px;margin-top:4px;opacity:.95'));
  b.appendChild(mk('div',APK?'Toque em Atualizar, abra o arquivo baixado e confirme a instalação. Seus dados continuam.':'Toque em Atualizar: o app recarrega com a versão nova. Seus dados continuam.','font-size:12.5px;margin-top:6px;opacity:.9'));
  var r=mk('div',null,'display:flex;gap:8px;margin-top:10px');
- var a=mk('button','Atualizar','flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;color:#1d4ed8;font:inherit;font-weight:800;font-size:16px');a.type='button';a.onclick=function(){if(APK){try{BR.openUpdate()}catch(e){}}else{a.textContent='Atualizando…';window.S343pwaApply()}};
- var d=mk('button','Depois (1 h)','min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.6);border-radius:12px;background:none;color:#fff;font:inherit;font-size:15px');d.type='button';d.onclick=function(){try{localStorage.setItem(KD,JSON.stringify({c:code,t:Date.now()}))}catch(e){}b.remove()};
+ var a=mk('button','Atualizar','flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;color:#1d4ed8;font:inherit;font-weight:800;font-size:16px');a.type='button';a.onclick=function(){try{localStorage.setItem(KD,JSON.stringify({c:code,t:Date.now(),m:'tap'}))}catch(e){}if(APK){try{BR.openUpdate()}catch(e){}}else{a.textContent='Atualizando…';window.S343pwaApply()}};
+ var d=mk('button','Depois','min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.6);border-radius:12px;background:none;color:#fff;font:inherit;font-size:15px');d.type='button';d.onclick=function(){try{localStorage.setItem(KD,JSON.stringify({c:code,t:Date.now(),m:'later'}))}catch(e){}b.remove()};
  r.appendChild(a);r.appendChild(d);b.appendChild(r);document.body.appendChild(b)}catch(e){}};
 /* consulta: APK usa a ponte nativa; PWA busca versao.json do site com cache-bust e no-store */
 function fetchPwa(manual){var base=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'');
@@ -14390,8 +14393,6 @@ setTimeout(function(){chk()},4000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(chk,800)});
 window.addEventListener('focus',function(){setTimeout(chk,800)});window.addEventListener('pageshow',function(){setTimeout(chk,800)});window.addEventListener('online',function(){setTimeout(chk,800)});
 setInterval(chk,300000);
-/* o aviso volta sozinho quando a pausa de 1 h acaba, mesmo sem nova consulta */
-setInterval(function(){var L=window.S343updLatest;if(L&&L.novo&&!document.getElementById('s343updbar')&&!skipped(L.code))window.S343updResult(L.code,L.ver,L.notas)},30000);
 })();
 /* ---------- Aviso permanente: lider/montador sem setor escolhido nao recebe materiais nem carros ---------- */
 (function(){
