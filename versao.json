@@ -1,7 +1,7 @@
 {
- "code": 389,
- "version": "13.92",
- "notas": "13.92: Producao no visual do mockup; ×N do conjunto multiplica principal e pecas juntos; Ver pecas; selo Pronta/Faltam N",
+ "code": 390,
+ "version": "13.93",
+ "notas": "13.93: borda lateral dos cartoes na cor de cada carro",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }
