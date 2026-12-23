@@ -1,7 +1,7 @@
 {
- "code": 387,
- "version": "13.90",
- "notas": "13.90: icone de editar profissional (SVG) no lugar do lapis, em todas as telas",
+ "code": 388,
+ "version": "13.91",
+ "notas": "13.91: icone de falta menor no historico; Faltou material recolhe ao tocar no titulo",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=387;window.S343_PWA_VER="13.90";</script>
+<script>window.S343_PWA_CODE=388;window.S343_PWA_VER="13.91";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -224,7 +224,7 @@ window.S343D={learn:learn,y:yr,k:k,wd:wd,lbl:lbl,iso:iso,sort:sort}})();
 function dot(px){var s=document.createElement('span');s.textContent='!';s.setAttribute('data-wdot','1');s.style.cssText='display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:'+px+'px;height:'+px+'px;border-radius:50%;background:'+BG+';color:#fff;font-weight:900;font-size:'+Math.round(px*.68)+'px;line-height:1;vertical-align:middle;margin-right:6px';return s}
 function fixNode(n){if(n.nodeType!=3||!n.parentNode)return;var v=n.nodeValue,p=n.parentNode;if(p.getAttribute&&p.getAttribute('data-wdot'))return;if(p.tagName=='SCRIPT'||p.tagName=='STYLE'||p.tagName=='TEXTAREA')return;
  var m=RX.exec(v);if(!m)return;var rest=v.slice(m[0].length);
- if(!rest.trim()){var ti=(p.title||'');if(!FALTA.test(ti))return;p.textContent='!';p.style.cssText+=';background:'+BG+';color:#fff;border-radius:50%;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;line-height:1';return}
+ if(!rest.trim()){var ti=(p.title||'');if(!FALTA.test(ti))return;p.textContent='!';p.style.cssText+=';background:'+BG+';color:#fff;border-radius:50%;width:20px;height:20px;min-width:20px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;line-height:1';return}
  var full=(p.textContent||'');if(!FALTA.test(full))return;
  var d=dot(rest.length>40?18:16);if(m[1])p.insertBefore(document.createTextNode(m[1]),n);p.insertBefore(d,n);n.nodeValue=rest}
 function scan(root){try{if(root.nodeType==3){fixNode(root);return}if(root.nodeType!=1)return;var w=document.createTreeWalker(root,4,null),x,l=[];while(x=w.nextNode()){if(x.nodeValue.indexOf('⚠')>=0)l.push(x)}l.forEach(fixNode)}catch(e){}}
@@ -3607,7 +3607,7 @@ Array.prototype.forEach.call(pbox.children,function(c){if(c.classList&&c.classLi
 var cards=pbox.querySelectorAll('.card');
 Array.prototype.forEach.call(cards,function(c){var t=(c.firstChild&&c.firstChild.textContent)||'';
  if(/^✅ Carros prontos/.test(t))c.style.display='none';
- if(/^⚠️ Faltou material/.test(t)&&!(c.parentNode&&c.parentNode.tagName=='DETAILS')){var d=det('⚠️ Faltou material?',false);var sm=d.firstChild;c.firstChild.style.display='none';c.style.cssText+=';margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px';c.parentNode.insertBefore(d,c);d.appendChild(c);var ef=window.__editFalta;if(ef&&!ef.__w){var w=function(){d.open=true;return ef.apply(this,arguments)};w.__w=1;window.__editFalta=w}}});
+ if(/^(⚠️ ?|!)\s*Faltou material/.test(t)&&!(c.parentNode&&c.parentNode.tagName=='DETAILS')){var d=det('⚠️ Faltou material?',false);var sm=d.firstChild;c.firstChild.style.display='none';c.style.cssText+=';margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px';c.parentNode.insertBefore(d,c);d.appendChild(c);var ef=window.__editFalta;if(ef&&!ef.__w){var w=function(){d.open=true;return ef.apply(this,arguments)};w.__w=1;window.__editFalta=w}}});
 var pl=document.getElementById('plist');if(pl&&!pl.closest('details')){var d2=det('📜 Histórico e meus registros',false);pl.parentNode.insertBefore(d2,pl);var inner=document.createElement('div');inner.style.cssText='padding:0 12px 12px';inner.appendChild(pl);d2.appendChild(inner)}
 if(!ST||!ST.isConnected){ST=document.createElement('div');ST.style.cssText='margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(46,160,67,.14);border:1.5px solid rgba(46,160,67,.55)';var b=document.createElement('b');b.style.cssText='display:block;font-size:16px;margin-bottom:4px';ST.appendChild(b);var x=document.createElement('div');x.style.cssText='font-size:13.5px';ST.appendChild(x);pbox.insertBefore(ST,pbox.firstChild)}
 if(!ST.__d){ST.__d=1;var dr=document.createElement('div');dr.style.cssText='display:flex;gap:8px;margin-top:10px';dr.id='s343destrow';ST.appendChild(dr)}
