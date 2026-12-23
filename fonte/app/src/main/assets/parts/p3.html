@@ -23,6 +23,15 @@ function scan(root){try{if(root.nodeType==3){fixNode(root);return}if(root.nodeTy
 function flush(){busy=false;var l=q;q=[];l.forEach(scan)}
 function start(){scan(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type=='characterData')q.push(m.target);else m.addedNodes.forEach(function(n){q.push(n)})});if(!busy){busy=true;requestAnimationFrame(flush)}}).observe(document.body,{childList:true,subtree:true,characterData:true})}
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start)})();
+/* Icone de editar profissional (SVG) no lugar do lapis emoji, em todas as telas (montador, lider e supervisor) */
+(function(){var PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="display:block"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',RX=/✏\uFE0F?/,busy=false,q=[];
+function ic(){var s=document.createElement('span');s.setAttribute('data-pen','1');s.style.cssText='display:inline-flex;vertical-align:middle;color:#475569;margin:0 2px';s.innerHTML=PEN;return s}
+function fixNode(n){if(n.nodeType!=3||!n.parentNode)return;var p=n.parentNode;if(p.tagName=='SCRIPT'||p.tagName=='STYLE'||p.tagName=='TEXTAREA'||p.tagName=='OPTION'||p.tagName=='TITLE')return;var v=n.nodeValue,m=RX.exec(v);if(!m)return;
+ var pre=v.slice(0,m.index),post=v.slice(m.index+m[0].length);if(pre)p.insertBefore(document.createTextNode(pre),n);p.insertBefore(ic(),n);if(post.trim()||post){n.nodeValue=post}else p.removeChild(n)}
+function scan(root){try{if(root.nodeType==3){fixNode(root);return}if(root.nodeType!=1)return;var w=document.createTreeWalker(root,4,null),x,l=[];while(x=w.nextNode()){if(x.nodeValue.indexOf('✏')>=0)l.push(x)}l.forEach(function(z){var g=0;while(z.parentNode&&RX.test(z.nodeValue)&&g++<5)fixNode(z)})}catch(e){}}
+function flush(){busy=false;var l=q;q=[];l.forEach(scan)}
+function start(){scan(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type=='characterData')q.push(m.target);else m.addedNodes.forEach(function(n){q.push(n)})});if(!busy){busy=true;requestAnimationFrame(flush)}}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start)})();
 /* 13.34 — gravação segura: se o localStorage encher, libera só caches de rede descartáveis (s343c:*) e tenta de novo; nunca toca em dados do montador */
 (function(){try{var P=Storage.prototype,orig=P.setItem;
 function isQ(e){return !!e&&(e.name=='QuotaExceededError'||e.name=='NS_ERROR_DOM_QUOTA_REACHED'||e.code==22||e.code==1014||/quota|exceeded/i.test(String(e.message||'')))}

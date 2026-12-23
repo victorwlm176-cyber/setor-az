@@ -1,7 +1,7 @@
 {
- "code": 386,
- "version": "13.89",
- "notas": "13.89: bolinha laranja ! em todas as faltas (montador, lider, supervisor); seta no canto inferior direito dos quadros",
+ "code": 387,
+ "version": "13.90",
+ "notas": "13.90: icone de editar profissional (SVG) no lugar do lapis, em todas as telas",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }
