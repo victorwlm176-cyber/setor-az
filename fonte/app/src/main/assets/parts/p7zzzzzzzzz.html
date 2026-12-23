@@ -17,7 +17,7 @@ function scaleConj(c,f){function sc(o){if(!o||o.qtd==null||o.qtd==='')return;o.q
 function setRep(id,val,quiet){var l=jr(),c=l.filter(function(x){return x&&x.id==id})[0];if(!c||!Q.mine(c))return false;var a=repOf(c),n=Math.max(1,num(val));if(a==n)return true;scaleConj(c,n/a);c.rep=n;c.ts=Date.now();try{localStorage.setItem(CK,JSON.stringify(l))}catch(e){if(window.S343grp)window.S343grp.flash('Não consegui salvar. O valor continua na tela.');return false}
  window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
  if(!quiet&&window.S343grp)window.S343grp.flash('✓ Repetições do conjunto alteradas',function(){setRep(id,a,true)});return true}
-var Q={mine:function(c){return !c.por||nz(c.por)==nz(me())},
+var Q={mine:function(c){if(!c.por)return true;var a=nz(c.por),b=nz(me());if(a==b)return true;if(!a||!b)return false;return (a+' ').indexOf(b+' ')==0||(b+' ').indexOf(a+' ')==0},
  get:function(id,sr){var c=jr().filter(function(x){return x&&x.id==id})[0];if(sr&&sr.rep)return c?num(c.rep):1;var o=c&&target(c,sr);return o?num(o.qtd):1},
  set:function(id,sr,val,quiet){if(sr&&sr.rep)return setRep(id,val,quiet);var l=jr(),c=l.filter(function(x){return x&&x.id==id})[0];if(!c||!Q.mine(c))return false;var o=target(c,sr);if(!o)return false;var old=o.qtd;var n=Math.max(1,num(val));if(String(old==null?'':old)==fmt(n)&&old!==''&&old!=null)return true;o.qtd=fmt(n);c.ts=Date.now();try{localStorage.setItem(CK,JSON.stringify(l))}catch(e){if(window.S343grp)window.S343grp.flash('Não consegui salvar a quantidade. O valor continua na tela.');return false}
   window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
