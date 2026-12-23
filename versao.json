@@ -1,7 +1,7 @@
 {
- "code": 382,
- "version": "13.85",
- "notas": "13.85: marcar carro inclui sozinho os conjuntos aplicaveis, sem perguntas; removido aviso Sem/Completar",
+ "code": 383,
+ "version": "13.86",
+ "notas": "13.86: seletor de carros aplica a cada clique, so Todos e X para fechar",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }
