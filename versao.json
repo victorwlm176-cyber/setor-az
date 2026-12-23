@@ -1,7 +1,7 @@
 {
- "code": 378,
- "version": "13.81",
- "notas": "13.81: o aviso de nova versão aparece uma vez por versão; Depois silencia até sair versão mais nova; nunca aparece se já está atualizado",
+ "code": 379,
+ "version": "13.82",
+ "notas": "13.82: excluir o quadro (conjunto) inteiro por arraste na Produção, com confirmação e Desfazer",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }

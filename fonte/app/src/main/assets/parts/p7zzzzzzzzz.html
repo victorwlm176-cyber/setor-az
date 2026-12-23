@@ -50,7 +50,7 @@ function delCode(id,sr){var l=jr(),c=l.filter(function(x){return x&&x.id==id})[0
  c.ts=Date.now();try{localStorage.setItem(CK,JSON.stringify(l))}catch(e){return false}
  window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
  if(window.S343grp)window.S343grp.flash('✓ Código excluído',function(){var l2=jr(),j=-1;l2.forEach(function(x,ix){if(x&&x.id==id)j=ix});if(j<0)return;var r=JSON.parse(snap);r.ts=Date.now();l2[j]=r;try{localStorage.setItem(CK,JSON.stringify(l2))}catch(e){}window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'))});return true}
-Q.swipe=function(node,c,sr,label){if(!Q.mine(c))return;var x0=0,y0=0,dx=0,on=false,pan=null,sw=0;node.style.transition='transform .15s';
+Q.swipe=function(node,c,sr,label){if(!Q.mine(c))return;node.setAttribute('data-qrow','1');var x0=0,y0=0,dx=0,on=false,pan=null,sw=0;node.style.transition='transform .15s';
  function reset(){node.style.transform='';node.style.opacity=''}
  function down(x,y,e){if(e&&e.target&&e.target.closest&&e.target.closest('[data-qctl]'))return;on=true;x0=x;y0=y;dx=0}
  function mv(x,y){if(!on)return;dx=x-x0;var dy=y-y0;if(Math.abs(dy)>Math.abs(dx)+10&&Math.abs(dx)<20){on=false;reset();return}if(dx<0&&Math.abs(dx)>Math.abs(dy))node.style.transform='translateX('+Math.max(dx,-140)+'px)';}
@@ -59,6 +59,29 @@ Q.swipe=function(node,c,sr,label){if(!Q.mine(c))return;var x0=0,y0=0,dx=0,on=fal
   [y,n].forEach(function(b){['touchstart','mousedown','click'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation()},{passive:true})})});
   y.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();var pn=pan;pan=null;pn.remove();delCode(c.id,sr)});n.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();pan.remove();pan=null});r.appendChild(y);r.appendChild(n);pan.appendChild(r);node.parentNode.insertBefore(pan,node.nextSibling)}
  node.addEventListener('touchstart',function(e){e.stopPropagation();if(e.touches.length==1)down(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:true});
+ node.addEventListener('touchmove',function(e){if(e.touches.length==1)mv(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+ node.addEventListener('touchend',function(){up()});node.addEventListener('touchcancel',function(){on=false;reset()});
+ node.addEventListener('mousedown',function(e){if(e.button===0)down(e.clientX,e.clientY,e)});document.addEventListener('mousemove',function(e){if(on)mv(e.clientX,e.clientY)});document.addEventListener('mouseup',function(){up()});
+ node.addEventListener('click',function(e){if(sw&&Date.now()-sw<500){e.stopPropagation();e.preventDefault()}},true)};
+/* excluir o QUADRO inteiro (conjunto) por arraste, com confirmacao e Desfazer; so conjunto proprio */
+var GNm={esc:'ORE 3 Escolar',tor:'Torino',tit:'Titar',vol:'Volare'};
+function delConj(id){var l=jr(),i=-1;l.forEach(function(x,ix){if(x&&x.id==id)i=ix});if(i<0)return false;var snap=JSON.stringify(l[i]);l.splice(i,1);try{localStorage.setItem(CK,JSON.stringify(l))}catch(e){return false}
+ window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
+ if(window.S343grp)window.S343grp.flash('✓ Quadro excluído',function(){var l2=jr();if(l2.some(function(x){return x&&x.id==id}))return;var r=JSON.parse(snap);r.ts=Date.now();l2.splice(Math.min(i,l2.length),0,r);try{localStorage.setItem(CK,JSON.stringify(l2))}catch(e){}window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'))});return true}
+Q.swipeCard=function(node,c,g){if(!Q.mine(c))return;var x0=0,y0=0,dx=0,on=false,pan=null,sw=0;node.style.transition='transform .15s';
+ function reset(){node.style.transform='';node.style.opacity=''}
+ function blocked(e){var t=e&&e.target&&e.target.closest;return !!(t&&e.target.closest('[data-qctl],[data-qrow],input,textarea,select,summary,a'))}
+ function down(x,y,e){if(blocked(e))return;on=true;x0=x;y0=y;dx=0}
+ function mv(x,y){if(!on)return;dx=x-x0;var dy=y-y0;if(Math.abs(dy)>Math.abs(dx)+10&&Math.abs(dx)<20){on=false;reset();return}if(dx<0&&Math.abs(dx)>Math.abs(dy))node.style.transform='translateX('+Math.max(dx,-140)+'px)'}
+ function up(){if(!on)return;on=false;var d=dx;reset();if(d<-90){sw=Date.now();ask()}}
+ function ask(){if(pan)return;var cc=jr().filter(function(x){return x&&x.id==c.id})[0];if(!cc)return;var outros=(cc.gs||[]).filter(function(k){return k!=g}).map(function(k){return GNm[k]||k});
+  pan=el('div',null,'margin:4px 0;padding:10px 12px;border:1.5px solid #c0392b;border-radius:12px;background:#fdecea;color:#7a1c12;font-weight:400');
+  pan.appendChild(el('div','Excluir o quadro “'+(cc.nome||'')+'” inteiro?','font-weight:800;font-size:15px'));
+  if(outros.length)pan.appendChild(el('div','Ele também some de: '+outros.join(', ')+'.','font-size:13px;margin-top:4px'));
+  var r=el('div',null,'display:flex;gap:8px;margin-top:8px');var y=el('button','Sim, excluir','flex:1;min-height:42px;border:0;border-radius:10px;background:#c0392b;color:#fff;font:inherit;font-weight:800');y.type='button';var n=el('button','Cancelar','flex:1;min-height:42px;border:1px solid #c0392b;border-radius:10px;background:none;color:#7a1c12;font:inherit');n.type='button';
+  [y,n].forEach(function(b){['touchstart','mousedown','click'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation()},{passive:true})})});
+  y.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();var pn=pan;pan=null;pn.remove();delConj(c.id)});n.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();pan.remove();pan=null});r.appendChild(y);r.appendChild(n);pan.appendChild(r);node.parentNode.insertBefore(pan,node.nextSibling)}
+ node.addEventListener('touchstart',function(e){if(e.touches.length==1)down(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:true});
  node.addEventListener('touchmove',function(e){if(e.touches.length==1)mv(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
  node.addEventListener('touchend',function(){up()});node.addEventListener('touchcancel',function(){on=false;reset()});
  node.addEventListener('mousedown',function(e){if(e.button===0)down(e.clientX,e.clientY,e)});document.addEventListener('mousemove',function(e){if(on)mv(e.clientX,e.clientY)});document.addEventListener('mouseup',function(){up()});

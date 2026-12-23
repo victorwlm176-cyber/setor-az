@@ -74,7 +74,7 @@ var h='<tr><th class="l">Código</th><th class="l">Peça</th>'+(anyCar?'<th clas
 rowsD.forEach(function(){h+='<tr><td class="l code"></td><td class="l" style="white-space:normal"></td>'+(anyCar?'<td class="l" style="white-space:normal"></td>':'')+'<td></td><td></td></tr>'});
 tb.innerHTML=h;var rs=tb.querySelectorAll('tr');rowsD.forEach(function(r,i){var tds=rs[i+1].querySelectorAll('td');var x=0;tds[x++].textContent=r.cod;tds[x].textContent=r.nome;if(r.proj&&r.proj.id&&window.S343projView){var pb=document.createElement('button');pb.type='button';pb.textContent='📎';pb.title='Ver projeto da peça';pb.style.cssText='margin-left:8px;padding:2px 8px;font-size:14px;border-radius:99px;border:1px solid var(--line);cursor:pointer';pb.addEventListener('click',function(ev){ev.stopPropagation();window.S343projView(r.proj.id)});tds[x].appendChild(pb)}x++;if(anyCar)tds[x++].textContent=r.car;tds[x++].textContent=String(r.qtd);tds[x].textContent=String(Math.round(qn(r.qtd)*r.n*100)/100).replace('.',',')});
 bx.appendChild(tb);w.appendChild(bx)}
-return w}
+if(window.S343qty&&window.S343qty.swipeCard)window.S343qty.swipeCard(w,c,g);return w}
 function nzs2(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function selGet(k){try{return !!(JSON.parse(localStorage.getItem('s343mdsel')||'{}')||{})[k]}catch(e){return false}}
 function selTog(k){var o={};try{o=JSON.parse(localStorage.getItem('s343mdsel')||'{}')||{}}catch(e){}if(o[k])delete o[k];else o[k]=1;try{localStorage.setItem('s343mdsel',JSON.stringify(o))}catch(e){}window.dispatchEvent(new Event('s343mdsel'));drawM()}
