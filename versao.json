@@ -1,7 +1,7 @@
 {
- "code": 385,
- "version": "13.88",
- "notas": "13.88: selo de pronto mostra ! em laranja quando a selecao de carros esta incompleta",
+ "code": 386,
+ "version": "13.89",
+ "notas": "13.89: bolinha laranja ! em todas as faltas (montador, lider, supervisor); seta no canto inferior direito dos quadros",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }

@@ -11,6 +11,18 @@ function lbl(d){var m=/^(\d{1,2})\/(\d{1,2})/.exec(String(d||''));if(!m)return S
 function iso(d){var m=/^(\d{1,2})\/(\d{1,2})/.exec(String(d||''));if(!m)return '';return yr(d)+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)}
 function sort(a){return (a||[]).slice().sort(function(x,y){return k(x)-k(y)})}
 window.S343D={learn:learn,y:yr,k:k,wd:wd,lbl:lbl,iso:iso,sort:sort}})();
+/* Sinal unico de FALTA: bolinha laranja com "!" no lugar de ⚠ nas mensagens/selos de falta (montador, lider e supervisor) */
+(function(){var RX=/^(\s*)⚠\uFE0F?\s*/,FALTA=/falt|pend[eê]ncia/i,BG='#d97706',busy=false,q=[];
+function dot(px){var s=document.createElement('span');s.textContent='!';s.setAttribute('data-wdot','1');s.style.cssText='display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:'+px+'px;height:'+px+'px;border-radius:50%;background:'+BG+';color:#fff;font-weight:900;font-size:'+Math.round(px*.68)+'px;line-height:1;vertical-align:middle;margin-right:6px';return s}
+function fixNode(n){if(n.nodeType!=3||!n.parentNode)return;var v=n.nodeValue,p=n.parentNode;if(p.getAttribute&&p.getAttribute('data-wdot'))return;if(p.tagName=='SCRIPT'||p.tagName=='STYLE'||p.tagName=='TEXTAREA')return;
+ var m=RX.exec(v);if(!m)return;var rest=v.slice(m[0].length);
+ if(!rest.trim()){var ti=(p.title||'');if(!FALTA.test(ti))return;p.textContent='!';p.style.cssText+=';background:'+BG+';color:#fff;border-radius:50%;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;line-height:1';return}
+ var full=(p.textContent||'');if(!FALTA.test(full))return;
+ var d=dot(rest.length>40?18:16);if(m[1])p.insertBefore(document.createTextNode(m[1]),n);p.insertBefore(d,n);n.nodeValue=rest}
+function scan(root){try{if(root.nodeType==3){fixNode(root);return}if(root.nodeType!=1)return;var w=document.createTreeWalker(root,4,null),x,l=[];while(x=w.nextNode()){if(x.nodeValue.indexOf('⚠')>=0)l.push(x)}l.forEach(fixNode)}catch(e){}}
+function flush(){busy=false;var l=q;q=[];l.forEach(scan)}
+function start(){scan(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type=='characterData')q.push(m.target);else m.addedNodes.forEach(function(n){q.push(n)})});if(!busy){busy=true;requestAnimationFrame(flush)}}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start)})();
 /* 13.34 — gravação segura: se o localStorage encher, libera só caches de rede descartáveis (s343c:*) e tenta de novo; nunca toca em dados do montador */
 (function(){try{var P=Storage.prototype,orig=P.setItem;
 function isQ(e){return !!e&&(e.name=='QuotaExceededError'||e.name=='NS_ERROR_DOM_QUOTA_REACHED'||e.code==22||e.code==1014||/quota|exceeded/i.test(String(e.message||'')))}
