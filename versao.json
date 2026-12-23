@@ -1,7 +1,7 @@
 {
- "code": 380,
- "version": "13.83",
- "notas": "13.83: arraste para excluir só no quadro inteiro; removido das linhas pequenas de código e peça",
+ "code": 381,
+ "version": "13.84",
+ "notas": "13.84: marcar carro avisa e inclui conjuntos aplicaveis; cartao Faltam nomeia o conjunto e completa o mesmo aviso",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }
