@@ -1,7 +1,7 @@
 {
- "code": 379,
- "version": "13.82",
- "notas": "13.82: excluir o quadro (conjunto) inteiro por arraste na Produção, com confirmação e Desfazer",
+ "code": 380,
+ "version": "13.83",
+ "notas": "13.83: arraste para excluir só no quadro inteiro; removido das linhas pequenas de código e peça",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }
