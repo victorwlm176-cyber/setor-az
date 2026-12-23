@@ -1,7 +1,7 @@
 {
- "code": 381,
- "version": "13.84",
- "notas": "13.84: marcar carro avisa e inclui conjuntos aplicaveis; cartao Faltam nomeia o conjunto e completa o mesmo aviso",
+ "code": 382,
+ "version": "13.85",
+ "notas": "13.85: marcar carro inclui sozinho os conjuntos aplicaveis, sem perguntas; removido aviso Sem/Completar",
  "tamanho_mb": 44.7,
  "data": "23/12/2026"
 }

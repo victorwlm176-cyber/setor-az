@@ -192,13 +192,6 @@ function go(){if(feito[v])delete feito[v];else feito[v]=1;salva();drawM();window
 if(feito[v]){go();return}
 if(window.S343syncReady&&!window.S343syncReady()){if(window.S343grp)window.S343grp.flash('Conjuntos ainda sincronizando — aguarde um instante e marque de novo');return}
 var car=cars.filter(function(x){return x.vv==v})[0],fl=car&&window.S343falta?window.S343falta(car):[];if(!fl.length){go();return}
-var nomes=fl.map(function(z){return z.n}),ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px';
-var bx=document.createElement('div');bx.style.cssText='width:100%;max-width:380px;background:var(--card,#fff);color:var(--ink,#14233c);border-radius:18px;padding:16px';
-function tx(s,css){var e=document.createElement('div');e.textContent=s;e.style.cssText=css;bx.appendChild(e)}
-tx(v+' · conjuntos que se aplicam e não estão marcados como prontos:','font-weight:800;font-size:15px');tx(nomes.join(', '),'margin:8px 0 12px;font-size:15px');
-function bt(s,bg,fg,fn){var b=document.createElement('button');b.type='button';b.textContent=s;b.style.cssText='display:block;width:100%;min-height:46px;margin-top:8px;border-radius:12px;font:inherit;font-weight:800;border:1.5px solid #2563eb;background:'+bg+';color:'+fg;b.addEventListener('click',function(e){e.stopPropagation();ov.remove();fn()});bx.appendChild(b)}
-bt('Incluir todos e marcar','#2563eb','#fff',function(){window.S343incluir(car,fl.map(function(z){return z.key}));go()});
-bt('Enviar sem '+nomes.join(', ')+'?','#fff','#c0392b',function(){go()});bt('Cancelar','#fff','#14233c',function(){});
-ov.appendChild(bx);document.body.appendChild(ov)});
+window.S343incluir(car,fl.map(function(z){return z.key}));go()});
 window.addEventListener('s343feitoext',function(){try{feito=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}drawM()});
 drawM();
