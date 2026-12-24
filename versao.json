@@ -1,7 +1,7 @@
 {
- "code": 394,
- "version": "13.97",
- "notas": "Selo Pronta/Faltam, caixinhas, carros prontos e avisos agora sempre com a mesma informação.",
+ "code": 395,
+ "version": "13.98",
+ "notas": "O aviso Faltam só aparece depois que você começa a marcar os carros do material.",
  "tamanho_mb": 44.7,
  "data": "24/12/2026"
 }
