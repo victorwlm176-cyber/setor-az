@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=397;window.S343_PWA_VER="14.00";</script>
+<script>window.S343_PWA_CODE=398;window.S343_PWA_VER="14.01";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -15235,14 +15235,16 @@ function excMap(){try{return JSON.parse(localStorage.getItem('s343mdexc')||'{}')
 function isSel(dk,g,i,vv){var v=selMap()[dk+'|'+g+'|'+i.key];if(Array.isArray(v))return vv?v.indexOf(vv)>=0:v.length>0;return !!v}
 window.S343matOn=function(c,nome,cod){if(isPastDay(c.dia)){var r=coll.producao.filter(function(x){return !x.rem&&x.info==c.vv&&x.por==who().n})[0];return !!r&&window.S343hasMat(r,nome)}return isSel(c.dia,c.g,{key:nm(nome)+'|'+nm(cod)},c.vv)};
 window.S343past=function(d){return isPastDay(d)};
-/* "Faltam" so aparece depois que o montador comecou: fica lembrado mesmo que ele volte a zero */
-function iniMap(){try{return JSON.parse(localStorage.getItem('s343mdini')||'{}')||{}}catch(e){return{}}}
+/* "Faltam" so aparece depois que o montador comecou: se ele voltar a zero, fica so enquanto o aplicativo esta aberto na tela (nunca gravado) */
+var INI={};try{localStorage.removeItem('s343mdini')}catch(e){}
+function iniMap(){return INI}
+document.addEventListener('visibilitychange',function(){if(document.hidden)INI={};else try{window.dispatchEvent(new Event('s343cars'))}catch(e){}});
 window.S343ini=function(dk,g,nome,cod){var f=feitoMap(),L=cars.filter(function(c){return c.dia==dk&&c.g==g});if(isPastDay(dk))return L.some(function(c){return coll.producao.some(function(x){return !x.rem&&x.info==c.vv&&x.por==who().n})});if(L.some(function(c){return f[c.vv]}))return true;var m=iniMap(),pre=dk+'|'+g+'|';if(nome!=null)return !!m[pre+nm(nome)+'|'+nm(cod)];return Object.keys(m).some(function(k){return k.indexOf(pre)==0})};
 /* conserta selecoes antigas: nome/codigo do conjunto mudou, marca geral vira lista de carros, carro enviado que ficou fora da lista */
 window.S343selNorm=function(){try{var o=selMap(),ex=excMap(),ch=false,K={},CJ=[];try{K=JSON.parse(localStorage.getItem('s343mdk')||'{}')||{}}catch(e){}try{CJ=JSON.parse(localStorage.getItem('s343conj')||'[]')||[]}catch(e){}
-var im=iniMap(),ic=false;var now={},kc=false;CJ.forEach(function(c){if(c&&c.id&&c.nome)now[c.id]=nm(c.nome)+'|'+nm(c.cod)});var use={};Object.keys(now).forEach(function(d){use[now[d]]=1});
-Object.keys(now).forEach(function(d){var a=K[d],b=now[d];if(a===b)return;kc=true;if(a)Object.keys(o).forEach(function(k){var q=k.split('|'),pre=q[0]+'|'+q[1]+'|';if(k!=pre+a)return;if(o[pre+b]===undefined){o[pre+b]=o[k];if(ex[k])ex[pre+b]=ex[k];ch=true}if(!use[a]){delete o[k];delete ex[k];ch=true}});if(a)Object.keys(im).forEach(function(k){var q=k.split('|'),pre=q[0]+'|'+q[1]+'|';if(k==pre+a&&!im[pre+b]){im[pre+b]=1;ic=true}});K[d]=b});
-Object.keys(o).forEach(function(k){var v=o[k];if((Array.isArray(v)?v.length:v)&&!im[k]){im[k]=1;ic=true}});if(ic)localStorage.setItem('s343mdini',JSON.stringify(im));
+var im=iniMap();var now={},kc=false;CJ.forEach(function(c){if(c&&c.id&&c.nome)now[c.id]=nm(c.nome)+'|'+nm(c.cod)});var use={};Object.keys(now).forEach(function(d){use[now[d]]=1});
+Object.keys(now).forEach(function(d){var a=K[d],b=now[d];if(a===b)return;kc=true;if(a)Object.keys(o).forEach(function(k){var q=k.split('|'),pre=q[0]+'|'+q[1]+'|';if(k!=pre+a)return;if(o[pre+b]===undefined){o[pre+b]=o[k];if(ex[k])ex[pre+b]=ex[k];ch=true}if(!use[a]){delete o[k];delete ex[k];ch=true}});if(a)Object.keys(im).forEach(function(k){var q=k.split('|'),pre=q[0]+'|'+q[1]+'|';if(k==pre+a&&!im[pre+b]){im[pre+b]=1}});K[d]=b});
+Object.keys(o).forEach(function(k){var v=o[k];if((Array.isArray(v)?v.length:v)&&!im[k]){im[k]=1}});
 if(kc)localStorage.setItem('s343mdk',JSON.stringify(K));
 var f=feitoMap(),IC={};Object.keys(o).forEach(function(k){var q=k.split('|'),dk=q[0],g=q[1],key=q.slice(2).join('|'),v=o[k];if(!v||isPastDay(dk))return;var IL=IC[g]||(IC[g]=itemsFor(g)),its=IL.filter(function(i){return i.key==key});if(!its.length)return;var L=cars.filter(function(c){return c.dia==dk&&c.g==g&&its.some(function(i){return appliesTo(i,c,IL)})});if(!L.length)return;
 if(!Array.isArray(v)){o[k]=L.map(function(c){return c.vv});delete ex[k];ch=true;return}
