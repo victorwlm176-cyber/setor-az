@@ -1,7 +1,7 @@
 {
- "code": 396,
- "version": "13.99",
- "notas": "Removida a linha de carros prontos no topo dos grupos da Produção.",
+ "code": 397,
+ "version": "14.00",
+ "notas": "Removidas as datas acima dos materiais na Produção.",
  "tamanho_mb": 44.7,
  "data": "24/12/2026"
 }
