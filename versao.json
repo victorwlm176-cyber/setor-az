@@ -1,7 +1,7 @@
 {
- "code": 395,
- "version": "13.98",
- "notas": "O aviso Faltam só aparece depois que você começa a marcar os carros do material.",
+ "code": 396,
+ "version": "13.99",
+ "notas": "Removida a linha de carros prontos no topo dos grupos da Produção.",
  "tamanho_mb": 44.7,
  "data": "24/12/2026"
 }
