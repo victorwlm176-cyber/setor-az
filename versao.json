@@ -1,7 +1,7 @@
 {
- "code": 393,
- "version": "13.96",
- "notas": "13.96: carro so conta como pronto com todos os materiais, em todas as telas; historico novo tambem para lider e supervisor",
+ "code": 394,
+ "version": "13.97",
+ "notas": "Selo Pronta/Faltam, caixinhas, carros prontos e avisos agora sempre com a mesma informação.",
  "tamanho_mb": 44.7,
- "data": "23/12/2026"
+ "data": "24/12/2026"
 }
