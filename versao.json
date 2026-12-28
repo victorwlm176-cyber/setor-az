@@ -1,7 +1,7 @@
 {
- "code": 400,
- "version": "14.03",
- "notas": "O aplicativo aprende e guarda quais materiais cada cliente leva e avisa quando faltar. Seletor de carros mais simples.",
+ "code": 401,
+ "version": "14.04",
+ "notas": "Cada material é independente: marque os carros e toque em Aplicar. Fica salvo para os próximos dias.",
  "tamanho_mb": 44.7,
  "data": "28/12/2026"
 }
