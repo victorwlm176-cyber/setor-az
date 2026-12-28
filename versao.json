@@ -1,7 +1,7 @@
 {
- "code": 401,
- "version": "14.04",
- "notas": "Cada material é independente: marque os carros e toque em Aplicar. Fica salvo para os próximos dias.",
+ "code": 402,
+ "version": "14.05",
+ "notas": "Carros que não levam o material ficam apagados no seletor. Marque os certos e toque em Aplicar.",
  "tamanho_mb": 44.7,
  "data": "28/12/2026"
 }

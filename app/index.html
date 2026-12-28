@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=401;window.S343_PWA_VER="14.04";</script>
+<script>window.S343_PWA_CODE=402;window.S343_PWA_VER="14.05";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -457,13 +457,15 @@ var bx=el('div');w.__pk=bx;bx.style.cssText='position:relative;margin:6px 0;padd
 var t=el('div','Em qual carro aplicar “'+it.nome+'”?');t.style.cssText='font-weight:700;font-size:13.5px;margin-bottom:6px;padding-right:40px';bx.appendChild(t);
 var xb=el('button','✕');xb.type='button';xb.setAttribute('aria-label','Fechar');xb.style.cssText='position:absolute;top:6px;right:8px;width:36px;height:36px;border:0;background:none;font-size:22px;line-height:1;color:#14233c;cursor:pointer';xb.addEventListener('click',function(e){e.stopPropagation();bx.remove();w.__pk=null;PKO=null;PKD=null;drawM()});bx.appendChild(xb);
 function nome(x){return x.vv+' · '+(x.cli||'')+(x.ov?' · OV '+x.ov:'')}
-var CB=[];function ras(){PKD={k:it.pko,l:cur0.slice()}}
+var CB=[],LV=ALL.map(function(x){return AP.vai(it.k,c,g,x)!==false||(Array.isArray(s0)&&s0.indexOf(x.vv)>=0)}),LQ=LV.some(Boolean);/* carro que nao leva este material fica apagado; marcar acende de novo */
+function cor(){CB.forEach(function(b,i){b.parentNode.style.opacity=LV[i]||b.checked?'':'.4'})}
+function ras(){cor();PKD={k:it.pko,l:cur0.slice()}}
 ALL.forEach(function(x){var r=el('label');r.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 2px;font-size:14px';var cb=document.createElement('input');cb.type='checkbox';cb.checked=cur0.indexOf(x.vv)>=0;cb.style.cssText='width:20px;height:20px;flex:0 0 auto';cb.addEventListener('change',function(){var i=cur0.indexOf(x.vv);if(cb.checked&&i<0)cur0.push(x.vv);if(!cb.checked&&i>=0)cur0.splice(i,1);ras()});CB.push(cb);r.appendChild(cb);r.appendChild(el('span',nome(x)));bx.appendChild(r)});
 function bt(tx,css,fn){var b=el('button',tx);b.type='button';b.style.cssText='padding:8px 18px;font:inherit;font-size:14px;font-weight:700;border-radius:10px;cursor:pointer;'+css;b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();fn()});return b}
 var br=el('div');br.style.cssText='display:flex;justify-content:space-between;gap:10px;margin-top:8px';
-br.appendChild(bt('Todos','border:1px solid #b9c2d3;background:#fff;color:#14233c',function(){var a=CB.every(function(b){return b.checked});cur0=a?[]:ALL.map(function(x){return x.vv});CB.forEach(function(b){b.checked=!a});ras()}));
+br.appendChild(bt('Todos','border:1px solid #b9c2d3;background:#fff;color:#14233c',function(){var T=function(b,i){return !LQ||LV[i]},a=CB.filter(T).every(function(b){return b.checked});cur0=a?[]:ALL.filter(T).map(function(x){return x.vv});CB.forEach(function(b,i){b.checked=!a&&T(b,i)});ras()}));
 br.appendChild(bt('Aplicar','border:1px solid #2563eb;background:#2563eb;color:#fff',function(){apl(cur0.filter(function(v){return ALL.some(function(x){return x.vv==v})}))}));bx.appendChild(br);
-w.insertBefore(bx,w.children[1]||null)})}
+cor();w.insertBefore(bx,w.children[1]||null)})}
 function nzs2(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function selCircle(g,x,w){var L=apCars(x,g,'mat'),n=L.filter(function(z){return matOn(z,x,'mat')}).length,on=n>0,pt=on&&n<L.length,k=cur+'|'+g+'|'+nzs2(x.nome)+'|'+nzs2(x.cod),tg=el('span',on?(pt?'!':'✓'):'');tg.title='Marcar como pronto';tg.setAttribute('role','button');tg.style.cssText='flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;border-radius:50%;cursor:pointer;border:2px solid '+(on?(pt?'#d97706':'#16a34a'):'#94a3b8')+';'+(on?'color:#fff;background:'+(pt?'#d97706':'#16a34a'):'background:transparent');pickTg(w,tg,{k:'mat',o:x,nome:x.nome,sk:k,pko:'mat|'+k},g,L);if(PKO=='mat|'+k)setTimeout(function(){if(PKO=='mat|'+k&&!w.__pk&&w.isConnected)tg.click()},0);return tg}
 function projChip(proj,setFn){var has=!!(proj&&proj.id&&window.S343projView);var c=el('span',has?'📎 Projeto':'＋📎');c.title=has?'Abrir projeto':'Anexar projeto';c.setAttribute('role','button');c.style.cssText='flex:0 0 auto;padding:3px 9px;font-size:13px;font-weight:700;border-radius:99px;border:1px solid var(--line);cursor:pointer;white-space:nowrap';c.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();if(has)window.S343projView(proj.id);else if(window.S343pick)window.S343pick(function(x){setFn({id:x.id,nome:x.nome||'Projeto'})})});return c}
