@@ -181,7 +181,7 @@ var b=F.base||{};var pecas=P.map(function(p){var o=p._o||{};return{nome:String(p
 function q1(ex){return cl((ex||[]).filter(function(e){return tr(e.cod)})).map(function(e){e.qtd=String(e.qtd||'').trim()||'1';return e})}
 function pq1(pc){var r=cl(pc||{});Object.keys(r).forEach(function(k){var q=r[k]||{};if(tr(q.cod)&&!String(q.qtd||'').trim())q.qtd='1';if(q.ex)q.ex=q1(q.ex)});return r}
 var cod0=String(F.cod||'').trim();var o={id:i>=0?all[i].id:F.id,nome:nome,cod:cod0,qtd:String(F.qtd||'').trim()||(cod0?'1':''),tipo:'un',cli:F.sel.length?'':String(b.cli||'').trim(),sel:(F.sel||[]).slice(),ex:q1(F.ex),lados:!!F.lados,same:F.same!==false,pc:pq1(F.pc),por:by,gs:F.gs.slice(),pecas:pecas,proj:(F.projs&&F.projs[0])||null,projs:(F.projs||[]).slice(0,4),grupo:i>=0?(all[i].grupo||null):null,ts:Date.now()};
-if(i>=0)all[i]=o;else all.push(o);if(!jw(CK,all)){err.textContent=failMsg();directSend(o,err);return null}
+if(i>=0)window.S343ap.keep(o,all[i]);if(i>=0)all[i]=o;else all.push(o);if(!jw(CK,all)){err.textContent=failMsg();directSend(o,err);return null}
 if(!F.edit&&i<0&&!F.noProd&&window.S343prodAdd)o.gs.forEach(function(g){window.S343prodAdd.add(g,o.id)});
 window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'));
 if(!quiet){var nm=nome;F=null;clearDraft();flash('Conjunto “'+nm+'” salvo.');paintHome();verifySaved(o)}return o}}
@@ -190,7 +190,7 @@ function sigP(c){return JSON.stringify((c.pecas||[]).map(function(p){return[tr(p
 function directSend(o,err){var sp=window.S343getSetor&&window.S343getSetor(),num=sp&&sp.num?String(sp.num).trim():'';if(!num||!window.S343net){err.textContent+=' (Sem setor ou sem conexão para enviar direto ao servidor.)';return}
  if(navigator.onLine===false){err.textContent+=' Também estou sem internet para enviar direto ao servidor.';return}
  err.textContent+=' Enviando direto ao servidor…';
- window.S343net('POST','/rest/v1/rpc/conj_salvar',JSON.stringify({p_setor:num,p_cid:String(o.id),p_por:String(o.por||user()).slice(0,80),p_nome:String(o.nome).slice(0,200),p_dados:{gs:o.gs||[],pecas:o.pecas||[],cod:o.cod||'',qtd:o.qtd||'',tipo:o.tipo||'un',cli:o.cli||'',sel:o.sel||[],proj:o.proj||null,projs:o.projs||[],ex:o.ex||[],lados:!!o.lados,same:o.same!==false,pc:o.pc||{},grupo:o.grupo||null},p_ts:o.ts||0})).then(function(r){
+ window.S343net('POST','/rest/v1/rpc/conj_salvar',JSON.stringify({p_setor:num,p_cid:String(o.id),p_por:String(o.por||user()).slice(0,80),p_nome:String(o.nome).slice(0,200),p_dados:{gs:o.gs||[],pecas:o.pecas||[],cod:o.cod||'',qtd:o.qtd||'',tipo:o.tipo||'un',cli:o.cli||'',sel:o.sel||[],proj:o.proj||null,projs:o.projs||[],ex:o.ex||[],lados:!!o.lados,same:o.same!==false,pc:o.pc||{},grupo:o.grupo||null,ap:o.ap,dex:o.dex},p_ts:o.ts||0})).then(function(r){
   if(r&&r.s>=200&&r.s<300)err.textContent='✓ O servidor confirmou e guardou o conjunto “'+o.nome+'”. Neste aparelho ele só aparece quando houver espaço (libere memória do celular). Seus dados continuam abertos aqui.';
   else err.textContent=failMsg()+' Também não consegui enviar ao servidor'+(r&&r.s?' (resposta '+r.s+')':' (sem resposta)')+'.'},function(){err.textContent=failMsg()+' Também não consegui enviar ao servidor (sem conexão).'})}
 function verifySaved(o){var want=sigP(o),loc=jr(CK,[]).filter(function(x){return x.id==o.id})[0];
