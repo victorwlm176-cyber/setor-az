@@ -1,6 +1,8 @@
-/* APLICABILIDADE material x carro: regra unica do aplicativo inteiro. Vem so de registro explicito, nunca de deducao:
-   dex {vv:0|1}  excecao deste carro (VV) · ap {tipo:[cliente | cliente|OV]}  "sempre so nestes" · sel/cli  clientes do cadastro · nada = todos do tipo.
-   Material solto guarda os mesmos campos em s343aplmat. */
+/* QUEM LEVA O QUE: regra unica do aplicativo inteiro, por material x cliente do carro.
+   1 dex {vv:0|1} excecao deste carro · 2 nl {tipo:[cliente]} "nao leva" · 3 ap/sel/cli clientes do cadastro
+   4 aprendido: o que ja foi marcado ou enviado pronto para aquele cliente (avisos do servidor + marcacoes do dia)
+   Cliente ja feito em dia anterior sem este material = sem registro (nao cobra, mas pode marcar). Cliente novo = cobra tudo ate ser ensinado.
+   Material solto guarda dex/nl em s343aplmat. */
 (function(){
 function nm(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 var CR=null,CL=[],MR=null,MM={};
@@ -14,27 +16,39 @@ function mtL(L,c){var k=nm(c.cli),ov=String(c.ov||'');if(L.indexOf(k)>=0||(ov&&L
 function filt(e,g){return !!(rule(e,g)||nm(e.cli))}
 function byRule(e,g,c){var r=rule(e,g);return r?mtL(r,c):nm(c.cli).indexOf(nm(e.cli))>=0}
 function twin(o,g,c){return conjs().some(function(z){return z.id!=o.id&&(z.gs||[]).indexOf(g)>=0&&nm(z.nome)==nm(o.nome)&&filt(z,g)&&byRule(z,g,c)===true&&!(z.dex&&z.dex[c.vv]===0)})}
-/* true = vai · false = nao vai · undefined = carro desconhecido (sem OV) */
-function vai(kind,o,g,c){if(!o||!c)return true;var e=ent(kind,o,g),d=e.dex&&e.dex[c.vv];if(d===0)return false;if(d===1)return true;if(filt(e,g))return byRule(e,g,c);return !(kind=='conj'&&twin(o,g,c))}
+var RG=null,RS='';
+/* registro aprendido: E material->clientes · M marcacoes de hoje em diante · K cliente->primeiro dia feito */
+function reg(){var s=raw('s343mdsel')+'#'+raw('s343reg');if(RG&&RS===s)return RG;RS=s;var r=RG={E:{},M:{},K:{}};setTimeout(function(){if(RG===r)RG=null},0);
+function dkN(d){try{return window.S343D.k(d)}catch(e){return 0}}
+function pr(g,cli,dia,ms){cli=nm(cli);if(!cli||!ms.length)return;var k=g+'|'+cli,d=dkN(dia);if(r.K[k]===undefined||d<r.K[k])r.K[k]=d;ms.forEach(function(m){var q=g+'|'+nm(m);(r.E[q]=r.E[q]||{})[cli]=1})}
+try{(JSON.parse(raw('s343reg')||'{}').r||[]).forEach(function(a){pr(a[0],a[1],a[2],a[3])})}catch(e){}
+try{window.S343coll().producao.forEach(function(x){if(x.rem)return;var o=window.S343lite(x),e=window.S343eff?window.S343eff(x):x;if(o.vv.length!=1)return;pr(e.g,o.cli||(carOf(o.vv[0])||{}).cli,e.dia,o.m)})}catch(e){}
+try{var B={};(window.S343cars?window.S343cars():[]).forEach(function(c){B[c.vv]=c});var o=JSON.parse(raw('s343mdsel')||'{}')||{};Object.keys(o).forEach(function(k){if(!Array.isArray(o[k]))return;var q=k.split('|');if(window.S343past&&window.S343past(q[0]))return;var z=q[1]+'|'+q.slice(2).join('|');o[k].forEach(function(v){var c=B[v];if(c&&nm(c.cli))(r.M[z]=r.M[z]||{})[nm(c.cli)]=1})})}catch(e){}
+return r}
+function est(kind,o,g,c){if(!o||!c)return'leva';var e=ent(kind,o,g),d=e.dex&&e.dex[c.vv],k=nm(c.cli);if(d===0)return'nao';if(d===1)return'leva';if(e.nl&&e.nl[g]&&e.nl[g].indexOf(k)>=0)return'nao';
+if(filt(e,g)){var b=byRule(e,g,c);return b===undefined?'?':b?'leva':'fora'}
+if(kind=='conj'&&twin(o,g,c))return'fora';if(!k)return'leva';
+var r=reg(),E=r.E[g+'|'+nm(o.nome)]||{},M=r.M[g+'|'+(kind=='conj'?'cid:'+o.id:nm(o.nome)+'|'+nm(o.cod))]||{};if(E[k]||M[k])return'leva';if(!Object.keys(E).length&&!Object.keys(M).length)return'leva';
+var K=r.K[g+'|'+k],dc=0;try{dc=window.S343D.k(c.dia||(window.S343todayDia&&window.S343todayDia()))}catch(x){}return K!==undefined&&K<dc?'novo':'leva'}
+/* true = leva · false = nao leva ou sem registro · undefined = carro desconhecido (sem OV) */
+function vai(kind,o,g,c){var s=est(kind,o,g,c);return s=='?'?undefined:s=='leva'}
 function carOf(vv){var l=window.S343cars?window.S343cars():[];for(var i=0;i<l.length;i++)if(l[i].vv==vv)return l[i];return null}
 function lab(k){var a=String(k).split('|'),n='';(window.S343cars?window.S343cars():[]).some(function(x){if(nm(x.cli)==a[0]){n=x.cli;return true}});return(n||a[0])+(a[1]?' · OV '+a[1]:'')}
-function why(kind,o,g,c){var e=ent(kind,o,g);if(e.dex&&e.dex[c.vv]===0)return'não vai neste carro';var r=rule(e,g);if(r)return'só '+lab(r[0])+(r.length>1?' +'+(r.length-1):'');if(nm(e.cli))return'só '+e.cli;return'tem cadastro próprio'}
 function mut(kind,o,g,fn){var ok=false,old=null;
  if(kind=='mat'){var M=JSON.parse(JSON.stringify(mats())),k=mk(g,o),e=M[k]||{};old=JSON.stringify(e);fn(e);M[k]=e;try{localStorage.setItem('s343aplmat',JSON.stringify(M));ok=true}catch(x){}}
- else{var L=[];try{L=JSON.parse(raw('s343conj')||'[]')||[]}catch(x){}L.forEach(function(c){if(!c||c.id!=o.id)return;old=JSON.stringify({ap:c.ap,dex:c.dex});var b=c.ts||0;fn(c);c.ts=Math.max(Date.now(),b+1);force(c,b);ok=true});if(ok)try{localStorage.setItem('s343conj',JSON.stringify(L))}catch(x){ok=false}}
+ else{var L=[];try{L=JSON.parse(raw('s343conj')||'[]')||[]}catch(x){}L.forEach(function(c){if(!c||c.id!=o.id)return;old=JSON.stringify({ap:c.ap,dex:c.dex,nl:c.nl});var b=c.ts||0;fn(c);c.ts=Math.max(Date.now(),b+1);force(c,b);ok=true});if(ok)try{localStorage.setItem('s343conj',JSON.stringify(L))}catch(x){ok=false}}
  if(ok){window.dispatchEvent(new Event('s343conj'));window.dispatchEvent(new Event('s343mat'))}return ok?old:null}
 /* registro de outra pessoa do setor: envia so a aplicabilidade, por cima da versao mais nova do servidor */
 function force(c,base){try{var F=JSON.parse(raw('s343apforce')||'{}')||{};F[c.id]={ts:c.ts,base:F[c.id]?F[c.id].base:base};localStorage.setItem('s343apforce',JSON.stringify(F))}catch(e){}}
-function restore(kind,o,g,old){return mut(kind,o,g,function(e){var p=JSON.parse(old||'{}');['ap','dex'].forEach(function(k){if(p[k])e[k]=p[k];else delete e[k]})})}
+function restore(kind,o,g,old){return mut(kind,o,g,function(e){var p=JSON.parse(old||'{}');['ap','dex','nl'].forEach(function(k){if(p[k])e[k]=p[k];else delete e[k]})})}
 function setDex(e,m){e.dex=e.dex||{};Object.keys(m).forEach(function(v){delete e.dex[v];if(m[v]!==null)e.dex[v]=m[v]});var ks=Object.keys(e.dex);if(ks.length>1500)ks.slice(0,ks.length-1500).forEach(function(v){delete e.dex[v]});if(!ks.length)delete e.dex}
-function soHoje(kind,o,g,out){return mut(kind,o,g,function(e){var m={};out.forEach(function(v){m[v]=0});setDex(e,m)})}
-/* chaves permanentes possiveis: so quando os marcados cobrem o cliente (ou a OV) inteiro no dia */
-function chaves(day,on,porOV){var G={},K=[],bad=false;day.forEach(function(x){var c=nm(x.cli),k=porOV?c+'|'+String(x.ov||''):c;if(!c||(porOV&&!x.ov)){if(on.indexOf(x.vv)>=0)bad=true;return}(G[k]=G[k]||[]).push(on.indexOf(x.vv)>=0)});Object.keys(G).forEach(function(k){var n=G[k].filter(Boolean).length;if(!n)return;if(n<G[k].length)bad=true;K.push(k)});return bad?[]:K}
-function sempre(kind,o,g,keys,day){return mut(kind,o,g,function(e){var pres={};day.forEach(function(x){pres[nm(x.cli)]=1});var old=(rule(e,g)||[]).filter(function(k){return !pres[String(k).split('|')[0]]});e.ap=e.ap||{};e.ap[g]=old.concat(keys);var m={};day.forEach(function(x){m[x.vv]=null});setDex(e,m)})}
-/* desfaz "nao vai" de um carro; sempre=true inclui o cliente/OV na regra */
-function volta(kind,o,g,c,sempreK){return mut(kind,o,g,function(e){var m={};m[c.vv]=null;setDex(e,m);if(sempreK){var r=(rule(e,g)||[]).slice();if(r.indexOf(sempreK)<0)r.push(sempreK);e.ap=e.ap||{};e.ap[g]=r}else if((kind=='conj'?vai(kind,e,g,c):(filt(e,g)?byRule(e,g,c):true))!==true){m[c.vv]=1;setDex(e,m)}})}
+/* leva: tira o "nao leva" e, se o cadastro lista clientes, inclui o cliente (ou a OV) deste carro. So grava quando muda algo */
+function leva(kind,o,g,c,meu){var e=ent(kind,o,g),s=est(kind,o,g,c),k=nm(c.cli);if(s=='leva'||s=='novo'||s=='?')return'';
+return mut(kind,o,g,function(e){var m={},r=rule(e,g);m[c.vv]=null;setDex(e,m);if(meu&&e.nl&&e.nl[g]){e.nl[g]=e.nl[g].filter(function(z){return z!=k});if(!e.nl[g].length)delete e.nl[g];if(!Object.keys(e.nl).length)delete e.nl}
+if(meu&&k&&r&&byRule(e,g,c)!==true){r=r.slice();r.push(c.ov&&r.some(function(z){return String(z).indexOf(k+'|')==0})?k+'|'+c.ov:k);e.ap=e.ap||{};e.ap[g]=r}
+var q=est(kind,e,g,c);if(q=='nao'||q=='fora'){m[c.vv]=1;setDex(e,m)}})}
+function naoLeva(kind,o,g,c,todos){return mut(kind,o,g,function(e){var m={},k=nm(c.cli);if(todos&&k){e.nl=e.nl||{};e.nl[g]=(e.nl[g]||[]).filter(function(z){return z!=k}).concat([k]);m[c.vv]=null}else m[c.vv]=0;setDex(e,m)})}
 /* quem regrava o cadastro preserva a aplicabilidade; se a pessoa mudou os clientes do cadastro, vale o cadastro novo */
-function keep(o,old){if(!old)return o;if(old.dex)o.dex=old.dex;if(old.ap&&JSON.stringify(o.sel||[])==JSON.stringify(old.sel||[])&&nm(o.cli)==nm(old.cli)){o.ap=old.ap}return o}
-window.S343ap={vai:vai,why:why,lab:lab,carOf:carOf,conjs:conjs,nm:nm,soHoje:soHoje,sempre:sempre,volta:volta,restore:restore,chaves:chaves,keep:keep,force:force,
- temRegra:function(kind,o,g){return filt(ent(kind,o,g),g)},regra:function(kind,o,g){return rule(ent(kind,o,g),g)||[]}}
+function keep(o,old){if(!old)return o;if(old.dex)o.dex=old.dex;if(old.ap&&JSON.stringify(o.sel||[])==JSON.stringify(old.sel||[])&&nm(o.cli)==nm(old.cli)){o.ap=old.ap;if(old.nl)o.nl=old.nl}return o}
+window.S343ap={vai:vai,est:est,carOf:carOf,conjs:conjs,nm:nm,leva:leva,naoLeva:naoLeva,restore:restore,keep:keep,force:force};
 })();

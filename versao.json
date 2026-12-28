@@ -1,7 +1,7 @@
 {
- "code": 399,
- "version": "14.02",
- "notas": "Cada material conta só os carros em que ele vai. No seletor de carros: Só vai nos marcados (só hoje ou sempre, por cliente ou OV).",
+ "code": 400,
+ "version": "14.03",
+ "notas": "O aplicativo aprende e guarda quais materiais cada cliente leva e avisa quando faltar. Seletor de carros mais simples.",
  "tamanho_mb": 44.7,
  "data": "28/12/2026"
 }
