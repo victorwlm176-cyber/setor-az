@@ -1,7 +1,7 @@
 {
- "code": 402,
- "version": "14.05",
- "notas": "Carros que não levam o material ficam apagados no seletor. Marque os certos e toque em Aplicar.",
- "tamanho_mb": 44.7,
+ "code": 403,
+ "version": "14.06",
+ "notas": "Produção mais limpa: a quantidade de carros prontos aparece no título de cada tipo e sobe conforme os materiais ficam completos.",
+ "tamanho_mb": 44.8,
  "data": "28/12/2026"
 }
