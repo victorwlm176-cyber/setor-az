@@ -116,16 +116,13 @@ function setConjProj(c,v){var L=[];try{L=JSON.parse(localStorage.getItem('s343co
 function savedBox(l,g){var c=el('div');c.style.cssText='margin:8px 0 4px';var h=el('div','Materiais ('+l.length+')');h.className='mut';h.style.cssText='font-size:12.5px;margin:2px 2px 6px';c.appendChild(h);
 l.forEach(function(x){var r=el('div');r.className='card';r.style.cssText='padding:10px 12px;margin:0 0 6px';var t=el('b',x.nome||'(sem nome)');t.style.fontSize='14.5px';r.style.position='relative';r.appendChild(editIcon(function(){window.S343edit&&window.S343edit('mat',{cod:x.cod,nome:x.nome,qtd:x.qtd})}));if(g){t.style.display='block';t.style.paddingRight='150px';var ctl=el('div');ctl.style.cssText='position:absolute;right:46px;top:8px;display:flex;align-items:center;gap:6px';ctl.appendChild(projChip(x.proj,function(v){setMatProj(g,x,v)}));ctl.appendChild(selCircle(g,x,c));r.appendChild(ctl)}r.appendChild(t);var s=el('div','Código '+(x.cod||'—')+(x.qtd?' · '+x.qtd+' por carro':'')+(x.por?' · '+x.por:''));s.className='mut';s.style.cssText='font-size:12.5px;margin-top:2px';r.appendChild(s);c.appendChild(r)});return c}
 function grpHead(g){
-var w=el('div');w.style.cssText='grid-column:1/-1;margin-top:6px';
+var w=el('div');w.style.cssText='grid-column:1/-1;margin-top:8px';
 var b=el('button');b.type='button';b.className='car g-'+g;
-b.style.cssText='width:100%;cursor:pointer;font:inherit;color:inherit;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:13px 12px';
-var t=el('b',GL[g]);t.style.fontSize='16px';var ar=el('span',GO[g]?'▲':'▼');ar.className='mut';
-/* carros prontos / carros do dia: sobe conforme os materiais ficam completos */
-var cg=cars.filter(function(x){return x.dia==cur&&x.g==g}),lid=!!(window.S343U&&window.S343U.r=='Líder'),inc=lid?0:cg.filter(function(x){return feito[x.vv]&&window.S343faltaP&&window.S343faltaP(x).length}).length,pr=lid?0:cg.filter(function(x){return feito[x.vv]}).length-inc,ful=!lid&&cg.length&&pr==cg.length;
-var ct=el('span');ct.setAttribute('data-cnt',g);ct.style.cssText='margin-left:auto;margin-right:12px;display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;font-size:15px;font-weight:800;white-space:nowrap;'+(ful?'background:#d9f2e1;color:#146c2e':'background:rgba(120,135,160,.16)');
-if(inc){var wd=el('span','!');wd.setAttribute('data-wdot','1');wd.style.cssText='display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#d97706;color:#fff;font-weight:900;font-size:13px;line-height:1';ct.appendChild(wd)}
-ct.appendChild(document.createTextNode(lid?String(cg.length):(ful?'✓ ':'')+pr+'/'+cg.length));
-b.appendChild(t);b.appendChild(ct);b.appendChild(ar);b.addEventListener('click',function(){GO[g]=!GO[g];drawM()});w.appendChild(b);
+/* cartao principal do tipo de carro: cor cheia do tipo, letra maior */
+var GC={esc:['#8a5a00','#bd860a'],tor:['#0f6b35','#17a04b'],tit:['#5b21b6','#8b47f0'],vol:['#b03a08','#ea650f']}[g]||['#1e3a5f','#2f5f9a'];
+b.setAttribute('data-tipo',g);b.style.cssText='width:100%;box-sizing:border-box;cursor:pointer;font:inherit;color:#fff;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 18px;min-height:64px;border:0;border-radius:16px;background:linear-gradient(120deg,'+GC[0]+','+GC[1]+');box-shadow:0 4px 12px rgba(15,30,60,.22)';
+var t=el('b',GL[g]);t.style.cssText='font-size:21px;line-height:1.2;font-weight:800;color:#fff;min-width:0';var ar=el('span',GO[g]?'▲':'▼');ar.style.cssText='flex:0 0 auto;font-size:16px;color:#fff';
+b.appendChild(t);b.appendChild(ar);b.addEventListener('click',function(){GO[g]=!GO[g];drawM()});w.appendChild(b);
 if(GO[g]){
 var inn=el('div');inn.style.cssText='padding:8px 0 4px 10px';
 var okm=g=='esc'&&(!window.S343U||window.S343U.r!='Montador'||window.S343has(g));

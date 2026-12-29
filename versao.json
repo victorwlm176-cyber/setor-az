@@ -1,7 +1,7 @@
 {
- "code": 404,
- "version": "14.07",
- "notas": "Nova tabela de carros dentro de cada material: cartões com o número da linha. Toque no carro para marcar e depois em Aplicar.",
+ "code": 405,
+ "version": "14.08",
+ "notas": "Cartões principais dos carros com cor cheia e letra maior.",
  "tamanho_mb": 44.7,
  "data": "29/12/2026"
 }
