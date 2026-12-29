@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=403;window.S343_PWA_VER="14.06";</script>
+<script>window.S343_PWA_CODE=404;window.S343_PWA_VER="14.07";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -453,17 +453,22 @@ var ALL=cars.filter(function(x){return x.dia==cur&&x.g==g}).sort(function(a,b){r
 var s0=jl('s343mdsel')[sk],cur0=Array.isArray(s0)?s0.slice():(s0?L.map(function(x){return x.vv}):[]);
 if(ALL.length<2){apl(cur0.length?[]:ALL.map(function(x){return x.vv}));return}
 if(w.__pk){w.__pk.remove();w.__pk=null;PKO=null;PKD=null;return}PKO=it.pko;if(PKD&&PKD.k==PKO)cur0=PKD.l.slice();else PKD=null;
-var bx=el('div');w.__pk=bx;bx.style.cssText='position:relative;margin:6px 0;padding:10px 12px;border:1.5px solid #2563eb;border-radius:12px;background:#eef3fb;color:#14233c';
-var t=el('div','Em qual carro aplicar “'+it.nome+'”?');t.style.cssText='font-weight:700;font-size:13.5px;margin-bottom:6px;padding-right:40px';bx.appendChild(t);
-var xb=el('button','✕');xb.type='button';xb.setAttribute('aria-label','Fechar');xb.style.cssText='position:absolute;top:6px;right:8px;width:36px;height:36px;border:0;background:none;font-size:22px;line-height:1;color:#14233c;cursor:pointer';xb.addEventListener('click',function(e){e.stopPropagation();bx.remove();w.__pk=null;PKO=null;PKD=null;drawM()});bx.appendChild(xb);
-function nome(x){return x.vv+' · '+(x.cli||'')+(x.ov?' · OV '+x.ov:'')}
+var bx=el('div');w.__pk=bx;bx.style.cssText='position:relative;margin:6px 0 12px;padding:12px 10px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)';
+var t=el('div','Em qual carro aplicar “'+it.nome+'”?');t.style.cssText='font-weight:700;font-size:14px;line-height:1.35;min-height:24px;margin:0 0 10px 4px;padding-right:40px';bx.appendChild(t);
+var xb=el('button','✕');xb.type='button';xb.setAttribute('aria-label','Fechar');xb.style.cssText='position:absolute;top:6px;right:8px;width:36px;height:36px;border:0;background:none;font-size:22px;line-height:1;color:var(--ink);cursor:pointer';xb.addEventListener('click',function(e){e.stopPropagation();bx.remove();w.__pk=null;PKO=null;PKD=null;drawM()});bx.appendChild(xb);
 var CB=[],LV=ALL.map(function(x){return AP.vai(it.k,c,g,x)!==false||(Array.isArray(s0)&&s0.indexOf(x.vv)>=0)}),LQ=LV.some(Boolean);/* carro que nao leva este material fica apagado; marcar acende de novo */
-function cor(){CB.forEach(function(b,i){b.parentNode.style.opacity=LV[i]||b.checked?'':'.4'})}
+function cor(){CB.forEach(function(b,i){vis(b);b.parentNode.style.opacity=LV[i]||b.checked?'':'.4'})}
 function ras(){cor();PKD={k:it.pko,l:cur0.slice()}}
-ALL.forEach(function(x){var r=el('label');r.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 2px;font-size:14px';var cb=document.createElement('input');cb.type='checkbox';cb.checked=cur0.indexOf(x.vv)>=0;cb.style.cssText='width:20px;height:20px;flex:0 0 auto';cb.addEventListener('change',function(){var i=cur0.indexOf(x.vv);if(cb.checked&&i<0)cur0.push(x.vv);if(!cb.checked&&i>=0)cur0.splice(i,1);ras()});CB.push(cb);r.appendChild(cb);r.appendChild(el('span',nome(x)));bx.appendChild(r)});
+/* cada carro e um cartao igual ao dos tipos de carro: VV, linha e, ao tocar, o visto a direita */
+function vis(b){var k=b.parentNode.querySelector('[data-ok]');k.textContent=b.checked?'✓':'';k.style.background=b.checked?'#16a34a':'transparent'}
+ALL.forEach(function(x){var r=el('label');r.className='car g-'+g;r.style.cssText='position:relative;display:flex;align-items:center;gap:10px;padding:12px;margin:0 0 8px;cursor:pointer;text-align:left';
+var cb=document.createElement('input');cb.type='checkbox';cb.checked=cur0.indexOf(x.vv)>=0;cb.setAttribute('aria-label',x.vv);cb.style.cssText='position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none';cb.addEventListener('change',function(){var i=cur0.indexOf(x.vv);if(cb.checked&&i<0)cur0.push(x.vv);if(!cb.checked&&i>=0)cur0.splice(i,1);ras()});CB.push(cb);r.appendChild(cb);
+var d=el('div');d.style.cssText='flex:1;min-width:0';var v=el('b',x.vv);v.style.cssText='display:block;font-size:16px';d.appendChild(v);var s=el('div',(x.cli||'')+(x.ov?' · OV '+x.ov:''));s.style.cssText='font-size:12.5px;line-height:1.35;margin-top:2px;color:var(--mut);overflow-wrap:anywhere';d.appendChild(s);r.appendChild(d);
+if(x.linha){var ln=el('span','linha '+x.linha);ln.style.cssText='flex:0 0 auto;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:800;white-space:nowrap;background:rgba(120,135,160,.16)';r.appendChild(ln)}
+var k=el('span');k.setAttribute('data-ok','1');k.setAttribute('aria-hidden','true');k.style.cssText='flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff';r.appendChild(k);bx.appendChild(r)});
 function bt(tx,css,fn){var b=el('button',tx);b.type='button';b.style.cssText='padding:8px 18px;font:inherit;font-size:14px;font-weight:700;border-radius:10px;cursor:pointer;'+css;b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();fn()});return b}
 var br=el('div');br.style.cssText='display:flex;justify-content:space-between;gap:10px;margin-top:8px';
-br.appendChild(bt('Todos','border:1px solid #b9c2d3;background:#fff;color:#14233c',function(){var T=function(b,i){return !LQ||LV[i]},a=CB.filter(T).every(function(b){return b.checked});cur0=a?[]:ALL.filter(T).map(function(x){return x.vv});CB.forEach(function(b,i){b.checked=!a&&T(b,i)});ras()}));
+br.appendChild(bt('Todos','border:1px solid var(--line);background:var(--card,#fff);color:var(--ink)',function(){var T=function(b,i){return !LQ||LV[i]},a=CB.filter(T).every(function(b){return b.checked});cur0=a?[]:ALL.filter(T).map(function(x){return x.vv});CB.forEach(function(b,i){b.checked=!a&&T(b,i)});ras()}));
 br.appendChild(bt('Aplicar','border:1px solid #2563eb;background:#2563eb;color:#fff',function(){apl(cur0.filter(function(v){return ALL.some(function(x){return x.vv==v})}))}));bx.appendChild(br);
 cor();w.insertBefore(bx,w.children[1]||null)})}
 function nzs2(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}

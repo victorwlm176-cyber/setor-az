@@ -1,7 +1,7 @@
 {
- "code": 403,
- "version": "14.06",
- "notas": "Produção mais limpa: a quantidade de carros prontos aparece no título de cada tipo e sobe conforme os materiais ficam completos.",
- "tamanho_mb": 44.8,
- "data": "28/12/2026"
+ "code": 404,
+ "version": "14.07",
+ "notas": "Nova tabela de carros dentro de cada material: cartões com o número da linha. Toque no carro para marcar e depois em Aplicar.",
+ "tamanho_mb": 44.7,
+ "data": "29/12/2026"
 }
