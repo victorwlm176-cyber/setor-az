@@ -1,7 +1,7 @@
 {
- "code": 409,
- "version": "14.12",
- "notas": "Projetos em tela nova: o giro que você escolher fica guardado em cada projeto.",
+ "code": 410,
+ "version": "14.13",
+ "notas": "Materiais: o quadro do Volare aparece, com todos os conjuntos do setor.",
  "tamanho_mb": 44.7,
  "data": "29/12/2026"
 }
