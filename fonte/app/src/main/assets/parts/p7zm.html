@@ -13,7 +13,7 @@ hsync();[h1,hp].forEach(function(e){if(e)new MutationObserver(hsync).observe(e,{
 function pillBtn(b,k,t){if(!b)return;b.textContent='';b.appendChild(svg(k,18));b.appendChild(document.createTextNode(' '+t));hb.appendChild(b)}
 function grab(){var g=null;Array.prototype.forEach.call(hd.querySelectorAll('button'),function(b){if(/Ajustes/.test(b.textContent))g=b});if(g&&!g.__m){g.__m=1;pillBtn(g,'gear','Ajustes')}if(sair&&!sair.__m){sair.__m=1;pillBtn(sair,'exit','Sair')}if(!(g&&g.__m)&&!(g&&sair.__m))setTimeout(grab,500)}
 setTimeout(grab,50);setTimeout(grab,600);
-/* topo da tela inicial */
+window.S343svg=svg;/* topo da tela inicial */
 function home(){var hi=document.getElementById('hi'),ini=document.getElementById('inicio'),hero=ini&&ini.querySelector('.hero'),tl=document.getElementById('tiles');
 if(hi&&hero&&hi.parentNode===hero){hi.className='s343hi';ini.insertBefore(hi,hero)}
 
