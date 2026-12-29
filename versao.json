@@ -1,7 +1,7 @@
 {
- "code": 413,
- "version": "14.16",
- "notas": "Tela inicial de cara nova. Em Projetos, o botão agora é Receber.",
+ "code": 414,
+ "version": "14.17",
+ "notas": "Tela Novo sequenciamento de cara nova.",
  "tamanho_mb": 44.7,
  "data": "29/12/2026"
 }
