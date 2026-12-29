@@ -1,7 +1,7 @@
 {
- "code": 415,
- "version": "14.18",
- "notas": "Corrigido o botão Atualizar da tela inicial e a resposta da escolha Supervisor e líder.",
+ "code": 416,
+ "version": "14.19",
+ "notas": "Na Produção, cada cartão de carro mostra Concluído quando todos os materiais dele estão marcados.",
  "tamanho_mb": 44.7,
  "data": "29/12/2026"
 }

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=415;window.S343_PWA_VER="14.18";</script>
+<script>window.S343_PWA_CODE=416;window.S343_PWA_VER="14.19";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -542,6 +542,9 @@ var TM=tom(g);w.style.cssText+=';border-radius:20px;overflow:hidden;background:l
 b.setAttribute('data-tipo',g);b.setAttribute('aria-expanded',GO[g]?'true':'false');b.style.cssText='width:100%;box-sizing:border-box;cursor:pointer;font:inherit;color:var(--ink);text-align:left;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;min-height:70px;border:0;border-radius:0;box-shadow:none;background:'+(GO[g]?'rgba('+TM.a+','+TM.f+')':'transparent');
 var tl=el('span');tl.style.cssText='flex:0 0 auto;width:46px;height:46px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:'+TM.h+';color:'+TM.t+';--bj:'+TM.h;var bu=el('span');bu.setAttribute('data-bus','1');bu.style.cssText='display:flex';bu.innerHTML=BUS;tl.appendChild(bu);
 var t=el('b',GL[g]);t.style.cssText='flex:1 1 auto;font-size:20px;line-height:1.2;font-weight:700;min-width:0';var ar=el('span');ar.setAttribute('data-seta','1');ar.style.cssText='flex:0 0 auto;display:flex;opacity:.6;transform:rotate('+(GO[g]?180:0)+'deg)';ar.innerHTML=SETA;
+/* concluido: todos os materiais do tipo marcados em todos os carros do dia; aparece com o cartao aberto ou fechado */
+if(window.S343U&&window.S343U.r=='Montador'){var tot=0,feitos=0,conta=function(o,kd){var L=apCars(o,g,kd);if(!L.length)return;tot++;if(L.every(function(x){return matOn(x,o,kd)}))feitos++};dayConj(g,conjFor(g)).forEach(function(c){conta(c)});savedMats(g).forEach(function(x){conta(x,'mat')});
+if(tot&&feitos==tot){var tx=el('span');tx.style.cssText='flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px';t.style.flex='0 0 auto';var ok=el('span','✓ Concluído');ok.setAttribute('data-concluido',g);ok.style.cssText='padding:4px 11px;border-radius:99px;background:'+OKC+';color:#fff;font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap';tx.appendChild(t);tx.appendChild(ok);t=tx;w.style.boxShadow='inset 0 0 0 2px '+OKC}}
 b.appendChild(tl);b.appendChild(t);b.appendChild(ar);b.addEventListener('click',function(){abreG(g)});w.appendChild(b);
 if(GO[g]){
 var inn=el('div');inn.setAttribute('data-inn','1');inn.style.cssText='box-sizing:border-box;padding:4px 10px 12px';
