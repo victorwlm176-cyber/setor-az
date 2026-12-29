@@ -1,7 +1,7 @@
 {
- "code": 408,
- "version": "14.11",
- "notas": "Materiais de cara nova: conjuntos por carro e materiais por bancada. Toque na etiqueta para abrir.",
+ "code": 409,
+ "version": "14.12",
+ "notas": "Projetos em tela nova: o giro que você escolher fica guardado em cada projeto.",
  "tamanho_mb": 44.7,
  "data": "29/12/2026"
 }
