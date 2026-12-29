@@ -1,7 +1,7 @@
 {
- "code": 414,
- "version": "14.17",
- "notas": "Tela Novo sequenciamento de cara nova.",
+ "code": 415,
+ "version": "14.18",
+ "notas": "Corrigido o botão Atualizar da tela inicial e a resposta da escolha Supervisor e líder.",
  "tamanho_mb": 44.7,
  "data": "29/12/2026"
 }

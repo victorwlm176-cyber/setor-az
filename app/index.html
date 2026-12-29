@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Setor">
-<script>window.S343_PWA_CODE=414;window.S343_PWA_VER="14.17";</script>
+<script>window.S343_PWA_CODE=415;window.S343_PWA_VER="14.18";</script>
 <script src="shim.js"></script>
 
 <title>Meu Setor</title>
@@ -1528,7 +1528,7 @@ try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),cars:all2,days:days(
 /* marcas, selecoes e excecoes do dia NAO sao apagadas ao escanear */
 location.reload()});
 if(SEQA||EMP){var rs=el('button',EMP?'Trazer de volta o sequenciamento original (03/12, 204 carros)':'Voltar ao sequenciamento original');rs.type='button';rs.className=EMP?'sq-b':'sq-l';rs.addEventListener('click',function(){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()});ov.appendChild(rs)}ov.appendChild(ft)}
-ob.addEventListener('click',function(){SL=mySL();data={};stage=0;ov.style.display='block';draw();ov.scrollTop=0});
+ob.addEventListener('click',function(){if(!ov.isConnected)document.body.appendChild(ov);SL=mySL();data={};stage=0;ov.style.display='block';draw();ov.scrollTop=0});
 /* ---------- textos fixos que citavam a lista antiga ---------- */
 if(SEQA){var ds0=S343D.sort(SEQA.days),when=new Date(SEQA.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 var hp=document.querySelector('header p');if(hp)hp.innerHTML='Marcopolo São Mateus · sequenciamento de <b>'+S343D.lbl(ds0[0])+'</b> a <b>'+S343D.lbl(ds0[ds0.length-1])+'</b> · atualizado em '+when;
@@ -3887,6 +3887,8 @@ function det(title,open,css){var d=document.createElement('details');d.style.css
 function today(){var n=new Date();return ('0'+n.getDate()).slice(-2)+'/'+('0'+(n.getMonth()+1)).slice(-2)}
 function stat(){if(!ST)return;var a={};try{a=JSON.parse(localStorage.getItem('s343autosent')||'{}')||{}}catch(e){}var t=today(),n=0,ni=0;var fm={};try{fm=JSON.parse(localStorage.getItem('s343feito')||'{}')||{}}catch(e){}var st0={},inc={};try{var cc=window.S343coll&&window.S343coll(),me0=(window.S343U||{}).n;if(cc)cc.producao.forEach(function(x){if(x.rem||x.por!=me0||!/^VV/.test(String(x.info||'')))return;if(window.S343miss&&window.S343miss(x).length)inc[x.info]=1;if(window.S343isRel&&window.S343isRel(x))st0[x.info]=1})}catch(e){}Object.keys(a).forEach(function(k){if(a[k]==t)st0[k]=1});Object.keys(st0).forEach(function(k){if(fm[k]){if(inc[k])ni++;else n++}});
 var dl=localStorage.getItem('s343dest')=='l';ST.firstChild.textContent=dl?'Envio automático só ao líder':'Envio automático ao supervisor e líder';ST.children[1].textContent=(n||ni)?('✅ '+n+(n==1?' carro pronto enviado hoje':' carros prontos enviados hoje')+(ni?' · '+ni+(ni==1?' incompleto':' incompletos'):'')+'. Cada carro completo vai sozinho.'):'Cada carro completo vai sozinho '+(dl?'ao líder':'ao supervisor e ao líder')+', na hora.'}
+/* a cor muda no proprio toque, sem esperar a rotina de 1 segundo */
+function pintaD(r,v){if(r.getAttribute('data-v')==v)return;r.setAttribute('data-v',v);Array.prototype.forEach.call(r.children,function(b){var on=b.getAttribute('data-d')==v;b.setAttribute('aria-pressed',on?'true':'false');b.style.boxShadow=on?'0 1px 4px rgba(30,45,70,.16)':'none';b.style.background=on?'var(--card,#fff)':'transparent';b.style.color=on?'var(--ink)':'var(--mut)'})}
 function tidy(){if(busy||pbox.parentNode!==meu)return;busy=true;try{
 Array.prototype.forEach.call(pbox.children,function(c){if(c.classList&&c.classList.contains('note'))c.style.display='none'});
 var cards=pbox.querySelectorAll('.card');
@@ -3896,7 +3898,7 @@ Array.prototype.forEach.call(cards,function(c){var t=(c.firstChild&&c.firstChild
 var pl=document.getElementById('plist');if(pl&&!pl.closest('details')){var d2=det('Histórico e meus registros',false);pl.parentNode.insertBefore(d2,pl);var inner=document.createElement('div');inner.style.cssText='padding:0 12px 12px';inner.appendChild(pl);d2.appendChild(inner)}
 if(!ST||!ST.isConnected){ST=document.createElement('div');ST.style.cssText='margin:0 0 10px;padding:15px 16px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line)';var b=document.createElement('b');b.style.cssText='display:block;font-size:15.5px;font-weight:700;margin-bottom:3px';ST.appendChild(b);var x=document.createElement('div');x.style.cssText='font-size:13.5px;color:var(--mut)';ST.appendChild(x);pbox.insertBefore(ST,pbox.firstChild)}
 if(!ST.__d){ST.__d=1;var dr=document.createElement('div');dr.style.cssText='display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--bg);margin-top:12px';dr.id='s343destrow';ST.appendChild(dr)}
-var cur=(localStorage.getItem('s343dest')=='l')?'l':'a',dr2=ST.querySelector('#s343destrow');if(dr2&&dr2.getAttribute('data-v')!=cur){dr2.setAttribute('data-v',cur);dr2.textContent='';[['a','Supervisor e líder'],['l','Só o líder']].forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[1];var on=cur==o[0];b.style.cssText='flex:1;padding:10px 6px;border-radius:11px;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;border:0;box-shadow:'+(on?'0 1px 4px rgba(30,45,70,.16)':'none')+';background:'+(on?'var(--card,#fff)':'transparent')+';color:'+(on?'var(--ink)':'var(--mut)');b.addEventListener('click',function(){try{if(o[0]=='l')localStorage.setItem('s343dest','l');else localStorage.removeItem('s343dest')}catch(e){}stat()});dr2.appendChild(b)})}
+var cur=(localStorage.getItem('s343dest')=='l')?'l':'a',dr2=ST.querySelector('#s343destrow');if(dr2){if(!dr2.firstChild)[['a','Supervisor e líder'],['l','Só o líder']].forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[1];b.setAttribute('data-d',o[0]);b.style.cssText='flex:1;min-height:46px;padding:10px 6px;border-radius:11px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;border:0;touch-action:manipulation';b.addEventListener('click',function(){pintaD(dr2,o[0]);try{if(o[0]=='l')localStorage.setItem('s343dest','l');else localStorage.removeItem('s343dest')}catch(e){}stat()});dr2.appendChild(b)});pintaD(dr2,cur)}
 stat()}finally{busy=false}}
 new MutationObserver(function(){setTimeout(tidy,0)}).observe(pbox,{childList:true});setInterval(function(){if(((window.S343U||{}).r)=='Montador'){tidy();stat();try{histo()}catch(e){}}},1000);
 
@@ -14615,7 +14617,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 function vis(e){try{var s=getComputedStyle(e);if(s.display=='none'||s.visibility=='hidden'||s.pointerEvents=='none')return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}catch(x){return false}}
 function overlays(){var out=[];Array.prototype.forEach.call(document.body.querySelectorAll('*'),function(e){try{var s=getComputedStyle(e);if(s.position!='fixed')return;var z=parseInt(s.zIndex,10)||0;if(z<100)return;if(e.classList.contains('lock')||e.id=='nav'||e.tagName=='NAV'||e.tagName=='HEADER')return;if(!vis(e))return;var r=e.getBoundingClientRect();if(r.width<150||r.height<60)return;out.push({e:e,z:z})}catch(x){}});
 out=out.filter(function(a){return !out.some(function(b){return b.e!==a.e&&b.e.contains(a.e)})});return out}
-function closeOv(o){var bs=o.querySelectorAll('button,[role=button],a');var re=/^(✕|✖|×|x|fechar|cancelar|voltar|←\s*voltar|‹\s*voltar|ok|não|nao|agora não|depois)$/i,re2=/(fechar|cancelar|voltar)/i,hit=null;Array.prototype.forEach.call(bs,function(b){var t=(b.textContent||'').trim().replace(/\s+/g,' ');if(!hit&&re.test(t))hit=b});
+function closeOv(o){var bs=o.querySelectorAll('button,[role=button],a');var re=/^(✕|✖|×|x|fechar|cancelar|voltar|←\s*voltar|‹\s*voltar|ok|não|nao|agora não|depois)$/i,re2=/(fechar|cancelar|voltar)/i,hit=null;Array.prototype.forEach.call(bs,function(b){var t=((b.textContent||'').trim()||b.getAttribute('aria-label')||'').trim().replace(/\s+/g,' ');if(!hit&&re.test(t))hit=b});
 if(!hit)Array.prototype.forEach.call(bs,function(b){var t=(b.textContent||'').trim();if(!hit&&t.length<24&&re2.test(t))hit=b});
 if(hit){hit.click();setTimeout(function(){try{if(o.isConnected&&vis(o))o.remove()}catch(x){}},80)}else{try{o.remove()}catch(x){}}}
 window.S343back=function(){try{

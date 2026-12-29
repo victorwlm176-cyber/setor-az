@@ -247,7 +247,7 @@ try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),cars:all2,days:days(
 /* marcas, selecoes e excecoes do dia NAO sao apagadas ao escanear */
 location.reload()});
 if(SEQA||EMP){var rs=el('button',EMP?'Trazer de volta o sequenciamento original (03/12, 204 carros)':'Voltar ao sequenciamento original');rs.type='button';rs.className=EMP?'sq-b':'sq-l';rs.addEventListener('click',function(){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()});ov.appendChild(rs)}ov.appendChild(ft)}
-ob.addEventListener('click',function(){SL=mySL();data={};stage=0;ov.style.display='block';draw();ov.scrollTop=0});
+ob.addEventListener('click',function(){if(!ov.isConnected)document.body.appendChild(ov);SL=mySL();data={};stage=0;ov.style.display='block';draw();ov.scrollTop=0});
 /* ---------- textos fixos que citavam a lista antiga ---------- */
 if(SEQA){var ds0=S343D.sort(SEQA.days),when=new Date(SEQA.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 var hp=document.querySelector('header p');if(hp)hp.innerHTML='Marcopolo São Mateus · sequenciamento de <b>'+S343D.lbl(ds0[0])+'</b> a <b>'+S343D.lbl(ds0[ds0.length-1])+'</b> · atualizado em '+when;
