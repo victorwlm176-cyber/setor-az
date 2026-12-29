@@ -1,7 +1,7 @@
 {
- "code": 407,
- "version": "14.10",
- "notas": "Produção de cara nova: cores diferentes para cada carro, resumo mais compacto e animação ao abrir.",
+ "code": 408,
+ "version": "14.11",
+ "notas": "Materiais de cara nova: conjuntos por carro e materiais por bancada. Toque na etiqueta para abrir.",
  "tamanho_mb": 44.7,
  "data": "29/12/2026"
 }

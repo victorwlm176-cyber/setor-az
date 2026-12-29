@@ -41,11 +41,14 @@ function abreG(g){var a0=gCard(g),v0=a0&&a0.parentNode.querySelector('[data-inn]
 var st=b.querySelector('[data-seta]');if(st)st.animate([{transform:'rotate('+(ab?0:180)+'deg)'},{transform:'rotate('+(ab?180:0)+'deg)'}],{duration:320,easing:E});
 if(ab){var bu=b.querySelector('[data-bus]'),n=w.querySelector('[data-inn]');
 if(bu)bu.animate([{transform:'translateX(0)',easing:'cubic-bezier(.6,0,.9,.4)'},{transform:'translateX(-4px)',offset:.18,easing:'cubic-bezier(.6,0,.9,.4)'},{transform:'translateX(48px)',offset:.5,easing:'steps(1,end)'},{transform:'translateX(-48px)',offset:.501,easing:'cubic-bezier(.1,.7,.2,1)'},{transform:'translateX(0)'}],{duration:720});
-if(!n)return;var h=n.offsetHeight;n.style.overflow='hidden';var a=n.animate([{height:'0px'},{height:h+'px'}],{duration:Math.min(460,280+h/6),easing:E});var lib=function(){n.style.overflow=''};a.onfinish=a.oncancel=lib;setTimeout(lib,700);
+if(n)desdobra(n)}
+else if(v0){v0.removeAttribute('data-inn');recolhe(v0,w,null)}}
+function desdobra(n){if(semAnim())return;var E='cubic-bezier(.22,.9,.28,1)',h=n.offsetHeight;n.style.overflow='hidden';var a=n.animate([{height:'0px'},{height:h+'px'}],{duration:Math.min(460,280+h/6),easing:E});var lib=function(){n.style.overflow=''};a.onfinish=a.oncancel=lib;setTimeout(lib,700);
 var k=[];Array.prototype.forEach.call(n.children,function(c){if(c.hasAttribute('data-lista'))k.push.apply(k,c.children);else k.push(c)});
 k.slice(0,9).forEach(function(c,i){c.animate([{opacity:0,transform:'translateX(-28px)'},{opacity:1,transform:'none'}],{duration:380,delay:90+i*55,easing:E,fill:'backwards'})})}
-else if(v0){/* fechar: o painel antigo dobra para dentro do cartao; ja esta fechado de verdade, isto e so a imagem saindo */
-v0.removeAttribute('data-inn');v0.setAttribute('aria-hidden','true');v0.style.pointerEvents='none';v0.style.overflow='hidden';w.appendChild(v0);var h0=v0.offsetHeight,vh=Math.min(h0,window.innerHeight);var z=v0.animate([{height:vh+'px',opacity:1},{height:'0px',opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});z.onfinish=z.oncancel=function(){v0.remove()};setTimeout(function(){v0.remove()},500)}}
+/* fechar: o painel antigo dobra para dentro; ja esta fechado de verdade, isto e so a imagem saindo */
+function recolhe(v,pai,antes){if(semAnim())return;v.setAttribute('aria-hidden','true');v.style.pointerEvents='none';v.style.overflow='hidden';pai.insertBefore(v,antes);var vh=Math.min(v.offsetHeight,window.innerHeight);var z=v.animate([{height:vh+'px',opacity:1},{height:'0px',opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});z.onfinish=z.oncancel=function(){v.remove()};setTimeout(function(){v.remove()},500)}
+window.S343ui={tom:tom,BUS:BUS,SETA:SETA,semAnim:semAnim,desdobra:desdobra,recolhe:recolhe};
 var OKC='#4a9470',FAC='#cf8436';
 function matOn(x,c,kind){return !!(window.S343matOn&&window.S343matOn(x,{k:kind||'conj',n:c.nome,o:c,key:kind=='mat'?nzs2(c.nome)+'|'+nzs2(c.cod):mkKey(c)}))}
 /* completou todos os materiais do carro: o carro fica pronto sozinho (e segue o envio automatico de sempre) */
