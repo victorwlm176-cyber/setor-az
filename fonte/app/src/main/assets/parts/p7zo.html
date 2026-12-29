@@ -6,5 +6,5 @@ function sync(){var h=hoje();if(manual&&manual.dia!==h)manual=null;if(manual)ret
  var alvo=has(h)?h:null;if(!alvo||fd.value===alvo)return;fd.value=alvo;lastAuto=alvo;fd.dispatchEvent(new Event('change'))}
 fd.addEventListener('change',function(e){if(e.isTrusted)manual={dia:hoje(),v:fd.value}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});window.addEventListener('focus',sync);window.addEventListener('s343role',function(){setTimeout(sync,200)});
-setInterval(sync,30000);setTimeout(sync,800);setTimeout(sync,3000);window.S343diaAuto=sync})();
+setInterval(sync,30000);setTimeout(sync,800);setTimeout(sync,3000);window.S343diaAuto=sync;window.S343diaMan=function(v){manual={dia:hoje(),v:v}}})();
 

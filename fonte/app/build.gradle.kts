@@ -24,8 +24,8 @@ android {
         applicationId = "br.com.meusetor.painel"
         minSdk = 26
         targetSdk = 34
-        versionCode = 411
-        versionName = "14.14"
+        versionCode = 412
+        versionName = "14.15"
     }
     buildTypes {
         release { isMinifyEnabled = false }
