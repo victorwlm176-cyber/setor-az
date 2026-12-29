@@ -2,7 +2,7 @@
 (function(){
 var sec=document.getElementById('meus');if(!sec)return;
 var CK='s343conj',MK='s343presetor',DK='s343mxdraft';
-var GN={esc:'ORE 3 Escolar',tor:'Torino',tit:'Titar',vol:'Volare'},GC={esc:'#d4a017',tor:'#22c55e',tit:'#7c3aed',vol:'#f59e0b'},MC='#94a3b8';
+var GN={esc:'ORE 3 Escolar',tor:'Torino',tit:'Titar',vol:'Volare'},GC={esc:'#ebb230',tor:'#169e88',tit:'#7466d8',vol:'#de587c'},MC='#94a3b8';
 function nz(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function jr(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 var lastErr=null;function jw(k,v){try{if(k==CK&&Array.isArray(v)&&window.S343normConj)v.forEach(function(c){window.S343normConj(c)});localStorage.setItem(k,JSON.stringify(v));lastErr=null;return true}catch(e){lastErr=e;return false}}

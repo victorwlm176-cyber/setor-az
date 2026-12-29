@@ -1,7 +1,7 @@
 (function(){
 /* Acabamento visual geral: paleta calma por perfil, tipografia, espacos e areas de toque maiores. Vai por ultimo para valer sobre o resto. */
 var css=[
-':root{--c1:#b59752;--c2:#5fa082;--c3:#8f81c0;--c4:#cd8c6c}',
+':root{--c1:#ebb230;--c2:#169e88;--c3:#7466d8;--c4:#de587c}',
 'body{font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased}',
 /* paletas por perfil */
 'body.t-montador{--bg:#f1f5f9;--card:#ffffff;--ink:#0f172a;--mut:#5b6b80;--line:#dbe3ee;--acc:#2563eb;--acc2:#e8f0fe;--hd:#1e3a5f;--ok:#2f855a}',
@@ -31,6 +31,12 @@ var css=[
 '.kpi{padding:12px 14px}.kpi b{font-size:26px}',
 '.scroll{border-radius:14px}table{font-size:14px}th{font-size:11.5px}th,td{padding:10px}',
 /* botoes, campos, chips: area de toque >= 44px */
+/* Producao: dias, resumo, ordem e envios */
+'#mdias .chip{flex:0 0 auto;white-space:pre-line;min-width:66px;padding:8px 12px;border-radius:16px;line-height:1.3;text-align:center}',
+'#mres{padding:16px}#mres .mres1{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#mtit{font-size:14px;line-height:1.35;text-align:left}#mnum{flex:0 0 auto;font-size:36px;font-weight:800;line-height:1;letter-spacing:-.02em}',
+'#mbar{gap:4px;height:8px;margin:12px 0 0}#mbar i{display:block;height:100%;border-radius:99px;overflow:hidden}',
+'#mbrk{display:flex;gap:8px;margin-top:12px}#mbrk .s343tp{flex:1 1 0;min-width:0;min-height:62px;padding:8px 4px;border:1px solid rgba(var(--ka),.4);border-radius:14px;background:rgba(var(--ka),.12);color:var(--ink);font:inherit;text-align:center;cursor:pointer}#mbrk .s343tp b{display:block;font-size:22px;line-height:1.15;font-weight:800}#mbrk .s343tp span{font-size:12.5px;color:var(--ink);opacity:.8}#mbrk .s343tp.z{background:transparent;border-color:var(--line)}#mbrk .s343tp.z b,#mbrk .s343tp.z span{opacity:.5}#mbrk .s343tp.on{box-shadow:0 0 0 2px var(--k)}',
+'#mcars [data-tipo]:focus-visible,#mbrk .s343tp:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}',
 'button.chip,.chip{min-height:42px;padding:8px 16px;border-radius:99px;font-size:14px;font-weight:600}',
 '.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}',
 'body.t-lider .chip.on{color:#0b1220}',

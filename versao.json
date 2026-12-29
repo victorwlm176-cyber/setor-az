@@ -1,7 +1,7 @@
 {
- "code": 406,
- "version": "14.09",
- "notas": "Visual novo na Produção: cores suaves e materiais mais organizados.",
+ "code": 407,
+ "version": "14.10",
+ "notas": "Produção de cara nova: cores diferentes para cada carro, resumo mais compacto e animação ao abrir.",
  "tamanho_mb": 44.7,
  "data": "29/12/2026"
 }
